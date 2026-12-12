@@ -53,6 +53,7 @@ h2{font-size:24px;line-height:1.1;font-weight:900;margin:4px 0 8px}
 .mm-own{background:#e6f7f6;border:2px solid #0e9f9a;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
 .mm-sec{margin-top:18px;padding-top:12px;border-top:2px dashed #d9cfb8}
 .h-mem{display:block;text-align:center;font-size:12px;font-weight:800;color:#6c5ce7;margin-top:6px;text-decoration:none}
+#sync-pill{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:999;background:#1e2a3a;color:#fff;border:2px solid #ffc23c;border-radius:30px;padding:10px 16px;font:800 13px system-ui;box-shadow:0 6px 18px #0005;cursor:pointer;animation:spin-in .3s}@keyframes spin-in{from{transform:translate(-50%,20px);opacity:0}}
 .deal{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin-top:12px;box-shadow:3px 3px 0 var(--ink);color:#1e2a3a}
 .dl-h{font-weight:900;font-size:16px}.dl-h span{font-size:10px;font-weight:800;background:#ffc23c;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.4px}
 .dl-tiers{display:flex;gap:6px;margin:10px 0}.dl-t{flex:1;text-align:center;border:2px dashed #c9c1b2;border-radius:10px;padding:6px 2px;color:#9a9284}.dl-t b{display:block;font-size:17px}.dl-t small{font-size:10.5px}
@@ -498,7 +499,7 @@ const DB = {
     const d=DB.load(); const m=d.movies[code]; if(!m) return null;
     if(m.members.length>=m.size) return {full:true};
     const token='tok_'+Math.random().toString(36).slice(2,10);
-    m.members.push({token,name,role:null,scene:0,signed:false,swipes:{},budget:null,scream:0,photo:photo||null,avatar:avatar||null,color:color||null,out:false,avail:[]});
+    m.members.push({token,at:Date.now(),name,role:null,scene:0,signed:false,swipes:{},budget:null,scream:0,photo:photo||null,avatar:avatar||null,color:color||null,out:false,avail:[]});
     d.events.push({t:'join',code,at:Date.now()}); DB.save(d); return {token};
   },
   bet(code,from,on,amt){ const d=DB.load(); const m=d.movies[code]; m.bets=m.bets||[]; m.bets.push({from,on,amt,at:Date.now()}); d.events.push({t:'bet',code,at:Date.now()}); DB.save(d) },
@@ -559,7 +560,7 @@ function DealCard(code,n,price){const pct=dealPct(n),nx=dealNext(n),each=Math.ro
 const linkFor=code=>location.href.split('#')[0]+'#/m/'+code;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
 function go(h){ location.hash=h }
-function view(html,who){ clearInterval(window.__lt);window.__boRefresh=null;app.className='';window.scrollTo(0,0); app.innerHTML=`<div class="demo">Demo build · your squad syncs live · prices are samples · <a href="#/stats">/stats</a></div>
+function view(html,who){ clearInterval(window.__lt);window.__boRefresh=null;window.__live=null;window.__dirty=false;{const sp=document.getElementById('sync-pill');if(sp)sp.remove()}app.className='';window.scrollTo(0,0); app.innerHTML=`<div class="demo">Demo build · your squad syncs live · prices are samples · <a href="#/stats">/stats</a></div>
   <div class="top"><div class="logo">🎬 Squad <span>Pass</span> <small style="font-size:10px;background:#ffc23c;color:#1e2a3a;padding:2px 6px;border-radius:6px;vertical-align:middle;letter-spacing:.5px">TESTING</small></div>${(()=>{const cd=(location.hash.match(/#\/m\/([A-Z0-9]+)/)||[])[1];const mm=cd&&DB.movie(cd)&&me(cd);
     if(mm){const c=DB.summary(cd).cast.find(x=>x.token===mm.token);return `<a class="me-chip" href="#/m/${cd}/me" title="My space">${avHTML(c,26)}${mm.name}${mm.director?' 🎬':''}</a>`}
     return who?`<div class="who">${who}</div>`:''})()}</div><div class="v">${html}</div>` }
@@ -595,6 +596,8 @@ function route(){
   if(p[0]==='m'&&p[1]){
     const code=p[1]; if(!SYNC.ready[code]){ if(!DB.movie(code)) return Loading(code); SYNC.open(code) } if(!DB.movie(code)) return NotFound();
     const m=me(code);
+    if(!m&&localStorage.getItem('sp_bumped_'+code)){localStorage.removeItem('sp_bumped_'+code);sessionStorage.removeItem('sp_tok_'+code);localStorage.removeItem('sp_tok_'+code);
+      return view(`<h2>So close! The cast just filled up 🎬</h2><p class="sub">Another friend took the last seat a moment before you. Ask your director to make the squad bigger, or start your own movie.</p><div class="sp"></div><button class="btn" onclick="go('/m/${code}/poster')">See the poster</button><button class="btn ghost" onclick="go('/create')">Make your own movie</button>`)}
     if(p[2]==='share') return Share(code);
     if(p[2]==='poster') return Poster(code);
     if(p[2]==='album') return Album(code);
@@ -646,6 +649,10 @@ const SYNC={base:'https://ntfy.sh/',ready:{},es:{},loading:{},q:[],applying:fals
       if(i<0)m.members.push({...op.x});else m.members[i]={...op.x,photo:m.members[i].photo}}
     else if(op.op==='photo'){const x=m.members.find(y=>y.token===op.token);if(x&&!(x.token===myToken(code)&&x.photo))x.photo=op.img}
     else if(op.op==='bets'){const k=b=>b.from+'|'+b.on+'|'+b.at,seen=new Set((m.bets||[]).map(k));m.bets=(m.bets||[]).concat((op.bets||[]).filter(b=>!seen.has(k(b))))}
+    if(m.size&&m.members.length>m.size){const dir=m.members.filter(x=>x.director);const rest=m.members.filter(x=>!x.director).sort((a,b)=>(a.at||0)-(b.at||0)||(a.token<b.token?-1:1));
+      const keep=dir.concat(rest).slice(0,m.size),kt=new Set(keep.map(x=>x.token));const mine=myToken(code);
+      if(mine&&!kt.has(mine)&&m.members.some(x=>x.token===mine)){localStorage.setItem('sp_bumped_'+code,'1')}
+      m.members=m.members.filter(x=>kt.has(x.token))}
     if(m.size&&m.members.length===m.size&&m.members.every(x=>x.signed))m.status='complete';
     if(JSON.stringify(m)===before)return false;SYNC.applying=true;try{DB.save(d)}finally{SYNC.applying=false}return true},
   async load(code){if(SYNC.loading[code])return SYNC.loading[code];
@@ -660,8 +667,16 @@ const SYNC={base:'https://ntfy.sh/',ready:{},es:{},loading:{},q:[],applying:fals
   listen(code,since){if(SYNC.es[code]||!window.EventSource)return;
     const es=SYNC.es[code]=new EventSource(SYNC.base+SYNC.topic(code)+'/sse'+(since&&since!=='all'?'?since='+since:''));
     es.onmessage=ev=>{try{const e=JSON.parse(ev.data);if(e.event&&e.event!=='message')return;if(SYNC.apply(JSON.parse(e.message)))SYNC.changed()}catch{}}},
-  changed(){if(window.__boRefresh){window.__boRefresh();return}const h=location.hash;
-    if(/\/(cast|share|album|bets|reveal|poster|me)$/.test(h)||/#\/m\/[A-Z0-9]+$/.test(h))route()}
+  busy(){const a=document.activeElement;return !!window.__dirty||!!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))},
+  pill(){if(document.getElementById('sync-pill'))return;const b=document.createElement('button');b.id='sync-pill';b.textContent='🔄 Your squad just updated · tap to see';
+    b.onclick=()=>{b.remove();window.__dirty=false;route()};document.body.appendChild(b)},
+  changed(){const h=location.hash,code=(h.split('/')[2]||'');
+    if(code&&localStorage.getItem('sp_bumped_'+code)&&!me(code)){route();return}
+    if(window.__boRefresh){window.__boRefresh();return}
+    if(window.__live){window.__live();return}
+    if(!(/\/(cast|share|album|bets|reveal|poster|me)$/.test(h)||/#\/m\/[A-Z0-9]+$/.test(h)))return;
+    if(SYNC.busy()){SYNC.pill();return}
+    route()}
 };
 setInterval(()=>{const q=SYNC.q.splice(0);q.forEach(f=>f())},5000);
 {const _save=DB.save;DB.save=function(d){const prev=SYNC.applying?null:DB.load();_save(d);if(SYNC.applying)return;
@@ -796,8 +811,13 @@ function Join(code){
   ${avatarField()}${selfieField()}
   <p class="tiny">${s.mode==='mystery'?'2 short scenes':'4 short scenes'} · about 60 seconds · no account needed</p>
   <div class="sp"></div><button class="btn" id="j">Start my audition →</button>`);
-  let photo=null,avatar,color;wireSelfie(d=>photo=d);wireAvatar((a,c)=>{avatar=a;color=c});
+  let photo=null,avatar,color;wireSelfie(d=>{photo=d;window.__dirty=true});wireAvatar((a,c)=>{avatar=a;color=c;window.__dirty=true});
+  $('#n').addEventListener('input',()=>{window.__dirty=true});
+  window.__live=()=>{const t=DB.summary(code);const sr=document.querySelector('.seats');if(sr)sr.innerHTML=seatRow(t);
+    const sub=[...document.querySelectorAll('p.sub')].find(x=>/seats taken/.test(x.textContent));if(sub)sub.innerHTML=`${t.cast.length} of ${t.size} seats taken. ${t.cast.length>=t.size?'<b style="color:var(--red)">The cast just filled up.</b>':"Don't be the empty seat on the poster."}`;
+    if(t.cast.length>=t.size){const b=$('#j');if(b){b.disabled=true;b.textContent='Cast is full';b.style.opacity=.5}}};
   $('#j').onclick=()=>{const n=$('#n').value.trim(); if(!n){toast('Add your name');return}
+    if(me(code)){go(`/m/${code}`);return}
     const r=DB.join(code,n,photo,avatar,color); if(r.full){toast('Cast is full');return} setToken(code,r.token); go(`/m/${code}/scene/1`)};
 }
 
