@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Testing Squad Pass · Fly over your next trip</title>
+<title>Testing 2 Squad Pass · Fly over your next trip</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{background:#141414;color:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
@@ -526,7 +526,7 @@ function puffTex(){const c=document.createElement('canvas');c.width=c.height=128
 
 function start(id){
 CITY=CITIES[id];const fx=FX[id];
-document.getElementById('cityName').textContent=CITY.name;document.title=`Testing Squad Pass · Fly over ${CITY.name}`;
+document.getElementById('cityName').textContent=CITY.name;document.title=`Testing 2 Squad Pass · Fly over ${CITY.name}`;
 
 /* richer ground: fine detail everywhere + distant mountain ranges on the horizon */
 const baseH=CITY.H;
@@ -690,6 +690,29 @@ const KF=[{p:V(CITY.introX+10,105,560),t:V(st[0].at.x,8,st[0].at.z+20)},...st.ma
 KF.forEach(k=>{k.p.y=Math.max(k.p.y,ground(k.p.x,k.p.z)+8)});
 const N=CH.length;
 const pathP=new THREE.CatmullRomCurve3(KF.map(k=>k.p),false,'centripetal'),pathT=new THREE.CatmullRomCurve3(KF.map(k=>k.t),false,'centripetal');
+/* ---- Testing 2: your squad, standing at every stop (sprites only, max 10) ---- */
+const SQUAD=(()=>{try{const sq=new URLSearchParams(location.search).get('squad');if(!sq)return null;const db=JSON.parse(localStorage.getItem('sp_db')||'{}');const m=db.movies&&db.movies[sq];if(!m||!m.members)return null;
+  const OLD=['🦁','🐯','🦊','🐼','🐨','🐸','🦄','🐙','🦖','🐵','🐧','🦉','🐺','🐻','🐰','🐲','👽','🤖'],HU=['🧑🏻','👩🏽','👨🏾','🧔🏽','👩🏻‍🦱','👨🏽‍🦲','🧕🏽','👳🏽‍♂️','👱🏻‍♀️','🧑🏾‍🦰','👩🏾‍🦳','🧑🏽‍🎤','👨🏻‍🦰','👩🏿','👨🏼‍🦱','🧑🏿‍🦲','👩🏼‍🦰','🧓🏽'];
+  return {code:sq,title:m.title,members:m.members.slice(0,10).map((x,i)=>({name:x.name,photo:x.photo||null,avatar:(OLD.includes(x.avatar)?HU[OLD.indexOf(x.avatar)]:x.avatar)||HU[i%HU.length],color:x.color||['#e8302a','#1f6fd1','#f2b400','#1f9d55','#b04bd6'][i%5],signed:!!x.signed,out:!!x.out}))}}catch(e){return null}})();
+function squadTex(mb){const c=document.createElement('canvas');c.width=256;c.height=330;const x=c.getContext('2d');const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const draw=img=>{x.clearRect(0,0,256,330);x.save();if(mb.out)x.filter='grayscale(1) opacity(.55)';
+    x.beginPath();x.arc(128,118,108,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(128,118,98,0,Math.PI*2);x.fillStyle=mb.color;x.fill();x.clip();
+    if(img){x.drawImage(img,30,20,196,196)}else{x.font='120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(mb.avatar,128,126)}x.restore();x.save();if(mb.out)x.filter='grayscale(1) opacity(.6)';
+    x.font='800 34px system-ui,-apple-system,sans-serif';x.textAlign='center';const nm=mb.name.length>11?mb.name.slice(0,10)+'…':mb.name,w=x.measureText(nm).width+34;
+    x.fillStyle='rgba(20,20,20,.82)';x.beginPath();x.roundRect(128-w/2,248,w,54,27);x.fill();x.fillStyle='#fff';x.fillText(nm,128,287);x.restore();
+    if(mb.signed&&!mb.out){x.beginPath();x.arc(212,44,30,0,Math.PI*2);x.fillStyle='#1f9d55';x.fill();x.fillStyle='#fff';x.font='800 34px system-ui';x.textAlign='center';x.fillText('✓',212,56)}
+    if(mb.out){x.font='800 60px system-ui';x.textAlign='center';x.fillStyle='#e8302a';x.fillText('✂',214,68);x.strokeStyle='#e8302a';x.lineWidth=6;x.beginPath();x.moveTo(128-60,275);x.lineTo(128+60,275);x.stroke()}
+    tex.needsUpdate=true};
+  draw(null);if(mb.photo){const im=new Image();im.onload=()=>draw(im);im.src=mb.photo}return tex}
+if(SQUAD&&SQUAD.members.length){const texs=SQUAD.members.map(squadTex),n=texs.length;
+  const spots=[...st.map(s=>({at:s.at,cam:V(...s.cam)})),{at:KF[KF.length-1].t,cam:KF[KF.length-1].p.clone().sub(KF[KF.length-1].t)}];
+  spots.forEach((sp,k)=>{const toCam=sp.cam.clone();const dist=toCam.length();toCam.y=0;if(toCam.lengthSq()<1)toCam.set(0,0,1);toCam.normalize();
+    const side=V(-toCam.z,0,toCam.x),sc=Math.max(3,Math.min(9,dist*.1)),base=sp.at.clone().add(toCam.clone().multiplyScalar(dist*.42));
+    texs.forEach((t,i)=>{const sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,fog:false}));sp2.scale.set(sc,sc*330/256,1);
+      const off=(i-(n-1)/2)*sc*.95,px=base.x+side.x*off,pz=base.z+side.z*off,ph=i*.9+k;sp2.position.set(px,ground(px,pz)+sc*.72,pz);sp2.renderOrder=5;scene.add(sp2);
+      const y0=sp2.position.y;U.push((dt,tm)=>{sp2.position.y=y0+Math.abs(S(tm*2.2+ph))*sc*.08})})});
+  const tag=document.createElement('div');tag.id='sqTag';tag.style.cssText='position:fixed;left:12px;bottom:12px;z-index:40;background:rgba(20,20,20,.78);color:#fff;font:800 12px system-ui;padding:8px 12px;border-radius:20px;backdrop-filter:blur(6px)';
+  tag.textContent=`👥 ${SQUAD.title||'Your squad'} · ${n} in the scene`;document.body.appendChild(tag);window.__squad3d={n,spots:spots.length}}
 const PAL=[
  {top:'#5a82c8',hor:'#ffd2ae',sun:'#ffd29c',si:2.4,hi:1.15,sp:V(-360,230,200)},
  {top:'#3f7fd6',hor:'#d4e8f6',sun:'#fff2dc',si:2.6,hi:1.2,sp:V(-200,240,220)},
