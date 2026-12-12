@@ -313,7 +313,51 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
 .tag3{font-size:10px;font-weight:900;padding:2px 7px;border-radius:10px;background:var(--ink);color:#fff;margin-left:6px;vertical-align:2px}
 .aic{display:inline-block;vertical-align:-.14em;overflow:visible}
 .card .ph .aic{filter:drop-shadow(0 6px 10px #0006)}
+
+/* ---------- simple hand-made landing ---------- */
+body:has(#app.home){background:#fff8ec}
+#app.home{max-width:none;background:#fff8ec;box-shadow:none;color:#1e2a3a;--teal:#0e9f9a;--sun:#ffc23c;--vio:#6c5ce7;--leaf:#2bb673;--sky:#3da5f4}
+#app.home .demo{background:#1e2a3a}
+#app.home .top{max-width:980px;margin:0 auto;width:100%;box-sizing:border-box}
+#app.home .top .logo span{color:var(--teal)}
+#app.home section,#app.home footer{max-width:980px;margin:0 auto;width:100%;box-sizing:border-box;padding:0 20px}
+.h-hero{padding-top:28px!important;padding-bottom:10px!important}
+.h-note,.h-hand{font-family:'Caveat','Bradley Hand','Segoe Print',cursive;font-weight:700;color:var(--vio);font-size:22px;margin:0 0 6px}
+.h-hero h1{font-size:clamp(34px,7vw,58px);line-height:1.05;letter-spacing:-1px;margin:4px 0 14px;font-weight:800}
+.h-u{position:relative;white-space:nowrap;color:var(--teal)}
+.h-u svg{position:absolute;left:-2%;bottom:-6px;width:104%;height:14px;overflow:visible}
+.h-u path{fill:none;stroke:var(--sun);stroke-width:5;stroke-linecap:round}
+.h-lead{font-size:18px;line-height:1.5;max-width:560px;color:#3b4656;margin:0 0 20px}
+.h-cta{display:flex;gap:12px;flex-wrap:wrap}
+.h-btn{display:inline-block;background:var(--teal);color:#fff;border:2px solid #1e2a3a;border-radius:12px;padding:14px 22px;font:800 17px -apple-system,Helvetica,Arial;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 #1e2a3a;transition:transform .12s,box-shadow .12s}
+.h-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1e2a3a}.h-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1e2a3a}
+.h-ghost{background:#fff;color:#1e2a3a}
+.h-small{font-size:13px;color:#6b7280;margin:12px 0 0}
+.h-sec{padding-top:34px!important}
+.h-sec h2{font-size:26px;margin:0 0 16px;font-weight:800;letter-spacing:-.3px}
+.h-sec h2 .h-hand{display:inline-block;font-size:21px;margin-left:8px;transform:rotate(-2deg)}
+.h-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.h-step{padding:18px 18px 16px;border-radius:4px;box-shadow:2px 4px 0 #1e2a3a22;position:relative}
+.h-step.s1{background:#ffe9a8;transform:rotate(-1deg)}.h-step.s2{background:#c9f1ec;transform:rotate(.8deg)}.h-step.s3{background:#e3defd;transform:rotate(-.6deg)}
+.h-step b{display:block;font-size:19px;margin:6px 0 4px}.h-step p{margin:0;color:#3b4656;line-height:1.45;font-size:15px}
+.h-num{font-family:'Caveat',cursive;font-size:34px;font-weight:700;line-height:1;color:#1e2a3a}
+.h-pics{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 14px;padding:6px 4px}
+@media(min-width:720px){.h-pics{grid-template-columns:repeat(3,1fr);gap:28px 24px}}
+.h-pol span{display:block;line-height:1.3}
+.h-pol{position:relative;background:#fff;padding:8px 8px 10px;border:1px solid #e7e1d6;box-shadow:0 6px 14px #1e2a3a1f;transform:rotate(var(--r));text-decoration:none;color:#1e2a3a;transition:transform .2s}
+.h-pol:hover{transform:rotate(0) scale(1.03)}
+.h-pol img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#eee}
+.h-pol b{display:block;font-family:'Caveat',cursive;font-size:24px;line-height:1;margin-top:8px}
+.h-pol span{font-size:12.5px;color:#6b7280}
+.h-tape{position:absolute;top:-9px;left:50%;width:64px;height:18px;transform:translateX(-50%) rotate(-3deg);background:#ffc23c99;border-left:2px dashed #fff8;border-right:2px dashed #fff8}
+.h-pol:nth-child(2n) .h-tape{background:#3da5f480;transform:translateX(-50%) rotate(4deg)}.h-pol:nth-child(3n) .h-tape{background:#2bb67380}
+.h-also ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.h-also li{background:#fff;border:2px solid #1e2a3a;border-radius:12px;padding:12px 14px;font-size:15px;color:#3b4656}
+.h-also li b{color:#1e2a3a;margin-right:6px}
+.h-end{text-align:center;padding:40px 20px 10px!important}.h-end .h-hand{font-size:30px;color:#1e2a3a;margin-bottom:12px}
+.h-foot{text-align:center;font-size:12px;color:#8a8f98;padding:26px 20px 34px!important}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="app"></div>
@@ -551,41 +595,39 @@ function Loading(code){SYNC.open(code);
 /* ---------------- screens ---------------- */
 function Landing(){
   DB.event('open',null);
-  const cities=[...new Set(CATALOG.map(a=>a.city))];
-  const KBG={jump:'#1d4e6b',water:'#0f6b7a',sky:'#4b3d7a',calm:'#8a5a00',land:'#7a4a1d'};
-  const words='Your group chat has a movie that'.split(' ');
-  view(`<div class="kicker">The trip that almost happened</div>
-  <div class="marquee"><div class="mq-top">★ NOW CASTING ★</div>
-    <div class="screen" id="scr"><div class="beam"></div><div class="scene" id="scn"></div><div class="grain"></div>
-      <div class="rec"><i></i>REC</div><div class="tag" id="stag">REAL BUCKETLISTT ADVENTURE</div></div></div>
-  <h1 class="headline">${words.map((w,i)=>`<span class="w" style="animation-delay:${.08*i}s">${w}</span>`).join(' ')} <span class="w strike" style="animation-delay:${.08*words.length}s">never got made.</span></h1>
-  <p class="sub">Cast your squad. Beat the fear. Tear your ticket. One link, 60 seconds, no sign-up.</p>
-  <div class="chips"><span>🗺 ${cities.length} cities</span><span>🎟 ${CATALOG.length} real adventures</span><span>💸 no money taken here</span></div>
-  <button class="btn tix" onclick="go('/create')">🎬 Make our movie</button>
-  <a class="btn dark" href="world/" style="display:block;text-align:center;text-decoration:none">🌍 Fly over the cities in 3D</a>
-  <div class="filmstrip"><div class="fs-track">${[...CATALOG,...CATALOG].map(a=>`<div class="fsi" style="background:${KBG[a.kind]||'#333'}"><span>${a.e}</span><b>${a.name}</b><small>${a.city}</small></div>`).join('')}</div></div>
-  <div class="kicker" style="margin-top:10px">How the movie gets made</div>
-  <div class="story">
-    <div class="frame"><div class="n">🎬</div><div><span class="k">SCENE 1</span><b>Cast the squad</b><small>One link in the group chat. Everyone gets a seat on the poster.</small></div></div>
-    <div class="frame"><div class="n">👆</div><div><span class="k">SCENE 2</span><b>Audition the adventures</b><small>Swipe yes, no or "scared but yes". A secret budget envelope keeps it fair.</small></div></div>
-    <div class="frame"><div class="n">✍️</div><div><span class="k">SCENE 3</span><b>Sign the contract</b><small>A promise to the squad, not a payment. Empty seats show up as "casting pending".</small></div></div>
-    <div class="frame"><div class="n">🎟</div><div><span class="k">PREMIERE</span><b>Tear your ticket at the box office</b><small>Your own movie ticket prints out. Tear the stub and Bucketlistt opens to book.</small></div></div>
-  </div>
-  <div class="flips">
-    <div class="flip"><div class="in2"><div class="fa"><span>🎁</span><b>Mystery Trip</b></div><div class="fb">Commit blind to a date and budget. The adventure is revealed when everyone signs.</div></div></div>
-    <div class="flip"><div class="in2"><div class="fa"><span>📸</span><b>Future album</b></div><div class="fb">See the photos before the trip. Back out and you're cut out of them.</div></div></div>
-    <div class="flip"><div class="in2"><div class="fa"><span>🐔</span><b>Chicken Market</b></div><div class="fb">Bet fake coins on who flakes. Nobody wants to be the chicken.</div></div></div>
-  </div>
-  <button class="btn tix" style="margin-top:16px" onclick="go('/create')">🎬 Start casting</button>
-  <p class="tiny" style="text-align:center">Adventures booked on Bucketlistt · Squad Pass never takes payment</p>`);
-  app.classList.add('night');
-  let i=0;const scn=$('#scn'),scr=$('#scr');
-  const show=()=>{const a=CATALOG[i%CATALOG.length];scn.classList.add('out');
-    setTimeout(()=>{scn.innerHTML=`<span class="se">${a.e}</span><b>${a.name}</b><small>${a.city}</small>`;scr.style.background=KBG[a.kind]||'#333';scn.classList.remove('out')},300);i++};
-  show();window.__lt=setInterval(show,2400);
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.25});
-  document.querySelectorAll('.frame').forEach((f,k)=>{f.style.transitionDelay=(k*.08)+'s';io.observe(f)});
-  document.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('f'));
+  const P=[['rishikesh','Rishikesh','rafting the Ganga','world/photos/rishikesh-0-3fbfd5.jpg'],['tehri','Tehri','paragliding over the lake','world/photos/tehri-4-fc5e8c.jpg'],
+    ['jaipur','Jaipur','leopard safari, Jhalana','world/photos/jaipur-1-724e09.jpg'],['corbett','Jim Corbett','jungle safari','world/photos/corbett-safari.jpg'],
+    ['mussoorie','Mussoorie','the hills','world/photos/mussoorie-0-9bd794.jpg'],['mountabu','Mount Abu','Nakki Lake town','world/photos/mountabu-0-e572a6.jpg']];
+  const tilt=[-2.2,1.6,-1.2,2,-1.8,1.1];
+  view(`<section class="h-hero">
+    <p class="h-note">for friends who never finish planning ✌️</p>
+    <h1>Your group trip,<br><span class="h-u">actually<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 9 C 40 3, 70 12, 105 7 S 170 4, 197 8" /></svg></span> happening.</h1>
+    <p class="h-lead">Pick an adventure together, keep everyone's budget private, and get the whole squad to say yes. All from one link in your group chat.</p>
+    <div class="h-cta"><button class="h-btn" onclick="go('/create')">Start a trip →</button><a class="h-btn h-ghost" href="world/">See the places</a></div>
+    <p class="h-small">Free · no sign-up · you book directly on Bucketlistt</p>
+  </section>
+  <section class="h-sec">
+    <h2>How it works</h2>
+    <div class="h-steps">
+      <div class="h-step s1"><span class="h-num">1</span><b>Make a trip</b><p>Give it a name, pick your icon and send the link to your WhatsApp group.</p></div>
+      <div class="h-step s2"><span class="h-num">2</span><b>Everyone votes</b><p>Friends swipe on real adventures and drop a secret budget. Only the lowest one counts.</p></div>
+      <div class="h-step s3"><span class="h-num">3</span><b>Lock it in</b><p>Each friend signs their seat. When everyone's in, book it on Bucketlistt.</p></div>
+    </div>
+  </section>
+  <section class="h-sec">
+    <h2>Where you can go <span class="h-hand">handpicked from Bucketlistt</span></h2>
+    <div class="h-pics">${P.map(([id,n,c,img],i)=>`<a class="h-pol" href="world/?city=${id}" style="--r:${tilt[i]}deg"><i class="h-tape"></i><img src="${img}" alt="${n}: ${c}" loading="lazy"><b>${n}</b><span>${c}</span></a>`).join('')}</div>
+    <p class="h-small">Photos: Wikimedia Commons. Tap a city to fly over it in 3D.</p>
+  </section>
+  <section class="h-sec h-also">
+    <h2>Little extras</h2>
+    <ul><li><b>🎁 Mystery trip</b> Agree on a date and budget. The adventure is a surprise.</li>
+      <li><b>📸 Future album</b> See your trip photos before you go. Back out and you get cut out.</li>
+      <li><b>🐔 Who'll flake?</b> Bet pretend coins on which friend bails first.</li></ul>
+  </section>
+  <section class="h-end"><p class="h-hand">so… where are we going?</p><button class="h-btn" onclick="go('/create')">Start a trip →</button></section>
+  <footer class="h-foot">Made by Team Falling in Love for The Next Bet × Bucketlistt · Squad Pass never takes payment</footer>`);
+  app.classList.add('home');
 }
 
 function Create(){
