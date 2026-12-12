@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Squad Pass · Make your squad's movie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8302a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squad Pass">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="app/icon-192.png">
 <style>
 :root{--red:#e8302a;--ink:#141414;--cream:#fff4de;--gold:#f2b400;--green:#1f9d55;--wa:#25d366;--line:#e6d7b6;--muted:#6b6b6b}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -175,6 +183,9 @@ canvas.sig{width:100%;height:120px;background:#fff;border:2px dashed var(--ink);
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:700;transition:transform .3s;z-index:20;max-width:90%;text-align:center}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .demo{background:var(--ink);color:#ddd;font-size:11px;padding:8px 14px;text-align:center}
+.inst{display:none!important}body.can-install .inst{display:inline-flex!important}
+@media (display-mode: standalone){#app{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}html,body{overscroll-behavior-y:none}}
+.inst-steps{font-size:15px;line-height:1.7;margin:8px 0 14px}.inst-steps b{background:#f4f1ea;padding:1px 7px;border-radius:6px}
 .demo a{color:var(--gold)}
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .statgrid div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px;text-align:center}
@@ -472,6 +483,15 @@ body:has(#app.home){background:#fff8ec}
 <script src="world/bl-prices.js"></script>
 <script src="world/bl-photos.js"></script>
 <script>
+/* ---- App install (PWA) ---- */
+let __bip=null;const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();__bip=e;if(!isStandalone())document.body.classList.add('can-install')});
+addEventListener('appinstalled',()=>{__bip=null;document.body.classList.remove('can-install');try{toast('📲 Squad Pass installed')}catch(e){}});
+addEventListener('DOMContentLoaded',()=>{if(isIOS&&!isStandalone())document.body.classList.add('can-install')});
+async function installApp(){if(__bip){__bip.prompt();const r=await __bip.userChoice.catch(()=>({}));__bip=null;if(r.outcome==='accepted')document.body.classList.remove('can-install');return}
+  openModal(`<h2>📲 Get the Squad Pass app</h2>${isIOS?`<div class="inst-steps">1. Tap <b>Share</b> ⬆️ at the bottom of Safari<br>2. Tap <b>Add to Home Screen</b><br>3. Tap <b>Add</b>. Squad Pass opens full-screen from your home screen.</div>`:`<div class="inst-steps">1. Tap the browser menu <b>⋮</b><br>2. Tap <b>Install app</b> or <b>Add to Home screen</b><br>3. Open Squad Pass from your home screen.</div>`}<button class="btn" onclick="closeModal()">Got it</button>`)}
 /* =====================================================================
    SQUAD PASS · working demo
    - Everything is stored in this browser's localStorage (a fake database).
@@ -921,7 +941,7 @@ function Landing(){
     <p class="h-note">for friends who never finish planning ✌️</p>
     <h1>Your group trip,<br><span class="h-u">actually<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 9 C 40 3, 70 12, 105 7 S 170 4, 197 8" /></svg></span> happening.</h1>
     <p class="h-lead">Pick an adventure together, keep everyone's budget private, and get the whole squad to say yes. All from one link in your group chat.</p>
-    <div class="h-cta"><button class="h-btn" onclick="go('/create')">Start a trip →</button><a class="h-btn h-ghost" href="world/">See the places</a></div>
+    <div class="h-cta"><button class="h-btn" onclick="go('/create')">Start a trip →</button><a class="h-btn h-ghost" href="world/">See the places</a><button class="h-btn h-ghost inst" onclick="installApp()">📲 Install the app</button></div>
     <p class="h-small">Free · no sign-up · you book directly on Bucketlistt</p>
   </section>
   <section class="h-album">
