@@ -62,6 +62,13 @@ h2{font-size:24px;line-height:1.1;font-weight:900;margin:4px 0 8px}
 .dp-tag{font-size:10px;background:#e9f9f3;color:#0b7d79;border-radius:8px;padding:1px 6px;font-weight:800}
 .dp-bar{margin:10px 0;padding:10px 12px;border-radius:12px;background:#1e2a3a;color:#fff}.dp-bar div{display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}.dp-bar span{opacity:.75;font-size:12px}
 .dp-bar i{display:block;height:6px;background:#ffffff22;border-radius:6px;margin-top:8px;overflow:hidden}.dp-bar u{display:block;height:100%;background:#2fd3a7;border-radius:6px}
+.cal{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.cal-h b{font-size:15px}.cal-h button{width:34px;height:34px;border-radius:10px;border:2px solid var(--ink);background:#fff;font-size:18px;font-weight:900}.cal-h button:disabled{opacity:.25}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-g i{font-style:normal;font-size:11px;font-weight:800;color:var(--muted);padding:2px 0}
+.cal-g button{aspect-ratio:1;border:0;border-radius:10px;background:#f4f1ea;font-weight:800;font-size:13px;color:var(--ink)}.cal-g button.wk{background:#ffeccc}.cal-g button:disabled{opacity:.25;background:none}
+.cal-g button.on{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--ink)}.cal-sel{margin-top:8px;font-size:13px;font-weight:800}
+.sf-btns{display:flex;gap:6px;flex-wrap:wrap}.selfie{flex-wrap:wrap}.selfie label.up.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.sf-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.selfie .pv.set{border-color:var(--red);box-shadow:0 0 0 3px #ffd36b}
 .deal{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin-top:12px;box-shadow:3px 3px 0 var(--ink);color:#1e2a3a}
 .dl-h{font-weight:900;font-size:16px}.dl-h span{font-size:10px;font-weight:800;background:#ffc23c;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.4px}
 .dl-tiers{display:flex;gap:6px;margin:10px 0}.dl-t{flex:1;text-align:center;border:2px dashed #c9c1b2;border-radius:10px;padding:6px 2px;color:#9a9284}.dl-t b{display:block;font-size:17px}.dl-t small{font-size:10.5px}
@@ -576,8 +583,23 @@ const progress=(n,t=4)=>`<div class="progress">${Array.from({length:t},(_,k)=>k+
 const isMys=code=>(DB.movie(code)||{}).mode==='mystery';
 const scenesFor=code=>isMys(code)?[Commit,Contract]:[Audition,Budget,Stunt,Contract];
 function toSelfie(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');const q=Math.min(im.width,im.height);x.drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,180,180);res(c.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(file)})}
-function selfieField(){return `<div class="field"><label>Your face in the photos (optional)</label><div class="selfie"><div class="pv" id="pv">🙂</div><label class="up" for="sf">📷 Add a selfie</label><input type="file" id="sf" accept="image/*" capture="user" hidden><span class="tiny" style="margin:0">Only your squad sees it.<br>Skip it to use an avatar.</span></div></div>`}
-function wireSelfie(cb){$('#sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await toSelfie(f);$('#pv').style.backgroundImage=`url(${d})`;$('#pv').textContent='';cb(d)}}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function calendar(el,{multi,max=4,onChange}){const t=new Date();t.setHours(0,0,0,0);let y=t.getFullYear(),mo=t.getMonth();const sel=[];
+  const def=new Date(t);def.setDate(t.getDate()+((6-t.getDay()+7)%7||7));
+  if(multi){for(let k=0;k<3;k++){const d=new Date(def);d.setDate(def.getDate()+7*k);sel.push(d.getTime())}}else sel.push(def.getTime());
+  const fmt=ms=>{const d=new Date(ms);return d.getDate()+' '+MONTHS[d.getMonth()]};
+  const draw=()=>{const first=new Date(y,mo,1),n=new Date(y,mo+1,0).getDate(),lead=(first.getDay()+6)%7;
+    let h=`<div class="cal-h"><button type="button" data-n="-1" ${y===t.getFullYear()&&mo===t.getMonth()?'disabled':''}>‹</button><b>${MONTHS[mo]} ${y}</b><button type="button" data-n="1">›</button></div><div class="cal-g">${['M','T','W','T','F','S','S'].map(d=>`<i>${d}</i>`).join('')}`;
+    for(let i=0;i<lead;i++)h+='<span></span>';
+    for(let d=1;d<=n;d++){const ms=new Date(y,mo,d).getTime(),past=ms<t.getTime(),wk=[5,6].includes((lead+d-1)%7);h+=`<button type="button" data-d="${ms}" class="${sel.includes(ms)?'on':''} ${wk?'wk':''}" ${past?'disabled':''}>${d}</button>`}
+    h+=`</div><div class="cal-sel">${sel.length?'📅 '+sel.slice().sort((a,b)=>a-b).map(fmt).join(' · '):'Tap a day'}</div>`;el.innerHTML=h;
+    onChange(sel.slice().sort((a,b)=>a-b).map(fmt))};
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.n){mo+=+b.dataset.n;if(mo<0){mo=11;y--}if(mo>11){mo=0;y++}draw();return}
+    const ms=+b.dataset.d;if(multi){const i=sel.indexOf(ms);if(i>=0)sel.splice(i,1);else{if(sel.length>=max){toast('Pick up to '+max+' days');return}sel.push(ms)}}else{sel.length=0;sel.push(ms)}draw()});
+  draw()}
+function selfieField(){return `<div class="field"><label>Your face in the photos (optional)</label><div class="selfie"><div class="pv" id="pv">🙂</div><div class="sf-btns"><label class="up" for="sfc">📷 Take a selfie</label><label class="up alt" for="sf">🖼 Upload photo</label></div><input type="file" id="sfc" accept="image/*" capture="user" class="sf-in"><input type="file" id="sf" accept="image/*" class="sf-in"><span class="tiny" style="margin:0;flex-basis:100%">Only your squad sees it. Your photo replaces the icon everywhere.</span></div></div>`}
+function wireSelfie(cb){const h=async e=>{const f=e.target.files[0];if(!f)return;try{const d=await toSelfie(f);$('#pv').style.backgroundImage=`url(${d})`;$('#pv').textContent='';$('#pv').classList.add('set');cb(d);toast('Selfie added 📸')}catch{toast('Could not read that photo, try another')}};$('#sf').onchange=h;$('#sfc').onchange=h}
 function walletOf(s,tok){const st=t=>s.cast.find(c=>c.token===t)||{};let w=100;
   s.bets.forEach(b=>{const tg=st(b.on);if(b.from===tok){w-=b.amt;if(tg.out)w+=b.amt*2}if(b.on===tok){if(tg.signed)w+=b.amt;else if(tg.out)w-=b.amt}});return w}
 function flakeOdds(s){const pot=s.bets.reduce((a,b)=>a+b.amt,0);return s.cast.map(c=>{const on=s.bets.filter(b=>b.on===c.token).reduce((a,b)=>a+b.amt,0);return{...c,on,pct:pot?Math.round(on/pot*100):0}})}
@@ -727,11 +749,11 @@ function Landing(){
     <h2 class="ha-h">See your trip album <span>before</span> the trip.</h2>
     <p class="ha-p">Every squad gets a Future Album: the photos you'll take, already laid out. Lock your seat and you're in every one. Back out and you're <b>cut out</b> ✂️</p>
     <div class="hg-grid" id="hgGrid">
-      <figure class="hg big" style="--d:0ms"><img src="world/photos/gallery/kempty-group.jpg" alt="You, under Kempty Falls" loading="lazy"><span class="hg-date">'26 03 14</span><figcaption>You, under Kempty Falls</figcaption></figure>
+      <figure class="hg big" style="--d:0ms"><img src="world/blphotos/banana-tehri.jpg" alt="Your squad, waving from Tehri Lake" loading="lazy"><span class="hg-date">'26 03 14</span><figcaption>Your squad, waving from Tehri Lake</figcaption></figure>
       <figure class="hg " style="--d:70ms"><img src="world/photos/gallery/tehri-glide.jpg" alt="Your bestie, flying over Tehri" loading="lazy"><span class="hg-date">'26 03 14</span><figcaption>Your bestie, flying over Tehri</figcaption></figure>
       <figure class="hg cut" style="--d:140ms"><img src="world/photos/mem/jp-patrika.jpg" alt="The one who backed out" loading="lazy"><span class="hg-date">'26 03 15</span><span class="hg-cut">✂ CUT OUT</span><figcaption><s>The one who backed out</s></figcaption></figure>
       <figure class="hg wide" style="--d:210ms"><img src="world/photos/gallery/rafts-ganga.jpg" alt="The raft crew on the Ganga" loading="lazy"><span class="hg-date">'26 03 15</span><figcaption>The raft crew on the Ganga</figcaption></figure>
-      <figure class="hg tall" style="--d:280ms"><img src="world/photos/gallery/friends-colour.jpg" alt="Squad, covered in colour" loading="lazy"><span class="hg-date">'26 03 15</span><figcaption>Squad, covered in colour</figcaption></figure>
+      <figure class="hg tall" style="--d:280ms"><img src="world/blphotos/93bb7d6da7.jpg" alt="Your squad vs the rapids" loading="lazy" style="object-position:45% 50%"><span class="hg-date">'26 03 15</span><figcaption>Your squad vs the rapids</figcaption></figure>
       <figure class="hg tall" style="--d:350ms"><img src="world/photos/gallery/sunset-selfie.jpg" alt="Golden-hour group selfie" loading="lazy"><span class="hg-date">'26 03 16</span><figcaption>Golden-hour group selfie</figcaption></figure>
       <figure class="hg " style="--d:420ms"><img src="world/photos/gallery/tehri-tandem.jpg" alt="Tandem over Tehri Lake" loading="lazy"><span class="hg-date">'26 03 16</span><figcaption>Tandem over Tehri Lake</figcaption></figure>
       <figure class="hg " style="--d:490ms"><img src="world/photos/corbett-safari.jpg" alt="Dawn safari, Corbett" loading="lazy"><span class="hg-date">'26 03 16</span><figcaption>Dawn safari, Corbett</figcaption></figure>
@@ -786,14 +808,16 @@ function Create(){
     <div class="genre on" data-g="action"><span class="e">🎬</span>Action</div>
     <div class="genre" data-g="road"><span class="e">🌊</span>Road Trip</div>
     <div class="genre" data-g="low"><span class="e">💸</span>Low Budget</div></div></div>
-  <div class="field" id="df"><label>Target date</label><input id="d" value="14 March"></div>
-  <div class="field" id="dsf" style="display:none"><label>Date options (comma separated)</label><input id="ds" value="14 March, 21 March, 28 March"></div>
+  <div class="field" id="df"><label>Target date · tap a day</label><div class="cal" id="calOne"></div><input id="d" type="hidden" value=""></div>
+  <div class="field" id="dsf" style="display:none"><label>Date options · tap 2 or 3 days</label><div class="cal" id="calMany"></div><input id="ds" type="hidden" value=""></div>
   <div class="sp"></div><button class="btn" id="go">Start casting →</button>`);
   $('#mi').onclick=()=>{size=Math.max(2,size-1);$('#sz').textContent=size};
   $('#pl').onclick=()=>{size=Math.min(10,size+1);$('#sz').textContent=size};
   document.querySelectorAll('.genre').forEach(g=>g.onclick=()=>{document.querySelectorAll('.genre').forEach(x=>x.classList.remove('on'));g.classList.add('on');genre=g.dataset.g;
     $('#t').value={action:'RISHIKESH: The Return',road:'RISHIKESH: Road Trip',low:'RISHIKESH: On a Budget'}[genre]});
   wireSelfie(d=>photo=d);let avatar,color;wireAvatar((a,c)=>{avatar=a;color=c});
+  calendar($('#calOne'),{multi:false,onChange:v=>$('#d').value=v[0]||''});
+  calendar($('#calMany'),{multi:true,max:4,onChange:v=>$('#ds').value=v.join(', ')});
   document.querySelectorAll('.mode').forEach(g=>g.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('on'));g.classList.add('on');mode=g.dataset.m;
     $('#df').style.display=mode==='mystery'?'none':'';$('#dsf').style.display=mode==='mystery'?'':'none';
     $('#t').value=mode==='mystery'?'MYSTERY TRIP: Destination Unknown':'RISHIKESH: The Return'});
@@ -844,6 +868,8 @@ function Join(code){
     const r=DB.join(code,n,photo,avatar,color); if(r.full){toast('Cast is full');return} setToken(code,r.token); go(`/m/${code}/scene/1`)};
 }
 
+const ACT_IMG={bungee:'5298deafd7',rafting:'93bb7d6da7',swing:'79544b2fb2',flyingfox:'ff1a9bd6fd',paragliding:'9135f9c8d8',aarti:'c40a7033f6'};
+function actImg(a){const h=ACT_IMG[a.id];return h?'world/blphotos/'+h+'.jpg':null}
 function Audition(code){
   const name=me(code).name; let i=0; const sw={};
   view(`${progress(1)}<div class="kicker">Scene 1 · Audition</div>
@@ -852,7 +878,7 @@ function Audition(code){
   <div class="swb"><button data-a="no"><span class="e">❌</span>Nope</button><button data-a="scared"><span class="e">😬</span>Scared but yes</button><button data-a="yes" class="yes"><span class="e">🔥</span>I'm in</button></div>`, name);
   const deck=$('#deck');
   ACTIVITIES.slice().reverse().forEach((a,k)=>{const c=document.createElement('div');c.className='card';c.dataset.id=a.id;c.style.zIndex=k;
-    c.innerHTML=`<div class="ph" style="background:linear-gradient(160deg,${a.bg},#111)"><span class="city">📍 ${a.city}</span><span class="lvl">level ${a.lvl}/5</span>${a.e}</div>
+    const im=actImg(a);c.innerHTML=`<div class="ph${im?' photo':''}" style="background:${im?`linear-gradient(180deg,#0000 55%,#000a),url(${im}) center/cover`:`linear-gradient(160deg,${a.bg},#111)`}"><span class="city">📍 ${a.city}</span><span class="lvl">level ${a.lvl}/5</span>${im?'':a.e}</div>
     <div class="info"><b>${a.name}</b><div class="hook">"${a.hook}"</div><div class="price">From ${rupee(a.price)} per head <i>(sample)</i></div></div>`;deck.appendChild(c)});
   function answer(ans){
     if(i>=ACTIVITIES.length) return; const a=ACTIVITIES[i]; sw[a.id]=ans;
