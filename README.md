@@ -28,3 +28,6 @@ Opening `index.html` directly also works for the main site; the 3D world needs a
 - Demo build: data lives in the browser (localStorage), and no money is taken. Booking opens the real Bucketlistt page.
 - Prices are samples. `TEAM_TAG` in `index.html` is a placeholder referral tag.
 - Videos and photos not filmed at a city are labelled on screen as examples.
+
+## Live demo
+https://jainpratham18607-ux.github.io/ugsot-hackathon---12-12/ (3D world: add `world/`)
