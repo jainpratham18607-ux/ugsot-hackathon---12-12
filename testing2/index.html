@@ -58,6 +58,12 @@ h2{font-size:24px;line-height:1.1;font-weight:900;margin:4px 0 8px}
 .dp-sheet .dp-top{display:flex;justify-content:space-between;align-items:center;font-size:13px}.dp-sheet .dp-top span{color:#0e9f9a;font-weight:700;font-size:12px}
 .dp-amt{font:900 40px system-ui;margin:8px 0 0;color:#1e2a3a}
 .dp-rules{background:#fff8e6;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin:8px 0 12px}.dp-rules div{padding:2px 0}
+.dp-mail{display:block;margin:0 0 10px;font-size:12.5px;font-weight:700}.dp-mail i{font-weight:400;color:var(--muted)}.dp-mail input,.mlrow input{width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1.5px solid #ccd;border-radius:10px;font-size:15px}.dp-mail small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:3px}
+.mailcard{display:block;text-decoration:none;color:inherit;background:#fff;border:2px solid #1e2a3a;border-radius:14px;padding:11px 13px;margin:12px 0 0;font-size:13.5px}.mailcard .mlst{display:block;margin:4px 0}.mailcard .go{font-weight:700;color:#0e7c78}
+.mlst{display:block;font-size:12.5px;line-height:1.45}.mlst-ok{color:#1f9d55;font-weight:700}.mlst-no{color:#b25e00}.mlst-demo{color:#555}
+.mailbox{background:#fff;border:2px solid #1e2a3a;border-radius:14px;overflow:hidden;margin:6px 0 10px}.mailbox .mh{background:#f4f1ea;padding:9px 12px;font-size:12.5px;border-bottom:1px solid #e3ddd0}.mailbox .mh small{display:inline-block;width:38px;color:var(--muted)}.mailbox .subj{font-weight:800;font-size:14px;margin-top:4px}
+.mailbox .mb{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13.5px;line-height:1.5;margin:0;padding:11px 12px}
+.mlrow{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}.mlrow input{flex:1}.mlrow .btn{width:auto;margin:0;padding:10px 16px}
 .dp-upi{display:flex;gap:6px;margin:0 0 10px}.dp-upi button{flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid #ccd;background:#fff;font-weight:700;font-size:12px}.dp-upi button.on{border-color:#1e2a3a;background:#1e2a3a;color:#fff}
 .dp-tag{font-size:10px;background:#e9f9f3;color:#0b7d79;border-radius:8px;padding:1px 6px;font-weight:800}
 .dp-bar{margin:10px 0;padding:10px 12px;border-radius:12px;background:#1e2a3a;color:#fff}.dp-bar div{display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}.dp-bar span{opacity:.75;font-size:12px}
@@ -681,7 +687,7 @@ function Wallet(code){const s=DB.summary(code),mm=me(code),c=s.cast.find(x=>x.to
   <button class="btn" id="add">＋ Add money</button>`:!refunding?`<button class="btn ghost" id="add">＋ Add a little extra</button>`:''}
   <div class="mecard"><h3>Squad savings <span>only % is shared</span></h3><div class="sq-tot">Squad is <b>${squadPct}%</b> funded</div>
     ${act.map(x=>`<div class="sqrow">${avHTML(x,28)}<span>${x.name}${x.token===mm.token?' (you)':''}</span><i><u style="width:${x.jarPct}%"></u></i><b>${x.jarPct}%</b>${mm.director&&x.token!==mm.token&&x.jarPct<25?`<button data-n="${x.token}">Nudge</button>`:''}</div>`).join('')}</div>
-  <div class="mecard"><h3>History</h3>${hist.length?hist.map(h=>`<div class="ln"><span>${fd(h.at)} · ${h.l}<br><small style="color:var(--muted)">${h.st} · total ${rupee(h.run)}</small></span><b>+${rupee(h.amt)}</b></div>`).join(''):'<p class="tiny">Nothing saved yet.</p>'}</div>
+  <div class="mecard"><h3>History</h3>${mm.dep?`<a class="tiny" href="#/m/${code}/lockmail" style="display:block;margin:-2px 0 6px">📧 Seat-lock confirmation email →</a>`:''}${hist.length?hist.map(h=>`<div class="ln"><span>${fd(h.at)} · ${h.l}<br><small style="color:var(--muted)">${h.st} · total ${rupee(h.run)}</small></span><b>+${rupee(h.amt)}</b></div>`).join(''):'<p class="tiny">Nothing saved yet.</p>'}</div>
   <p class="tiny" style="text-align:center">Demo build · <b>no real money moves</b> · in the real product savings sit with a regulated payment / escrow partner. If the trip is cancelled or the cast never fills, 100% comes back. Back out: savings come back in full; only the Seat Lock deposit fee applies. Chicken Market coins are a game and are not part of this wallet.</p>
   <button class="btn ghost" onclick="go('/m/${code}/me')">← My space</button>`,mm.name);
   const ex=$('#ex');if(ex){ex.addEventListener('input',()=>{window.__dirty=true});ex.onchange=()=>{const v=Math.max(0,Math.min(100000,Math.round(+ex.value||0)));DB.update(code,mm.token,x=>{x.jar={...(x.jar||{}),extra:v}});window.__dirty=false;Wallet(code)}}
@@ -722,13 +728,67 @@ function walletOf(s,tok){const st=t=>s.cast.find(c=>c.token===t)||{};let w=100;
 function flakeOdds(s){const pot=s.bets.reduce((a,b)=>a+b.amt,0);return s.cast.map(c=>{const on=s.bets.filter(b=>b.on===c.token).reduce((a,b)=>a+b.amt,0);return{...c,on,pct:pot?Math.round(on/pot*100):0}})}
 const depAmt=s=>Math.max(200,Math.round((s.advance||50)/50)*50);
 const DEP_FEE=0.10;
+/* ===== EMAIL CONFIG: seat-lock confirmation =====
+   Leave blank = demo mode: the email is shown on screen and the person can open it in their own mail app.
+   To send automatically, make a free EmailJS account (emailjs.com), add an email service + a template that uses
+   {{to_email}} {{to_name}} {{subject}} {{message}} {{trip_link}}, then paste the three IDs below. */
+const EMAIL_CFG={serviceId:'',templateId:'',publicKey:'',fromName:'Squad Pass'};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mailOn=()=>!!(EMAIL_CFG.serviceId&&EMAIL_CFG.templateId&&EMAIL_CFG.publicKey);
+const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e||'');
+const myMail=()=>localStorage.getItem('sp_mail')||'';
+const mailState=code=>{try{return JSON.parse(localStorage.getItem('sp_mailst_'+code)||'null')}catch(e){return null}};
+const setMailState=(code,v)=>localStorage.setItem('sp_mailst_'+code,JSON.stringify(v));
+function lockRef(code,tok){let h=0;for(const ch of (tok||'')+code)h=(h*31+ch.charCodeAt(0))>>>0;return 'SP-'+code+'-'+h.toString(36).toUpperCase().slice(-4).padStart(4,'0')}
+function lockMail(code){const s=DB.summary(code),mm=me(code)||{},d=mm.dep||{amt:depAmt(s)},amt=d.amt;
+  const what=s.mode==='mystery'&&!s.revealed?'🎁 Mystery trip (revealed later)':`${s.pick.name}${s.cityName?' · '+s.cityName:''}`;
+  const signed=s.cast.filter(c=>c.signed).length,ref=lockRef(code,mm.token||myToken(code));
+  const subject=`🔒 Seat locked: ${s.title} · ${s.date||''}`;
+  const lines=[`Hi ${mm.name||'there'},`,'',`Your seat is locked for "${s.title}". 🎬`,'',
+    `Booking ref: ${ref}`,`Trip: ${what}`,`Dates: ${s.date||'to be decided'}${s.nights!=null?` · ${s.nights?s.nights+' night'+(s.nights>1?'s':''):'day trip'}`:''}`,
+    `Squad: ${signed} of ${s.size} seats locked`,`Seat Lock deposit: ${rupee(amt)} (held, refundable)`,'',
+    `What happens to your ${rupee(amt)}:`,`✅ Trip happens → it goes towards your booking`,`↩️ Back out 7+ days before → ${rupee(Math.round(amt*(1-DEP_FEE)))} refunded (${Math.round(DEP_FEE*100)}% fee)`,
+    `⛔ Back out in the last 7 days → it goes to the squad's trip pot`,`🛡 Trip cancelled or the cast never fills → 100% back`,'',
+    `Open your trip: ${linkFor(code)}`,'','Demo build · no real money moves.',`— ${EMAIL_CFG.fromName}`];
+  return{to:myMail(),name:mm.name||'',subject,body:lines.join('\n'),ref,link:linkFor(code)}}
+async function sendLockMail(code){const em=lockMail(code);if(!okMail(em.to))return{ok:false,why:'noaddr'};
+  if(!mailOn()){const st={ok:false,why:'demo',to:em.to,at:Date.now()};setMailState(code,st);return st}
+  try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({service_id:EMAIL_CFG.serviceId,template_id:EMAIL_CFG.templateId,user_id:EMAIL_CFG.publicKey,
+        template_params:{to_email:em.to,to_name:em.name,subject:em.subject,message:em.body,trip_link:em.link}})});
+    const st=r.ok?{ok:true,to:em.to,at:Date.now()}:{ok:false,why:'fail',to:em.to,at:Date.now(),err:r.status};setMailState(code,st);return st}
+  catch(e){const st={ok:false,why:'fail',to:em.to,at:Date.now(),err:'network'};setMailState(code,st);return st}}
+const mailtoHref=code=>{const em=lockMail(code);return`mailto:${encodeURIComponent(em.to)}?subject=${encodeURIComponent(em.subject)}&body=${encodeURIComponent(em.body)}`};
+function mailStatusHTML(code){const st=mailState(code),to=myMail();
+  if(!okMail(to))return`<span class="mlst mlst-no">Add your email to get a copy</span>`;
+  if(st&&st.ok)return`<span class="mlst mlst-ok">✅ Sent to ${esc(st.to)}</span>`;
+  if(st&&st.why==='fail')return`<span class="mlst mlst-no">⚠️ Couldn't send to ${esc(st.to)}. Use “Open in my email app”</span>`;
+  return`<span class="mlst mlst-demo">📨 Ready for ${esc(to)}. Demo build: email sending is off, open it in your email app</span>`}
+function LockMail(code){const mm=me(code)||{};if(!mm.dep)return go(`/m/${code}`);const em=lockMail(code);
+  view(`<div class="kicker">Seat-lock confirmation</div><h2 style="font-size:21px">📧 Your confirmation email</h2>
+  <div class="mailbox"><div class="mh"><div><small>From</small> ${esc(EMAIL_CFG.fromName)}</div><div><small>To</small> ${okMail(em.to)?esc(em.to):'<i>your email</i>'}</div><div class="subj">${esc(em.subject)}</div></div>
+  <pre class="mb">${esc(em.body)}</pre></div>
+  <div id="mst">${mailStatusHTML(code)}</div>
+  <label class="tiny" for="mlIn" style="display:block;margin-top:10px">Your email (only saved on this phone, never shared with the squad)</label>
+  <div class="mlrow"><input id="mlIn" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(em.to)}"><button class="btn dark" id="mlSave">${mailOn()?'Send':'Save'}</button></div>
+  <a class="btn ghost" id="mlOpen" href="${mailtoHref(code)}">✉️ Open in my email app</a>
+  <button class="btn ghost" id="mlCopy">📋 Copy the email</button>
+  <button class="btn dark" onclick="go('/m/${code}/cast')">See the cast →</button>
+  <p class="tiny" style="text-align:center">Demo build · <b>no real money moves</b>${mailOn()?'':' · automatic sending switches on when the team adds an email service (EMAIL_CFG)'}</p>`, mm.name);
+  $('#mlSave').onclick=async()=>{const v=$('#mlIn').value.trim();if(!okMail(v)){toast('That email looks wrong');return}
+    localStorage.setItem('sp_mail',v);const b=$('#mlSave');b.disabled=true;b.textContent='…';const st=await sendLockMail(code);
+    toast(st.ok?'📧 Confirmation sent':mailOn()?"Couldn't send. Open it in your email app":'Saved on this phone');LockMail(code)};
+  $('#mlCopy').onclick=()=>{const em=lockMail(code);const t=`To: ${em.to}\nSubject: ${em.subject}\n\n${em.body}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied'),()=>toast('Copy not allowed here'))};
+}
 function payDeposit(code,amt,done){openModal(`<div class="dp-sheet"><div class="dp-top"><b>Seat Lock</b><span>🔒 held safely by Squad Pass</span></div>
   <div class="dp-amt">${rupee(amt)}</div><p class="sub" style="margin:4px 0 10px">This is <b>not the trip price</b>. It's a refundable deposit that holds your seat. It's <b>adjusted against your booking</b> when the squad books on Bucketlistt.</p>
   <div class="dp-rules"><div>✅ Trip happens → ${rupee(amt)} goes towards your booking</div><div>↩️ Back out 7+ days before → refund ${rupee(Math.round(amt*(1-DEP_FEE)))} in 10–15 working days (${Math.round(DEP_FEE*100)}% fee)</div><div>⛔ Back out in the last 7 days → deposit goes to the squad's trip pot</div><div>🛡 Trip cancelled or cast never fills → 100% back</div></div>
   <div class="dp-upi">${['GPay','PhonePe','Paytm','Card'].map((n,i)=>`<button class="${i?'':'on'}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${n}</button>`).join('')}</div>
+  <label class="dp-mail"><span>📧 Email me the confirmation <i>(optional)</i></span><input id="dpMail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(myMail())}"><small>Only saved on this phone. Never shown to the squad.</small></label>
   <button class="btn" id="dpGo">Pay ${rupee(amt)} &amp; lock my seat</button>
   <p class="tiny" style="text-align:center">Demo build · <b>no real money moves</b> · in the real product this sits with a regulated escrow / payment partner</p></div>`);
-  $('#dpGo').onclick=()=>{const b=$('#dpGo');b.disabled=true;b.textContent='Processing…';setTimeout(()=>{b.textContent='✅ Seat locked';setTimeout(()=>{closeModal();done()},700)},1100)}}
+  $('#dpGo').onclick=()=>{const ev=($('#dpMail').value||'').trim();if(ev&&!okMail(ev)){toast('That email looks wrong. Fix it or leave it empty');$('#dpMail').focus();return}
+    if(ev)localStorage.setItem('sp_mail',ev);window.__lockMail=code;const b=$('#dpGo');b.disabled=true;b.textContent='Processing…';setTimeout(()=>{b.textContent='✅ Seat locked';setTimeout(()=>{closeModal();done()},700)},1100)}}
 function backOut(code){const mm=me(code)||{};const d=mm.dep&&mm.dep.status==='held'?mm.dep:null;const D=depMs(DB.summary(code)),lastWeek=!!(D&&D-Date.now()<7*864e5),ref0=d?(lastWeek?0:Math.round(d.amt*(1-DEP_FEE))):0;
   if(d){openModal(`<h2>Back out? ✂️</h2><p class="sub">You'll be <b>cut out of every photo</b>, and your seat-lock deposit is on the line.</p>
   <div class="dp-rules"><div>🔒 Your deposit: <b>${rupee(d.amt)}</b></div>${lastWeek?`<div>⛔ The trip is less than 7 days away: your <b>${rupee(d.amt)}</b> deposit goes to the squad's trip pot</div>`:`<div>↩️ Back out now (7+ days before): <b>${rupee(ref0)}</b> back in 10–15 working days</div><div>💸 Cancellation fee: <b>${rupee(d.amt-ref0)}</b></div><div>⛔ In the last 7 days: nothing back, it goes to the squad's pot</div>`}${jarSaved(mm)?`<div>💰 Your trip savings <b>${rupee(jarSaved(mm))}</b> come back in full (10–15 working days)</div>`:''}</div>
@@ -774,6 +834,7 @@ function route(){
     if(p[2]==='bets') return Bets(code);
     if(p[2]==='me') return MySpace(code);
     if(p[2]==='wallet') return Wallet(code);
+    if(p[2]==='lockmail') return LockMail(code);
     if(m.out) return go(`/m/${code}/cast`);
     // resume where they left off
     if(m.scene<SC.length) return go(`/m/${code}/scene/${m.scene+1}`);
@@ -1172,14 +1233,17 @@ function Contract(code){
   cv.onpointermove=e=>{if(!down)return;const[a,b]=pos(e);x.lineTo(a,b);x.stroke();$('#sg').disabled=false};
   cv.onpointerup=cv.onpointerleave=()=>down=false;
   $('#sg').onclick=()=>{const amt=depAmt(s);const had=(me(code).dep||{}).status==='held';
-    const fin=()=>{DB.update(code,myToken(code),m=>{m.signed=true;m.out=false;m.scene=scenesFor(code).length;if(mys)m.role='Wildcard';if(!had)m.dep={amt,status:'held',at:Date.now()}});DB.event('sign',code);go(`/m/${code}/role`)};
+    const fin=()=>{DB.update(code,myToken(code),m=>{m.signed=true;m.out=false;m.scene=scenesFor(code).length;if(mys)m.role='Wildcard';if(!had)m.dep={amt,status:'held',at:Date.now()}});DB.event('sign',code);
+      if(!had&&window.__lockMail===code&&okMail(myMail()))sendLockMail(code).then(st=>{if(st.ok)toast('📧 Confirmation sent to '+st.to);if(location.hash.endsWith('/role'))Role(code)});
+      go(`/m/${code}/role`)};
     had?fin():payDeposit(code,amt,fin)};
 }
 
 function Role(code){
-  const m=me(code); const r=ROLES[m.role]||ROLES['Content Creator'];
+  const m=me(code); if(!m.role)m.role='Content Creator'; const r=ROLES[m.role]||ROLES['Content Creator'];
   view(`<div class="kicker">Casting complete for you</div><h2>You've been cast as…</h2>
   <div class="role"><div class="em">${r.em}</div><div class="name">THE ${m.role.toUpperCase()}</div><div style="color:#ccc;font-size:14px">${r.line}</div></div>
+  ${m.dep&&m.dep.status==='held'?`<a class="mailcard" href="#/m/${code}/lockmail"><b>🔒 Seat locked · ${rupee(m.dep.amt)}</b>${mailStatusHTML(code)}<span class="go">📧 View my confirmation email →</span></a>`:''}
   <div class="sp"></div>
   <button class="btn wa" id="sr">Share my role</button>
   <button class="btn dark" onclick="go('/m/${code}/cast')">See the cast →</button>
