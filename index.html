@@ -1232,7 +1232,8 @@ function Bets(code){
     waShare(`🐔 CHICKEN MARKET for ${s.title}\n${top.map(o=>`${o.name}: ${o.pct}% chance of flaking`).join('\n')||'Everyone has locked!'}\nProve us wrong 👉 ${linkFor(code)}`)};
 }
 
-function NotFound(){ view(`<h2>Movie not found 🎬</h2><p class="sub">This demo stores movies in one browser only, so the link must be opened in the same browser.</p><div class="sp"></div><button class="btn" onclick="go('/create')">Make a new movie</button>`) }
+function NotFound(){ const code=(location.hash.split('/')[2]||'').toUpperCase(); view(`<h2>Movie ${code} isn't online yet 🎬</h2><p class="sub">${SYNC.ok===false?'Your phone could not reach the sync server. Check your internet and try again.':'Ask the director to open Squad Pass and tap their movie once. That uploads it. Then tap <b>Try again</b>.'}</p><div class="sp"></div><button class="btn" id="retry">🔄 Try again</button><div style="height:10px"></div><button class="btn ghost" onclick="go('/create')">Make a new movie</button>`);
+  $('#retry').onclick=()=>{delete SYNC.ready[code];delete SYNC.loading[code];route()} }
 
 function openModal(h){$('#sheet').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
