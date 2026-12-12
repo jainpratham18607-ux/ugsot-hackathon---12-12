@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Testing 2 Squad Pass · Make your squad's movie</title>
+<style>
+:root{--red:#e8302a;--ink:#141414;--cream:#fff4de;--gold:#f2b400;--green:#1f9d55;--wa:#25d366;--line:#e6d7b6;--muted:#6b6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#efe6d2;color:var(--ink);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+#app{max-width:440px;min-height:100vh;margin:0 auto;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0;font-weight:900}
+.top .logo span{color:var(--red)}
+.top .who{font-size:12px;font-weight:700;background:var(--ink);color:#fff;padding:4px 10px;border-radius:20px}
+.v{flex:1;display:flex;flex-direction:column;padding:14px 20px 24px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--red)}
+h1{font-size:34px;line-height:1.05;font-weight:900;letter-spacing:-.5px;margin:6px 0 10px}
+h2{font-size:24px;line-height:1.1;font-weight:900;margin:4px 0 8px}
+.sub{color:#444;font-size:15px;line-height:1.45}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;background:var(--red);color:#fff;margin-top:10px;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.dark{background:var(--ink)}.btn.wa{background:var(--wa)}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.sp{flex:1}
+.field{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin-top:10px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.field input{border:0;outline:0;font-size:16px;font-weight:700;width:100%;background:transparent;margin-top:2px}
+.stepper{display:flex;align-items:center;gap:14px;margin-top:4px}
+.stepper button{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.stepper span{font-size:20px;font-weight:900;min-width:22px;text-align:center}
+.genres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.genre{border:2px solid var(--ink);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;background:#fff}
+.genre .e{font-size:22px;display:block}.genre.on{background:var(--ink);color:#fff}
+.hero{height:200px;border-radius:18px;background:linear-gradient(160deg,#1d4e6b,#0c2233 60%,#e8302a);position:relative;overflow:hidden;margin:6px 0 14px;display:flex;align-items:flex-end;padding:14px;color:#fff}
+.hero .fall{position:absolute;left:50%;top:-40px;font-size:40px;animation:fall 2.4s ease-in infinite}
+.hero .rope{position:absolute;left:calc(50% + 18px);top:0;width:2px;background:#fff8;height:100%}
+@keyframes fall{0%{top:-40px}70%{top:130px}85%{top:100px}100%{top:120px}}
+.seats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.seat{width:44px;height:44px;border-radius:50%;background:#d9d0bd;border:3px dashed #a99c7f;display:flex;align-items:center;justify-content:center;font-weight:900;color:#7a6c50;transition:all .4s}
+.seat.in{background:#fff;border:3px solid var(--ink);color:var(--ink)}
+.seat.on{background:var(--gold);border:3px solid #b88700;color:var(--ink)}
+.linkbox{background:#fff;border:2px dashed var(--ink);border-radius:12px;padding:10px;font-family:Menlo,monospace;font-size:12px;word-break:break-all;margin-top:10px}
+.mm-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px}.mm-tabs button{flex:none;border:2px solid var(--ink);background:#fff;border-radius:20px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}.mm-tabs button.on{background:#0e9f9a;color:#fff}
+.mm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin:14px 0 6px}
+.mm-card{background:#fff;padding:7px 7px 10px;box-shadow:0 3px 10px #0002,0 0 0 1px #0001;transform:rotate(var(--r));transition:transform .2s}.mm-card:hover{transform:rotate(0) scale(1.03)}
+.mm-pic{position:relative;aspect-ratio:1;overflow:hidden;background:var(--bg)}.mm-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.mm-pic.empty{background:linear-gradient(150deg,var(--bg),#1e2a3a);display:flex;flex-direction:column;align-items:center;justify-content:center;outline:2px dashed #fff8;outline-offset:-8px}
+.mm-e{font-size:46px;filter:drop-shadow(0 3px 4px #0005)}.mm-slot{color:#fff;font-size:10.5px;font-weight:700;margin-top:6px;text-align:center;padding:0 10px;opacity:.9}
+.mm-ex{position:absolute;left:6px;bottom:6px;background:#000a;color:#fff;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:6px}
+.mm-t{font-weight:900;font-size:13.5px;margin-top:8px;line-height:1.25}.mm-c{font-size:12px;color:#444;margin-top:3px;line-height:1.35}.mm-w{font-size:10.5px;color:#0e9f9a;font-weight:800;margin-top:5px}
+.mm-src{font-size:11px;color:#888;line-height:1.45;margin:10px 0 6px}.mm-src a{color:#0e9f9a}
+.mm-own{background:#e6f7f6;border:2px solid #0e9f9a;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.mm-sec{margin-top:18px;padding-top:12px;border-top:2px dashed #d9cfb8}
+.h-mem{display:block;text-align:center;font-size:12px;font-weight:800;color:#6c5ce7;margin-top:6px;text-decoration:none}
+#sync-pill{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:999;background:#1e2a3a;color:#fff;border:2px solid #ffc23c;border-radius:30px;padding:10px 16px;font:800 13px system-ui;box-shadow:0 6px 18px #0005;cursor:pointer;animation:spin-in .3s}@keyframes spin-in{from{transform:translate(-50%,20px);opacity:0}}
+.dp-note{margin:10px 0;padding:10px 12px;border-radius:12px;background:#e9f9f3;border:1.5px dashed #0e9f9a;font-size:13px;line-height:1.4}
+.dp-sheet .dp-top{display:flex;justify-content:space-between;align-items:center;font-size:13px}.dp-sheet .dp-top span{color:#0e9f9a;font-weight:700;font-size:12px}
+.dp-amt{font:900 40px system-ui;margin:8px 0 0;color:#1e2a3a}
+.dp-rules{background:#fff8e6;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin:8px 0 12px}.dp-rules div{padding:2px 0}
+.dp-upi{display:flex;gap:6px;margin:0 0 10px}.dp-upi button{flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid #ccd;background:#fff;font-weight:700;font-size:12px}.dp-upi button.on{border-color:#1e2a3a;background:#1e2a3a;color:#fff}
+.dp-tag{font-size:10px;background:#e9f9f3;color:#0b7d79;border-radius:8px;padding:1px 6px;font-weight:800}
+.dp-bar{margin:10px 0;padding:10px 12px;border-radius:12px;background:#1e2a3a;color:#fff}.dp-bar div{display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}.dp-bar span{opacity:.75;font-size:12px}
+.dp-bar i{display:block;height:6px;background:#ffffff22;border-radius:6px;margin-top:8px;overflow:hidden}.dp-bar u{display:block;height:100%;background:#2fd3a7;border-radius:6px}
+.deal{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin-top:12px;box-shadow:3px 3px 0 var(--ink);color:#1e2a3a}
+.dl-h{font-weight:900;font-size:16px}.dl-h span{font-size:10px;font-weight:800;background:#ffc23c;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.4px}
+.dl-tiers{display:flex;gap:6px;margin:10px 0}.dl-t{flex:1;text-align:center;border:2px dashed #c9c1b2;border-radius:10px;padding:6px 2px;color:#9a9284}.dl-t b{display:block;font-size:17px}.dl-t small{font-size:10.5px}
+.dl-t.on{border:2px solid #0e9f9a;background:#e6f7f6;color:#0e9f9a}
+.dl-big{font-size:14px}.dl-big s{color:#e8302a;font-weight:700}.dl-big b{font-size:26px;color:#0e9f9a}
+.dl-save{font-size:14px;margin-top:2px}.dl-save b{color:#e8302a}
+.dl-code{display:flex;align-items:center;justify-content:space-between;border:2px dashed #e8302a;border-radius:10px;padding:8px 10px;margin-top:8px;font-family:Menlo,monospace;font-weight:800;font-size:15px;letter-spacing:1px;background:#fff6f5}
+.dl-code button{font-family:inherit;border:0;background:#e8302a;color:#fff;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;letter-spacing:0}
+.dl-next{margin-top:8px;font-size:13px;background:#fff1c2;border-radius:8px;padding:6px 8px}
+.dl-note{font-size:11px;color:#777;margin:8px 0 0;line-height:1.4}
+.tip{background:#fff1c2;border:2px solid var(--gold);border-radius:12px;padding:10px;font-size:13px;margin-top:10px;line-height:1.45}
+.progress{display:flex;gap:4px;margin-bottom:10px}.progress i{flex:1;height:5px;border-radius:4px;background:#d9cfb8}.progress i.on{background:var(--red)}
+.deck{position:relative;height:360px;margin-top:6px}
+.card{position:absolute;inset:0;border-radius:20px;overflow:hidden;border:2px solid var(--ink);background:#fff;transition:transform .35s ease,opacity .35s;display:flex;flex-direction:column;touch-action:none}
+.card .ph{flex:1;display:flex;align-items:center;justify-content:center;font-size:84px;color:#fff;position:relative}
+.card .city{position:absolute;top:10px;left:10px;background:#0006;font-size:11px;padding:3px 8px;border-radius:10px;font-weight:700}
+.card .lvl{position:absolute;top:10px;right:10px;background:var(--gold);color:var(--ink);font-size:11px;padding:3px 8px;border-radius:10px;font-weight:800}
+.card .info{padding:12px 14px}.card .info b{font-size:18px}
+.card .hook{font-style:italic;color:#444;font-size:13px;margin:2px 0 6px}.card .price{font-size:12px;color:var(--muted)}
+.out-l{transform:translateX(-140%) rotate(-18deg)!important;opacity:0}.out-r{transform:translateX(140%) rotate(18deg)!important;opacity:0}.out-u{transform:translateY(-140%)!important;opacity:0}
+.swb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.swb button{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 4px;font-weight:800;font-size:12px;cursor:pointer}
+.swb button .e{display:block;font-size:22px}.swb .yes{background:var(--red);color:#fff;border-color:var(--red)}
+.env{height:160px;margin:14px auto;width:230px;position:relative}
+.env .body{position:absolute;bottom:0;width:100%;height:120px;background:#f6e3b5;border:3px solid var(--ink);border-radius:8px}
+.env .note{position:absolute;left:28px;right:28px;bottom:36px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:10px;text-align:center;font-weight:900;font-size:22px;transition:all .6s}
+.env.sealed .note{bottom:8px;opacity:0}
+.env .seal{position:absolute;left:50%;bottom:40px;transform:translateX(-50%) scale(0);width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .4s .4s}
+.env.sealed .seal{transform:translateX(-50%) scale(1)}
+input[type=range]{width:100%;accent-color:var(--red);margin-top:8px}
+.lock{background:#fff;border:2px dashed var(--ink);border-radius:12px;padding:10px;font-size:13px;margin-top:10px}
+.pov{height:210px;border-radius:18px;background:linear-gradient(#87c6ff,#2b6f9e 55%,#1e5a3a 56%,#0f3a22);position:relative;overflow:hidden;border:2px solid var(--ink)}
+.pov .ground{position:absolute;left:0;right:0;bottom:-60px;height:120px;background:repeating-linear-gradient(90deg,#1e5a3a 0 20px,#27744a 20px 40px);transition:transform 2s ease-in}
+.pov.jump .ground{transform:scale(3.2) translateY(-30px)}
+.pov .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:900;color:#fff;text-shadow:0 3px 10px #0008}
+.pov .lbl{position:absolute;top:10px;left:10px;background:#0007;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px}
+.meter{height:22px;border-radius:12px;background:#fff;border:2px solid var(--ink);overflow:hidden;margin-top:10px;position:relative}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .1s}
+.meter span{position:absolute;right:8px;top:1px;font-size:12px;font-weight:900}
+.facts{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.7}
+.facts small{color:var(--muted);font-size:10px}
+.bill{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px;margin-top:8px;font-size:14px}
+.bill .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+.bill .row:last-child{border:0;font-weight:900;font-size:16px;color:var(--red)}
+canvas.sig{width:100%;height:120px;background:#fff;border:2px dashed var(--ink);border-radius:12px;margin-top:10px;touch-action:none;cursor:crosshair}
+.tiny{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+.role{background:var(--ink);color:#fff;border-radius:22px;padding:24px 18px;text-align:center;margin-top:10px}
+.role .em{font-size:70px;animation:pop .6s}@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.role .name{font-size:26px;font-weight:900;color:var(--gold);margin:6px 0}
+.cast{background:#fff;border:2px solid var(--ink);border-radius:14px;margin-top:10px;overflow:hidden}
+.cast .m{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.cast .m:last-child{border:0}
+.cast .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:var(--gold);flex:none}
+.cast .m.pending{background:#fff1f0}.cast .m.pending .av{background:#ddd;color:#888}
+.cast .m.playing .av{background:#fff;border:2px solid var(--ink)}
+.cast .r{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);text-align:right}
+.pick{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px;font-size:13px;margin-top:10px;line-height:1.6}
+.poster{background:radial-gradient(circle at 50% 0,#3a1010,#141414 65%);color:#fff;border-radius:20px;padding:22px 16px;text-align:center;border:3px solid var(--gold);position:relative;overflow:hidden}
+.poster .stars{font-size:10px;letter-spacing:3px;color:var(--gold)}
+.poster .ttl{font-size:34px;font-weight:900;line-height:.95;margin:10px 0;letter-spacing:-1px}.poster .ttl span{color:var(--red)}
+.poster .faces{display:flex;justify-content:center;gap:6px;margin:12px 0;flex-wrap:wrap}
+.poster .faces>div{width:54px}
+.poster .f{width:48px;height:48px;margin:0 auto;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid #fff}
+.poster .faces small{font-size:8.5px;display:block;margin-top:3px;color:#ccc;line-height:1.15}
+.poster .cred{font-size:11px;color:#ddd;line-height:1.5}
+.poster .date{margin-top:10px;font-weight:900;color:var(--gold);letter-spacing:2px;font-size:12px}
+.curtain{position:absolute;inset:0;display:flex;z-index:3;pointer-events:none}
+.curtain i{flex:1;background:repeating-linear-gradient(90deg,#8b1010 0 10px,#a51818 10px 20px);transition:transform 1.2s ease}
+.curtain.open i:first-child{transform:translateX(-100%)}.curtain.open i:last-child{transform:translateX(100%)}
+.confetti{position:absolute;top:-10px;width:8px;height:12px;animation:drop 2.5s linear forwards;z-index:4}
+@keyframes drop{to{transform:translateY(900px) rotate(720deg)}}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:20px;animation:in .3s}
+.pcard{border:2px solid var(--ink);border-radius:14px;padding:14px;font-size:13px;line-height:1.7;background:#fafafa}
+.pcard h3{font-size:16px;margin-bottom:6px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:700;transition:transform .3s;z-index:20;max-width:90%;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.demo{background:var(--ink);color:#ddd;font-size:11px;padding:8px 14px;text-align:center}
+.demo a{color:var(--gold)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.statgrid div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px;text-align:center}
+.statgrid b{display:block;font-size:26px;color:var(--red)}
+.statgrid small{font-size:11px;color:var(--muted)}
+/* --- new features --- */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.mode{border:2px solid var(--ink);border-radius:12px;padding:10px;cursor:pointer;background:#fff;font-size:12px;line-height:1.35}
+.mode b{display:block;font-size:14px;margin:2px 0}.mode.on{background:var(--ink);color:#fff}
+.selfie{display:flex;align-items:center;gap:12px;margin-top:4px}
+.selfie .pv{width:54px;height:54px;border-radius:50%;background:#eee center/cover;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.selfie label.up{background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer;text-transform:none;letter-spacing:0;display:inline-block}
+.chip{display:inline-block;font-size:11px;font-weight:900;letter-spacing:1px;padding:5px 10px;border-radius:20px;background:var(--ink);color:#fff}
+.chip.ok{background:var(--green)}.chip.warn{background:var(--red)}
+.polaroid{background:#fff;padding:10px 10px 14px;border-radius:6px;box-shadow:0 8px 24px #0003;margin-top:16px;transform:rotate(-1deg)}
+.polaroid:nth-child(even){transform:rotate(1.2deg)}
+.polaroid canvas{width:100%;display:block;border-radius:3px;background:#ddd}
+.polaroid .cap{font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;font-size:15px;margin-top:8px;line-height:1.35}
+.polaroid .cap s{color:#c33}
+.timer{background:#141414;color:#fff;border-radius:14px;padding:12px;margin-top:10px;font-size:13px;line-height:1.5}
+.timer b{color:var(--gold)}
+.bet{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.bet:last-child{border:0}
+.bet .bar{height:8px;border-radius:5px;background:#eee;overflow:hidden;margin-top:4px}.bet .bar i{display:block;height:100%;background:var(--red)}
+.bet .pct{font-size:20px;font-weight:900;color:var(--red);min-width:52px;text-align:right}
+.bet button{border:2px solid var(--ink);background:var(--gold);border-radius:10px;padding:6px 8px;font-weight:900;font-size:12px;cursor:pointer}
+.bet button:disabled{opacity:.35;cursor:not-allowed}
+.wallet{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;margin-top:8px}
+.wallet b{font-size:24px;color:var(--gold)}
+.reel{height:120px;overflow:hidden;border:3px solid var(--ink);border-radius:18px;background:#fff;position:relative;margin-top:12px}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:30px;z-index:2;pointer-events:none}
+.reel::before{top:0;background:linear-gradient(#fff,#fff0)}.reel::after{bottom:0;background:linear-gradient(#fff0,#fff)}
+.reel .strip{transition:transform 4.2s cubic-bezier(.12,.7,.08,1)}
+.reel .it{height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10px}
+.reel .it b{font-size:20px}.reel .it small{color:var(--muted);font-size:12px}
+.box3d{font-size:90px;text-align:center;margin:10px 0;animation:shake 1.2s infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
+.cast .m.out{background:#f4f4f4;color:#999}.cast .m.out .av{background:#fff;border:2px dashed #bbb;color:#bbb}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 .btn{margin-top:8px;font-size:14px;padding:13px 8px}
+.datepick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.datepick label{border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer;background:#fff;text-transform:none;letter-spacing:0;color:var(--ink)}
+.datepick input{display:none}
+.datepick label:has(input:checked){background:var(--ink);color:#fff}
+
+/* ================= POLISH + BOX OFFICE ================= */
+html,body{background:#140d0b}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(40vw 70vh at 15% 0%,#e8302a22,transparent 70%),radial-gradient(40vw 70vh at 85% 10%,#f2b40018,transparent 70%),
+  repeating-linear-gradient(90deg,#0000 0 22px,#ffffff06 22px 24px);animation:sweep 9s ease-in-out infinite alternate}
+@keyframes sweep{from{opacity:.6;filter:hue-rotate(0)}to{opacity:1;filter:hue-rotate(-12deg)}}
+#app{z-index:1;box-shadow:0 0 0 1px #0004,0 30px 90px #000a}
+.v>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.v>*:nth-child(2){animation-delay:.05s}.v>*:nth-child(3){animation-delay:.1s}.v>*:nth-child(4){animation-delay:.15s}.v>*:nth-child(5){animation-delay:.2s}
+.v>*:nth-child(6){animation-delay:.25s}.v>*:nth-child(7){animation-delay:.3s}.v>*:nth-child(8){animation-delay:.35s}.v>*:nth-child(n+9){animation-delay:.4s}
+@keyframes rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+.btn{position:relative;overflow:hidden;transition:transform .15s,box-shadow .25s,filter .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0003}
+.btn:not(.ghost)::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,#fff0,#ffffff55,#fff0);transform:skewX(-20deg);animation:shine 3.8s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{left:-70%}100%{left:130%}}
+.field{transition:box-shadow .2s,transform .2s}.field:focus-within{box-shadow:0 0 0 4px #e8302a33;transform:translateY(-1px)}
+.genre,.mode,.swb button{transition:transform .15s,background .2s}.genre:hover,.mode:hover,.swb button:hover{transform:translateY(-2px)}
+.top .logo{transition:letter-spacing .3s}.top .logo:hover{letter-spacing:1px}
+/* night mode pages (landing + box office) */
+#app.night{background:#0f0a09;color:#f6efe6}
+#app.night .sub{color:#cfc4b6}#app.night .tiny{color:#9b8f80}#app.night .kicker{color:#ffb4a8}
+#app.night .btn.dark{background:#ffffff14;border:1px solid #ffffff30}
+#app.night .btn.ghost{color:#f6efe6;border-color:#f6efe6}
+#app.night .demo{background:#000}
+/* landing */
+.marquee{position:relative;border-radius:22px;padding:10px;margin:8px 0 18px;background:linear-gradient(#2a1410,#1a0c09)}
+.marquee::before,.marquee::after{content:"";position:absolute;inset:0;border-radius:22px;padding:7px;pointer-events:none;
+  background:radial-gradient(circle,#ffd36b 2.6px,#0000 3.6px) 0 0/16px 16px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:bulbs 1.2s steps(1) infinite}
+.marquee::after{background-position:8px 8px;animation-delay:.6s}
+@keyframes bulbs{0%{opacity:1;filter:drop-shadow(0 0 4px #ffb000)}50%{opacity:.25;filter:none}}
+.mq-top{text-align:center;font-weight:900;letter-spacing:6px;font-size:12px;color:#ffd36b;padding:6px 0 8px;text-shadow:0 0 10px #ff9d00;animation:flick 4s infinite}
+@keyframes flick{0%,19%,21%,62%,64%,100%{opacity:1}20%,63%{opacity:.35}}
+.screen{position:relative;height:190px;border-radius:14px;overflow:hidden;background:#1d4e6b;transition:background .8s}
+.screen .beam{position:absolute;inset:-40% -20% 0;background:conic-gradient(from 180deg at 50% 0%,#0000 160deg,#ffffff22 175deg,#ffffff30 180deg,#ffffff22 185deg,#0000 200deg);animation:beam 3s ease-in-out infinite alternate;pointer-events:none}
+@keyframes beam{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.screen .grain{position:absolute;inset:0;opacity:.18;background:repeating-radial-gradient(circle at 30% 40%,#fff 0 1px,#0000 1px 3px);animation:grain .4s steps(3) infinite;mix-blend-mode:overlay;pointer-events:none}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-4px,3px)}66%{transform:translate(3px,-2px)}}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;transition:opacity .35s,transform .35s}
+.scene.out{opacity:0;transform:scale(1.08)}
+.scene .se{font-size:64px;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 12px #0006)}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.scene b{font-size:20px;margin-top:6px;text-shadow:0 2px 8px #0008}.scene small{font-size:11px;letter-spacing:3px;text-transform:uppercase;opacity:.85;margin-top:3px}
+.screen .tag{position:absolute;left:10px;bottom:10px;font-size:10px;font-weight:800;letter-spacing:1px;background:#0008;color:#fff;padding:4px 8px;border-radius:10px}
+.screen .rec{position:absolute;right:10px;top:10px;font-size:10px;font-weight:800;color:#fff;display:flex;align-items:center;gap:5px}
+.screen .rec i{width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+.headline .w{display:inline-block;animation:wordin .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wordin{from{opacity:0;transform:translateY(18px) rotate(4deg)}to{opacity:1;transform:none}}
+.headline .strike{color:var(--red);position:relative;white-space:nowrap}
+.headline .strike::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:5px;border-radius:4px;background:var(--gold);transform:scaleX(0);transform-origin:left;animation:draw .7s 1.3s forwards}
+@keyframes draw{to{transform:scaleX(1)}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.chips span{font-size:11px;font-weight:800;padding:6px 10px;border-radius:20px;background:#ffffff12;border:1px solid #ffffff26}
+.btn.tix{background:linear-gradient(90deg,var(--red),#ff5a2a);font-size:17px;padding:18px;border-radius:14px;
+  -webkit-mask:radial-gradient(circle at 0 50%,#0000 10px,#000 10.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 10px,#000 10.5px) right/51% 100% no-repeat;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.12) drop-shadow(0 0 14px #e8302a88)}}
+.filmstrip{margin:20px -20px 6px;background:#000;padding:14px 0;overflow:hidden;position:relative}
+.filmstrip::before,.filmstrip::after{content:"";position:absolute;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,#0000 0 6px,#3a302a 6px 14px,#0000 14px 20px);z-index:2}
+.filmstrip::before{top:3px}.filmstrip::after{bottom:3px}
+.fs-track{display:flex;gap:8px;width:max-content;animation:roll 55s linear infinite}
+.filmstrip:hover .fs-track{animation-play-state:paused}
+@keyframes roll{to{transform:translateX(-50%)}}
+.fsi{width:118px;height:84px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:4px;flex:none}
+.fsi span{font-size:26px}.fsi b{font-size:11px;line-height:1.15;margin-top:2px}.fsi small{font-size:9px;opacity:.8;letter-spacing:1px;text-transform:uppercase}
+.story{display:grid;gap:10px;margin-top:10px}
+.frame{display:flex;gap:12px;align-items:center;background:#1b1311;border:1px solid #ffffff1f;border-radius:16px;padding:12px;opacity:0;transform:translateX(-24px);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.frame:nth-child(even){transform:translateX(24px)}
+.frame.in{opacity:1;transform:none}
+.frame .n{width:46px;height:46px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,#e8302a,#f2b400)}
+.frame b{display:block;font-size:15px}.frame small{font-size:12px;color:#bdb2a4;line-height:1.4;display:block}
+.frame .k{font-size:10px;font-weight:900;letter-spacing:2px;color:#ffb4a8}
+.flips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.flip{perspective:600px;height:118px;cursor:pointer}
+.flip .in2{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.f .in2,.flip:hover .in2{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px}
+.flip .fa{background:#1f1714;border:1px solid #ffffff22}.flip .fa span{font-size:30px}.flip .fa b{font-size:12px;margin-top:4px}
+.flip .fb{background:var(--gold);color:var(--ink);transform:rotateY(180deg);font-size:11px;font-weight:700;line-height:1.35}
+/* box office */
+.bo h2 span{color:var(--gold)}
+.theatre{background:radial-gradient(ellipse at 50% 0,#3a1a12,#150d0b 70%);border:1px solid #ffffff1c;border-radius:18px;padding:14px 10px 12px;margin-top:8px;text-align:center}
+.theatre .scr{margin:0 auto 16px;width:86%;padding-top:8px;border-top:4px solid #ffd36b;border-radius:50% 50% 0 0/14px 14px 0 0;font-size:11px;font-weight:800;letter-spacing:2px;color:#ffd36b;text-transform:uppercase;box-shadow:0 -10px 24px -8px #ffd36b88}
+.seatmap{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.cs{width:52px;text-align:center}
+.cs i{display:flex;width:40px;height:36px;margin:0 auto;border-radius:10px 10px 6px 6px;background:#3a2c26;border:2px solid #5b463c;color:#bfb0a3;font-style:normal;font-weight:900;align-items:center;justify-content:center;transition:all .5s;position:relative}
+.cs small{display:block;font-size:9px;color:#a89b8d;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs.torn i{background:var(--gold);border-color:#fff3;color:var(--ink);box-shadow:0 0 16px #f2b40088;animation:seatpop .6s}
+.cs.torn i::after{content:"🎟";position:absolute;top:-10px;right:-8px;font-size:13px}
+.cs.me i{outline:2px solid #e8302a;outline-offset:3px;animation:mepulse 1.4s infinite}
+@keyframes mepulse{50%{outline-color:#e8302a33}}
+@keyframes seatpop{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.tally{margin-top:12px;font-size:12px;font-weight:800;color:#ffd36b;letter-spacing:1px}
+.tally .bar{height:6px;border-radius:4px;background:#ffffff1a;margin:6px 20px 0;overflow:hidden}.tally .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2b400,#e8302a);transition:width .8s}
+.slot{height:12px;border-radius:8px;background:#000;margin:18px 6px 0;box-shadow:inset 0 3px 6px #000,0 1px 0 #ffffff22;position:relative;z-index:2}
+.tkwrap{overflow:hidden;margin:-6px 14px 0;padding:0 0 26px;position:relative}
+.ticket{display:flex;transform:translateY(-110%);filter:drop-shadow(0 12px 18px #0009)}
+.ticket.print{animation:print 1.6s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes print{0%{transform:translateY(-110%)}15%{transform:translateY(-88%)}20%{transform:translateY(-90%)}40%{transform:translateY(-55%)}45%{transform:translateY(-57%)}70%{transform:translateY(-18%)}75%{transform:translateY(-20%)}100%{transform:translateY(0)}}
+.tmain{flex:1;background:linear-gradient(135deg,#fff8e6,#ffe9b8);color:var(--ink);border-radius:14px 0 0 14px;padding:12px 14px;position:relative;overflow:hidden}
+.tmain::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#ffffffaa 45%,#9ff3ff55 50%,#ffb3ff55 55%,#fff0 70%);background-size:250% 100%;animation:holo 3.2s linear infinite;pointer-events:none;mix-blend-mode:soft-light}
+@keyframes holo{from{background-position:150% 0}to{background-position:-100% 0}}
+.t-top{display:flex;justify-content:space-between;font-size:9px;font-weight:900;letter-spacing:2px;color:var(--red)}
+.t-title{font-size:19px;font-weight:900;line-height:1.05;margin:6px 0 4px;letter-spacing:-.3px}
+.t-star{font-size:11px;color:#5a4a36}
+.t-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
+.t-grid small,.t-bot small{display:block;font-size:8px;font-weight:900;letter-spacing:1.5px;color:#8a7558}
+.t-grid b{font-size:12px;line-height:1.2}
+.t-bot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;gap:10px}
+.t-bot b{font-size:16px;color:var(--red)}
+.barcode{height:30px;display:flex;align-items:stretch;gap:1px;flex:1;max-width:150px}.barcode i{background:var(--ink);display:block}
+.tstub{flex:0 0 88px;background:linear-gradient(135deg,#e8302a,#b81d17);color:#fff;border-radius:0 14px 14px 0;border-left:3px dashed #fff8e6;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:0 100%}
+.tstub:active{cursor:grabbing}
+.tstub::before,.tstub::after{content:"";position:absolute;left:-12px;width:20px;height:20px;border-radius:50%;background:#0f0a09}
+.tstub::before{top:-10px}.tstub::after{bottom:-10px}
+.tstub .v1{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:900;letter-spacing:3px;font-size:12px}
+.tstub .arr{font-size:20px;animation:nudge 1s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(6px)}}
+.tstub .sn{font-size:10px;font-weight:900;background:#fff;color:var(--red);border-radius:8px;padding:2px 6px}
+.tstub.gone{transition:transform .8s cubic-bezier(.3,.1,.3,1),opacity .8s;transform:translate(240px,140px) rotate(48deg)!important;opacity:0}
+.tstub.snap{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.ticket.shake .tmain{animation:tshake .4s}
+@keyframes tshake{20%{transform:translateX(-4px) rotate(-1deg)}60%{transform:translateX(3px) rotate(.6deg)}}
+.stamp{position:absolute;right:12px;top:34px;border:3px solid var(--red);color:var(--red);font-weight:900;font-size:13px;letter-spacing:2px;padding:4px 8px;border-radius:6px;transform:rotate(-14deg) scale(2.4);opacity:0;transition:all .35s cubic-bezier(.3,1.6,.5,1);text-align:center;line-height:1.1;background:#fff8e6cc}
+.stamp.on{opacity:1;transform:rotate(-14deg) scale(1)}
+.tearhint{text-align:center;font-size:13px;font-weight:800;color:#ffd36b;margin-top:-10px}
+.tearline{position:absolute;right:88px;top:0;width:4px;height:0;background:#e8302a;box-shadow:0 0 10px #e8302a;border-radius:2px;z-index:3;pointer-events:none}
+.leader{position:absolute;inset:0;z-index:9;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.leader .ring{width:230px;height:230px;border-radius:50%;position:relative;border:3px solid #ddd;background:conic-gradient(#888 var(--a,0deg),#1a1a1a 0)}
+.leader .ring::before,.leader .ring::after{content:"";position:absolute;background:#ddd}
+.leader .ring::before{left:50%;top:-30px;bottom:-30px;width:2px}.leader .ring::after{top:50%;left:-60px;right:-60px;height:2px}
+.leader .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:#fff;font-family:Georgia,serif;z-index:2}
+.leader .cap{position:absolute;bottom:60px;left:0;right:0;text-align:center;color:#888;font-size:11px;letter-spacing:3px}
+.leader.bye{animation:lbye .5s forwards}@keyframes lbye{to{opacity:0;visibility:hidden}}
+.fullhouse{background:linear-gradient(90deg,#f2b400,#e8302a);color:#fff;border-radius:14px;padding:12px;text-align:center;font-weight:900;margin-top:10px;animation:seatpop .6s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.frame{opacity:1;transform:none}}
+
+/* ===== personal profiles ===== */
+.avt{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;background-size:cover!important;background-position:center!important;line-height:1}
+.avpick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+.avpick button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;font-size:22px;cursor:pointer;transition:transform .15s}
+.avpick button:hover{transform:scale(1.1)}.avpick button.on{border-color:var(--ink);transform:scale(1.12);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.colpick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.colpick button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;cursor:pointer;box-shadow:0 0 0 1px #0003}.colpick button.on{box-shadow:0 0 0 2px var(--ink)}
+.me-chip{display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;padding:3px 10px 3px 3px;border-radius:20px;font-size:12px;font-weight:800;cursor:pointer;text-decoration:none;transition:transform .15s}
+.me-chip:hover{transform:scale(1.05)}
+#app.night .me-chip{background:#ffffff1c}
+.mehero{border-radius:22px;padding:18px;color:#fff;position:relative;overflow:hidden;margin-top:4px}
+.mehero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:#ffffff22}
+.mehero .big{font-size:44px;width:76px;height:76px;border:3px solid #fff;box-shadow:0 6px 16px #0004}
+.mehero h2{color:#fff;margin:10px 0 2px}.mehero small{opacity:.9}
+.mecard{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px;margin-top:10px}
+.mecard h3{font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.mecard h3 span{font-size:10px;font-weight:800;background:#fff1c2;border:1px solid var(--gold);border-radius:10px;padding:2px 7px;letter-spacing:0;text-transform:none}
+.mecard .ln{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}.mecard .ln:last-child{border:0}
+.steps{display:flex;gap:4px;margin:6px 0}.steps i{flex:1;height:8px;border-radius:5px;background:#e8dfc9}.steps i.on{background:var(--green)}
+.desk .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.desk .row:last-child{border:0}
+.desk .row b{font-size:14px}.desk .row small{display:block;font-size:11px;color:var(--muted)}
+.desk .row button{margin-left:auto;border:0;background:var(--wa);color:#fff;font-weight:800;font-size:11px;border-radius:10px;padding:7px 9px;cursor:pointer}
+.tag3{font-size:10px;font-weight:900;padding:2px 7px;border-radius:10px;background:var(--ink);color:#fff;margin-left:6px;vertical-align:2px}
+.aic{display:inline-block;vertical-align:-.14em;overflow:visible}
+.card .ph .aic{filter:drop-shadow(0 6px 10px #0006)}
+
+/* ---------- simple hand-made landing ---------- */
+body:has(#app.home){background:#fff8ec}
+#app.home{max-width:none;background:#fff8ec;box-shadow:none;color:#1e2a3a;--teal:#0e9f9a;--sun:#ffc23c;--vio:#6c5ce7;--leaf:#2bb673;--sky:#3da5f4}
+#app.home .demo{background:#1e2a3a}
+#app.home .top{max-width:980px;margin:0 auto;width:100%;box-sizing:border-box}
+#app.home .top .logo span{color:var(--teal)}
+#app.home section,#app.home footer{max-width:980px;margin:0 auto;width:100%;box-sizing:border-box;padding:0 20px}
+.h-hero{padding-top:28px!important;padding-bottom:10px!important}
+.h-note,.h-hand{font-family:'Caveat','Bradley Hand','Segoe Print',cursive;font-weight:700;color:var(--vio);font-size:22px;margin:0 0 6px}
+.h-hero h1{font-size:clamp(34px,7vw,58px);line-height:1.05;letter-spacing:-1px;margin:4px 0 14px;font-weight:800}
+.h-u{position:relative;white-space:nowrap;color:var(--teal)}
+.h-u svg{position:absolute;left:-2%;bottom:-6px;width:104%;height:14px;overflow:visible}
+.h-u path{fill:none;stroke:var(--sun);stroke-width:5;stroke-linecap:round}
+.h-lead{font-size:18px;line-height:1.5;max-width:560px;color:#3b4656;margin:0 0 20px}
+.h-cta{display:flex;gap:12px;flex-wrap:wrap}
+.h-btn{display:inline-block;background:var(--teal);color:#fff;border:2px solid #1e2a3a;border-radius:12px;padding:14px 22px;font:800 17px -apple-system,Helvetica,Arial;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 #1e2a3a;transition:transform .12s,box-shadow .12s}
+.h-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1e2a3a}.h-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1e2a3a}
+.h-ghost{background:#fff;color:#1e2a3a}
+.h-deal{display:flex;gap:12px;align-items:center;text-align:left;margin:18px 0 0;max-width:460px;background:#fff1c2;border:2px dashed #1e2a3a;border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;line-height:1.4;color:#1e2a3a;cursor:pointer;transform:rotate(-1.2deg);box-shadow:3px 3px 0 #1e2a3a;transition:transform .15s}
+.h-deal:hover{transform:rotate(0) translateY(-2px)}.h-deal u{text-decoration:none;background:#e8302a;color:#fff;border-radius:6px;padding:0 5px;font-weight:800}
+.h-gift{font-size:30px;animation:hwig 2.4s ease-in-out infinite}@keyframes hwig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-14deg)}90%{transform:rotate(12deg)}95%{transform:rotate(-6deg)}}
+.h-deal small{display:block;margin-top:4px;font-size:10.5px;color:#7a6a3a;font-weight:700;letter-spacing:.3px}
+.h-small{font-size:13px;color:#6b7280;margin:12px 0 0}
+.h-sec{padding-top:34px!important}
+.h-dealwrap{display:flex;justify-content:center}.h-album{margin:22px -18px 0;padding:30px 18px 26px;background:#1e2a3a;color:#fff8ec;border-radius:22px;position:relative;overflow:hidden}
+.h-album:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,#ffc23c33,transparent 45%),radial-gradient(circle at 10% 90%,#0e9f9a40,transparent 50%);pointer-events:none}
+.ha-kicker{display:inline-block;background:#ffc23c;color:#1e2a3a;font-weight:900;font-size:12px;letter-spacing:.6px;text-transform:uppercase;padding:5px 10px;border-radius:8px;transform:rotate(-1.5deg)}
+.ha-h{font-size:30px;line-height:1.08;font-weight:900;margin:12px 0 8px;color:#fff;position:relative}.ha-h span{color:#ffc23c;font-family:Caveat,cursive;font-size:1.25em}
+.ha-p{font-size:15px;line-height:1.5;color:#e9e2d4;margin:0;position:relative}.ha-p b{color:#ff8a80}
+.ha-strip{display:flex;gap:10px;margin:22px -6px 8px;padding:6px 6px 14px;overflow-x:auto;position:relative}
+.ha-strip figure{flex:0 0 46%;margin:0;background:#fff;padding:6px 6px 0;transform:rotate(var(--r));box-shadow:0 8px 18px #0006;position:relative;transition:transform .2s}
+.ha-strip figure:hover{transform:rotate(0) scale(1.04);z-index:2}
+.ha-strip img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.ha-strip figcaption{font-family:Caveat,cursive;font-size:19px;color:#1e2a3a;padding:4px 2px 6px;text-align:center;line-height:1.1}
+.ha-strip .cut img{filter:grayscale(1) opacity(.45)}.ha-strip .cut figcaption s{color:#e8302a}
+.ha-cut{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);background:#e8302a;color:#fff;font-weight:900;font-size:13px;padding:4px 10px;border:2px dashed #fff;border-radius:6px;letter-spacing:1px}
+.ha-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;position:relative}.ha-cta .h-btn{margin:0}.ha-cta .h-ghost{background:transparent;color:#fff8ec;border-color:#fff8ec}
+.ha-cities{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative}.ha-cities a{color:#ffc23c;font-size:12.5px;font-weight:800;text-decoration:none;border:1.5px solid #ffc23c80;border-radius:20px;padding:4px 10px}
+
+.hg-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:128px;grid-auto-flow:dense;gap:8px;margin:22px 0 6px;position:relative}
+.hg{margin:0;position:relative;overflow:hidden;border-radius:14px;background:#0b121c;box-shadow:0 10px 24px #0007;opacity:0;transform:translateY(18px) scale(.97);transition:opacity .6s ease var(--d),transform .6s cubic-bezier(.2,.8,.2,1) var(--d),box-shadow .3s}
+.hg-grid.in .hg{opacity:1;transform:none}
+.hg.big{grid-column:span 2;grid-row:span 2}.hg.wide{grid-column:span 2}.hg.tall{grid-row:span 2}
+.hg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .4s}
+.hg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#000b);pointer-events:none}
+.hg:hover{box-shadow:0 16px 34px #000a,0 0 0 2px #ffc23c}.hg:hover img{transform:scale(1.08)}
+.hg figcaption{position:absolute;left:10px;right:10px;bottom:7px;z-index:2;font-family:Caveat,cursive;font-size:20px;line-height:1.05;color:#fff;text-shadow:0 2px 6px #000}
+.hg.big figcaption{font-size:30px;bottom:12px;left:14px}
+.hg-date{position:absolute;top:7px;right:9px;z-index:2;font:700 11px/1 "Courier New",monospace;color:#ff9f1c;letter-spacing:1px;text-shadow:0 0 6px #ff6a00,0 0 1px #000}
+.hg.cut img{filter:grayscale(1) brightness(.55)}.hg.cut figcaption s{color:#ff8a80}
+.hg-cut{position:absolute;top:42%;left:50%;z-index:3;transform:translate(-50%,-50%) rotate(-12deg);background:#e8302a;color:#fff;font-weight:900;font-size:13px;padding:5px 10px;border:2px dashed #fff;border-radius:6px;letter-spacing:1px;white-space:nowrap;box-shadow:0 4px 12px #0008}
+.hg-note{position:relative;font-size:12px;color:#b9b2a5;margin:8px 0 14px}.hg-note b{color:#ffc23c}.hg-note a{color:#7ff0e9}
+@media(max-width:719px){.hg:nth-child(n+9){display:none}}
+@media(min-width:720px){.hg-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:10px}}
+@media(min-width:720px){.h-album{margin:40px 0 0;padding:40px}.ha-h{font-size:42px}.ha-strip{overflow:visible}.ha-strip figure{flex:1}}
+.h-sec h2{font-size:26px;margin:0 0 16px;font-weight:800;letter-spacing:-.3px}
+.h-sec h2 .h-hand{display:inline-block;font-size:21px;margin-left:8px;transform:rotate(-2deg)}
+.h-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.h-step{padding:18px 18px 16px;border-radius:4px;box-shadow:2px 4px 0 #1e2a3a22;position:relative}
+.h-step.s1{background:#ffe9a8;transform:rotate(-1deg)}.h-step.s2{background:#c9f1ec;transform:rotate(.8deg)}.h-step.s3{background:#e3defd;transform:rotate(-.6deg)}
+.h-step b{display:block;font-size:19px;margin:6px 0 4px}.h-step p{margin:0;color:#3b4656;line-height:1.45;font-size:15px}
+.h-num{font-family:'Caveat',cursive;font-size:34px;font-weight:700;line-height:1;color:#1e2a3a}
+.h-pics{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 14px;padding:6px 4px}
+@media(min-width:720px){.h-pics{grid-template-columns:repeat(3,1fr);gap:28px 24px}}
+.h-pol span{display:block;line-height:1.3}
+.h-pol>a:first-of-type{display:block}
+.h-pol{display:flex;flex-direction:column}.h-pol .h-exp{margin-top:auto}.h-pol span{margin-bottom:9px}
+.h-exp{display:block;margin-top:9px;text-align:center;background:var(--sun);color:#1e2a3a;border:2px solid #1e2a3a;border-radius:10px;padding:7px 8px;font:800 14px -apple-system,Helvetica,Arial;text-decoration:none;box-shadow:2px 2px 0 #1e2a3a;transition:transform .12s,box-shadow .12s}
+.h-exp:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #1e2a3a}.h-exp:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #1e2a3a}
+.h-bl{display:block;text-align:center;font-size:12px;color:var(--teal);margin-top:6px;text-decoration:underline;text-underline-offset:2px}
+.h-pol{position:relative;background:#fff;padding:8px 8px 10px;border:1px solid #e7e1d6;box-shadow:0 6px 14px #1e2a3a1f;transform:rotate(var(--r));text-decoration:none;color:#1e2a3a;transition:transform .2s}
+.h-pol:hover{transform:rotate(0) scale(1.03)}
+.h-pol img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#eee}
+.h-pol b{display:block;font-family:'Caveat',cursive;font-size:24px;line-height:1;margin-top:8px}
+.h-pol span{font-size:12.5px;color:#6b7280}
+.h-tape{position:absolute;top:-9px;left:50%;width:64px;height:18px;transform:translateX(-50%) rotate(-3deg);background:#ffc23c99;border-left:2px dashed #fff8;border-right:2px dashed #fff8}
+.h-pol:nth-child(2n) .h-tape{background:#3da5f480;transform:translateX(-50%) rotate(4deg)}.h-pol:nth-child(3n) .h-tape{background:#2bb67380}
+.h-also ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.h-also li{background:#fff;border:2px solid #1e2a3a;border-radius:12px;padding:12px 14px;font-size:15px;color:#3b4656}
+.h-also li b{color:#1e2a3a;margin-right:6px}
+.h-end{text-align:center;padding:40px 20px 10px!important}.h-end .h-hand{font-size:30px;color:#1e2a3a;margin-bottom:12px}
+.h-foot{text-align:center;font-size:12px;color:#8a8f98;padding:26px 20px 34px!important}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   SQUAD PASS · working demo
+   - Everything is stored in this browser's localStorage (a fake database).
+   - Open the movie link in other TABS to play as other friends;
+     the casting board updates live across tabs (like Supabase Realtime).
+   - In the real build, the "DB" functions below become API calls.
+   - Prices are SAMPLE numbers: replace from bucketlistt.com.
+   ===================================================================== */
+
+const TEAM_TAG = 'fallinginlove';
+const ICON={bungee:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><rect x="4" y="6" width="56" height="5" rx="2" fill="#7b8794"/><rect x="10" y="11" width="3" height="6" fill="#7b8794"/><rect x="51" y="11" width="3" height="6" fill="#7b8794"/><path d="M32 11c-7 9 7 15 0 25" stroke="#f2b400" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M32 36l-3-1m3 1l3-1" stroke="#1f2937" stroke-width="2.6" stroke-linecap="round"/><rect x="29" y="36" width="6" height="13" rx="3" fill="#e8302a"/><path d="M29 44l-7 4M35 44l7 4" stroke="#e8302a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="54" r="4.4" fill="#f1c7a0"/><path d="M27.6 54a4.4 4.4 0 0 0 8.8 0z" fill="#1f2937"/></svg>',swing:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M10 58L22 8M54 58L42 8" stroke="#7b8794" stroke-width="3" stroke-linecap="round"/><rect x="18" y="5" width="28" height="5" rx="2" fill="#d94a2a"/><path d="M32 10L50 38" stroke="#f2b400" stroke-width="2.4"/><path d="M14 30a22 22 0 0 0 36 8" stroke="#ffffff99" stroke-width="2" stroke-dasharray="3 4" fill="none"/><circle cx="52" cy="35" r="4.2" fill="#f1c7a0"/><rect x="46" y="39" width="8" height="10" rx="3" fill="#1f6fd1" transform="rotate(-30 50 44)"/><path d="M47 48l-6 4M53 47l2 7" stroke="#1f6fd1" stroke-width="3" stroke-linecap="round"/></svg>',zip:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M3 12L61 34" stroke="#374151" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="8" width="3" height="50" fill="#7b8794"/><rect x="56" y="31" width="3" height="27" fill="#7b8794"/><circle cx="30" cy="22" r="3.4" fill="#f2b400" stroke="#374151" stroke-width="1.4"/><path d="M30 25v8" stroke="#374151" stroke-width="1.8"/><circle cx="30" cy="37" r="4.2" fill="#f1c7a0"/><rect x="26" y="41" width="8" height="10" rx="3" fill="#1f9d55"/><path d="M27 50l-5 6M33 50l6 5M26 43l-3-9M34 43l2-9" stroke="#1f9d55" stroke-width="2.6" stroke-linecap="round"/><path d="M0 60q8-4 16 0t16 0 16 0 16 0" stroke="#2f8f9d" stroke-width="3" fill="none"/></svg>',glide:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M5 22Q32 2 59 22l-3 5Q32 10 8 27z" fill="#e8302a"/><path d="M14 18q2 3 1 6M24 13q1 4 0 7M34 11q0 4 0 7M44 13q-1 4 0 7M52 17q-2 3-1 6" stroke="#ffffff88" stroke-width="1.4" fill="none"/><path d="M8 27L30 46M20 21L31 46M44 21L33 46M56 27L34 46" stroke="#4b5563" stroke-width="1" /><circle cx="32" cy="44" r="4" fill="#f1c7a0"/><rect x="27" y="47" width="10" height="9" rx="3" fill="#1f6fd1"/><path d="M29 56l-2 5M35 56l3 4" stroke="#1f6fd1" stroke-width="2.6" stroke-linecap="round"/></svg>',parasail:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M10 22a18 15 0 0 1 36 0z" fill="#f2b400"/><path d="M16 22a12 15 0 0 1 24 0" fill="#e8302a"/><path d="M22 22a6 15 0 0 1 12 0" fill="#fff"/><path d="M10 22l17 15M46 22L31 37M22 22l6 15M34 22l-4 15" stroke="#4b5563" stroke-width="1"/><circle cx="29" cy="37" r="3.6" fill="#f1c7a0"/><rect x="25" y="40" width="8" height="8" rx="3" fill="#1f6fd1"/><path d="M31 46L52 52" stroke="#374151" stroke-width="1.4"/><path d="M44 50h16l-3 5H47z" fill="#fff" stroke="#1f2937" stroke-width="1.2"/><path d="M0 60q8-4 16 0t16 0 16 0 16 0" stroke="#2f8f9d" stroke-width="3" fill="none"/></svg>',skydive:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><ellipse cx="14" cy="52" rx="12" ry="5" fill="#ffffffcc"/><ellipse cx="50" cy="14" rx="11" ry="4.5" fill="#ffffffcc"/><g transform="rotate(-18 32 32)"><path d="M14 26l10 4M50 26l-10 4M18 44l9-6M46 44l-9-6" stroke="#1f6fd1" stroke-width="3.4" stroke-linecap="round"/><rect x="24" y="24" width="16" height="16" rx="5" fill="#1f6fd1"/><circle cx="32" cy="20" r="5" fill="#f1c7a0"/><rect x="27" y="18" width="10" height="3" rx="1.5" fill="#1f2937"/><path d="M10 32l14 2M54 32l-14 2" stroke="#e8302a" stroke-width="3.4" stroke-linecap="round"/><rect x="26" y="29" width="12" height="13" rx="4" fill="#e8302a"/><circle cx="32" cy="27" r="4.2" fill="#f1c7a0"/></g></svg>',skycycle:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M2 30H62" stroke="#374151" stroke-width="2.4"/><circle cx="20" cy="30" r="7" fill="none" stroke="#1f2937" stroke-width="2.4"/><circle cx="44" cy="30" r="7" fill="none" stroke="#1f2937" stroke-width="2.4"/><path d="M20 30l9-11h10l5 11M29 19l3 11" stroke="#e8302a" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="33" cy="8" r="4" fill="#f1c7a0"/><path d="M33 12l-3 8M30 20l2 8" stroke="#1f6fd1" stroke-width="3" stroke-linecap="round"/><path d="M32 30v20" stroke="#374151" stroke-width="1.6"/><rect x="27" y="50" width="10" height="9" rx="2" fill="#f2b400"/></svg>',balloon:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M32 4C17 4 9 15 9 26c0 11 10 18 17 24h12c7-6 17-13 17-24C55 15 47 4 32 4z" fill="#e8302a"/><path d="M32 4c-7 0-11 11-11 22 0 11 4 18 7 24h8c3-6 7-13 7-24 0-11-4-22-11-22z" fill="#f2b400"/><path d="M32 4c-2 0-3 11-3 22 0 11 1 18 2 24h2c1-6 2-13 2-24 0-11-1-22-3-22z" fill="#1f6fd1"/><path d="M26 50l2 6M38 50l-2 6" stroke="#4b5563" stroke-width="1.4"/><rect x="26" y="55" width="12" height="7" rx="1.5" fill="#8a5a32"/></svg>',jetski:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M0 54q8-4 16 0t16 0 16 0 16 0" stroke="#2f8f9d" stroke-width="3" fill="none"/><path d="M8 46h40l10-6-4 8-6 4H12z" fill="#f2b400" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round"/><path d="M40 40l6-4" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="24" r="4.4" fill="#f1c7a0"/><path d="M32 28l2 10M34 31l8 6M33 38l-7 8" stroke="#e8302a" stroke-width="3.4" stroke-linecap="round"/><path d="M4 46c-2-4 0-8 3-10M2 50c-3-2-2-6 0-8" stroke="#7dd3fc" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',flyboard:'<svg class="aic" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M0 58q8-4 16 0t16 0 16 0 16 0" stroke="#2f8f9d" stroke-width="3" fill="none"/><path d="M26 56c2-10 0-18 2-26h8c2 8 0 16 2 26z" fill="#7dd3fc"/><path d="M22 56c-3-6 0-12 4-14M42 56c3-6 0-12-4-14" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="21" y="27" width="22" height="4" rx="2" fill="#1f2937"/><path d="M30 27l-2-9M34 27l2-9" stroke="#1f6fd1" stroke-width="3.2" stroke-linecap="round"/><rect x="27" y="9" width="10" height="11" rx="4" fill="#e8302a"/><path d="M27 12l-8-5M37 12l8-5" stroke="#e8302a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="4" fill="#f1c7a0"/></svg>'};
+const ACTIVITIES = [
+  {id:'bungee',kind:'jump',cap:'screaming at 109 m',e:ICON.bungee,name:'Bungee Jumping',city:'Rishikesh',lvl:5,price:3500,hook:'3 seconds. One scream.',bg:'#1d4e6b',url:'https://www.bucketlistt.com/destination/rishikesh',safe:{eq:'Full-body harness, ankle/body straps, helmet',sup:'Certified jump masters at the platform',elig:'Minimum age and weight limits apply',no:'Not advised with heart, back or neck conditions, or pregnancy'}},
+  {id:'rafting',kind:'water',cap:'soaked on the 12 km rapids',e:'🚣',name:'River Rafting',city:'Rishikesh',lvl:3,price:600,hook:'The Ganga vs your squad.',bg:'#0f6b7a',url:'https://www.bucketlistt.com/destination/rishikesh',safe:{eq:'Life jacket, helmet and paddle for every rider',sup:'Trained river guide on every raft',elig:'Minimum age applies; no swimming skills usually needed',no:'Runs depend on river level and season'}},
+  {id:'swing',kind:'jump',sc:'swing',cap:'mid-swing over the valley',e:ICON.swing,name:'Giant Swing',city:'Rishikesh',lvl:4,price:2500,hook:'Your stomach stays at the top.',bg:'#7a2a1d',url:'https://www.bucketlistt.com/destination/rishikesh',safe:{eq:'Full-body harness and secured cables',sup:'Trained operators handle every release',elig:'Minimum age and weight limits apply',no:'Not advised with heart, back or neck conditions, or pregnancy'}},
+  {id:'flyingfox',kind:'sky',sc:'zip',cap:'flying over the Ganga',e:ICON.zip,name:'Ziplining over the Ganga',city:'Rishikesh',lvl:3,price:1500,hook:'Fly over the river. Screaming optional.',bg:'#3d5a1d',url:'https://www.bucketlistt.com/destination/rishikesh',safe:{eq:'Harness, pulley trolley and helmet',sup:'Staff clip you in and receive you at the end',elig:'Weight limits apply',no:'May pause in strong wind or rain'}},
+  {id:'paragliding',kind:'sky',cap:'floating above Rishikesh',e:ICON.glide,name:'Paragliding',city:'Rishikesh',lvl:4,price:3000,hook:'Your squad, but from the sky.',bg:'#4b3d7a',url:'https://www.bucketlistt.com/destination/rishikesh',safe:{eq:'Tandem glider, harness and helmet',sup:'You fly tandem with a pilot',elig:'Weight limits apply',no:'Flights depend on wind and weather'}},
+  {id:'aarti',kind:'calm',cap:'front row at Ganga Aarti',e:'🪔',name:'Ganga Aarti Front Row',city:'Rishikesh',lvl:1,price:500,hook:'The calm after the chaos.',bg:'#8a5a00',url:'https://www.bucketlistt.com/destination/rishikesh',safe:{eq:'No equipment needed',sup:'Reserved seating arranged for you',elig:'All ages',no:'Crowded on festival days'}}
+];
+/* Mystery Trip catalogue: real activity names from bucketlistt.com destination pages.
+   PRICES ARE SAMPLES. Replace with real prices before launch. */
+const DEST=c=>'https://www.bucketlistt.com/destination/'+c;
+const CATALOG=[
+ {id:'rk-bungee',kind:'jump',e:ICON.bungee,name:'Splash Bungee (109M)',city:'Rishikesh',price:4000,cap:'screaming at 109 m',url:DEST('rishikesh')},
+ {id:'rk-raft',kind:'water',e:'🚣',name:'12 KM River Rafting',city:'Rishikesh',price:600,cap:'soaked on the 12 km rapids',url:DEST('rishikesh')},
+ {id:'rk-zip',kind:'sky',sc:'zip',e:ICON.zip,name:'Zipline over Ganga (800M)',city:'Rishikesh',price:1800,cap:'flying over the Ganga',url:DEST('rishikesh')},
+ {id:'rk-aarti',kind:'calm',e:'🪔',name:'Front Row Seats at Ganga Aarti',city:'Rishikesh',price:500,cap:'front row at Ganga Aarti',url:DEST('rishikesh')},
+ {id:'th-jet',kind:'water',sc:'jetski',e:ICON.jetski,name:'Jet Ski',city:'Tehri',price:1000,cap:'full throttle on Tehri lake',url:DEST('tehri')},
+ {id:'th-para',kind:'sky',sc:'parasail',e:ICON.parasail,name:'Parasailing',city:'Tehri',price:1500,cap:'pulled into the sky over Tehri',url:DEST('tehri')},
+ {id:'th-fly',kind:'water',sc:'flyboard',e:ICON.flyboard,name:'Flyboard',city:'Tehri',price:2500,cap:'standing on a jet of water',url:DEST('tehri')},
+ {id:'th-glide',kind:'sky',e:ICON.glide,name:'Paragliding',city:'Tehri',price:3000,cap:'gliding over the lake',url:DEST('tehri')},
+ {id:'ms-glide',kind:'sky',e:ICON.glide,name:'Paragliding (High Fly)',city:'Mussoorie',price:2500,cap:'jumping off a mountain',url:DEST('mussoorie')},
+ {id:'ms-bungee',kind:'jump',e:ICON.bungee,name:'Bungee Jump (60 meter)',city:'Mussoorie',price:3000,cap:'falling 60 m in Mussoorie',url:DEST('mussoorie')},
+ {id:'ms-swing',kind:'jump',sc:'swing',e:ICON.swing,name:'Giant Swing (105 Ft)',city:'Mussoorie',price:1500,cap:'swinging over the hills',url:DEST('mussoorie')},
+ {id:'ms-cycle',kind:'sky',sc:'skycycle',e:ICON.skycycle,name:'Sky Cycling',city:'Mussoorie',price:800,cap:'pedalling in the sky',url:DEST('mussoorie')},
+ {id:'jp-balloon',kind:'sky',sc:'balloon',e:ICON.balloon,name:'Hot Air Balloon',city:'Jaipur',price:12000,cap:'at sunrise in a balloon basket',url:DEST('jaipur')},
+ {id:'jp-leopard',kind:'land',e:'🐆',name:'Jhalana Leopard Safari',city:'Jaipur',price:3500,cap:'spotting a leopard in Jhalana',url:DEST('jaipur')},
+ {id:'jp-tuk',kind:'land',sc:'tuk',e:'🛺',name:'Jaipur Tuk-Tuk Ride',city:'Jaipur',price:2500,cap:'squeezed into one tuk-tuk',url:DEST('jaipur')},
+ {id:'jp-hathi',kind:'land',sc:'elephant',e:'🐘',name:'Hathi Gaon Elephant Ride',city:'Jaipur',price:1500,cap:'on top of an elephant',url:DEST('jaipur')},
+ {id:'ma-sky',kind:'sky',sc:'skydive',e:ICON.skydive,name:'Tandem Skydive',city:'Mount Abu',price:30000,cap:'in free fall over the Aravallis',url:DEST('mount-abu')},
+ {id:'jc-bungy',kind:'jump',e:ICON.bungee,name:'Bungy Jump - 147 m',city:'Jim Corbett',price:6000,cap:'falling 147 m',url:DEST('jim-corbett')},
+ {id:'jc-swing',kind:'jump',sc:'swing',e:ICON.swing,name:'127M Giant swing',city:'Jim Corbett',price:3500,cap:'swinging across the gorge',url:DEST('jim-corbett')},
+ {id:'jc-slide',kind:'sky',sc:'zip',e:ICON.zip,name:'Slide & Jump - 105m',city:'Jim Corbett',price:2500,cap:'sliding, then dropping',url:DEST('jim-corbett')}
+];
+const hashStr=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const AVATARS=['🦁','🐯','🦊','🐼','🐨','🐸','🦄','🐙','🦖','🐵','🐧','🦉','🐺','🐻','🐰','🐲','👽','🤖'];
+const COLORS=['#e8302a','#1f6fd1','#f2b400','#1f9d55','#b04bd6','#ff7a1a','#0f8b8d','#d6336c','#5c7cfa','#2b2d42'];
+const ROLES = {
+  Wildcard:{em:'🎁',line:'Signed up without knowing what it is. Legend.'},
+  Daredevil:{em:'🔥',line:'Swiped right on everything that falls.'},
+  'Scaredy Cat':{em:'🐔',line:'Said "scared but yes" to everything. Respect.'},
+  'Chill One':{em:'🧘',line:'Here for the river, the Aarti and the Maggi.'},
+  'Content Creator':{em:'📸',line:'Picked everything that looks good on a reel.'}
+};
+
+/* ---------------- fake database (localStorage) ---------------- */
+const DB = {
+  load(){ try{return JSON.parse(localStorage.getItem('sp_db'))||{movies:{},events:[]}}catch{return{movies:{},events:[]}} },
+  save(d){ localStorage.setItem('sp_db',JSON.stringify(d)) },
+  createMovie({title,genre,size,date,director,mode,dates,photo,avatar,color}){
+    const d=DB.load(); const code=Math.random().toString(36).slice(2,8).toUpperCase();
+    const token='tok_'+Math.random().toString(36).slice(2,10);
+    d.movies[code]={code,title,genre,size,date,mode:mode||'pick',dates:dates||[],bets:[],status:'casting',created:Date.now(),
+      members:[{token,name:director,role:null,scene:0,signed:false,swipes:{},budget:null,scream:0,director:true,photo:photo||null,avatar:avatar||null,color:color||null,out:false,avail:[]}]};
+    d.events.push({t:'create',code,at:Date.now()}); DB.save(d); return {code,token};
+  },
+  movie(code){ return DB.load().movies[code] },
+  join(code,name,photo,avatar,color){
+    const d=DB.load(); const m=d.movies[code]; if(!m) return null;
+    if(m.members.length>=m.size) return {full:true};
+    const token='tok_'+Math.random().toString(36).slice(2,10);
+    m.members.push({token,at:Date.now(),name,role:null,scene:0,signed:false,swipes:{},budget:null,scream:0,photo:photo||null,avatar:avatar||null,color:color||null,out:false,avail:[]});
+    d.events.push({t:'join',code,at:Date.now()}); DB.save(d); return {token};
+  },
+  bet(code,from,on,amt){ const d=DB.load(); const m=d.movies[code]; m.bets=m.bets||[]; m.bets.push({from,on,amt,at:Date.now()}); d.events.push({t:'bet',code,at:Date.now()}); DB.save(d) },
+  update(code,token,fn){ const d=DB.load(); const m=d.movies[code]; const me=m&&m.members.find(x=>x.token===token); if(!me) return; fn(me,m);
+    if(m.members.length===m.size && m.members.every(x=>x.signed)) m.status='complete'; DB.save(d) },
+  event(t,code){ const d=DB.load(); d.events.push({t,code,at:Date.now()}); DB.save(d) },
+  /* server-side logic: only the MIN budget ever leaves this function */
+  summary(code){
+    const m=DB.movie(code); if(!m) return null;
+    const budgets=m.members.map(x=>x.budget).filter(x=>x!=null);
+    const minBudget=budgets.length?Math.min(...budgets):null;
+    const played=m.members.filter(x=>x.scene>=1);
+    let pool=ACTIVITIES.filter(a=>played.every(x=>x.swipes[a.id]!=='no'));
+    if(minBudget!=null) pool=pool.filter(a=>a.price<=minBudget);
+    const score=a=>played.filter(x=>x.swipes[a.id]==='yes'||x.swipes[a.id]==='scared').length*10+a.lvl;
+    let pick=pool.sort((a,b)=>score(b)-score(a))[0];
+    let twist=false;
+    if(!pick){ twist=true; pick=ACTIVITIES.slice().sort((a,b)=>score(b)-score(a))[0]; }
+    const cast=m.members.map((x,i)=>({token:x.token,name:x.name,role:x.role,scene:x.scene,signed:x.signed,booked:!!x.booked,out:!!x.out,photo:x.photo,color:x.color||COLORS[i%COLORS.length],avatar:x.avatar||AVATARS[hashStr(x.token)%AVATARS.length],director:!!x.director,dep:x.dep||null}));
+    const base={code:m.code,title:m.title,size:m.size,status:m.status,mode:m.mode||'pick',cast,minBudget,bets:m.bets||[]};
+    if(m.mode==='mystery'){
+      const revealed=m.status==='complete';
+      const mp=CATALOG.filter(a=>minBudget==null||a.price<=minBudget);
+      const list=(mp.length?mp:CATALOG.slice().sort((a,b)=>a.price-b.price).slice(0,3));
+      const mpick=list[hashStr(m.code)%list.length];
+      const counts=(m.dates||[]).map(d=>({d,n:m.members.filter(x=>(x.avail||[]).includes(d)).length})).sort((a,b)=>b.n-a.n);
+      const best=counts[0]&&counts[0].n?counts[0].d:(m.dates||[])[0]||m.date;
+      return {...base,date:revealed?best:(m.dates||[]).join(' / '),dateVotes:counts,revealed,pool:list,pick:mpick,twist:!mp.length,perHead:mpick.price,advance:Math.round(mpick.price*0.10)};
+    }
+    return {...base,date:m.date,revealed:true,pick,twist,perHead:pick.price,advance:Math.round(pick.price*0.10)};
+  }
+};
+
+/* ---------------- identity (no sign-up) ---------------- */
+const myToken = code => sessionStorage.getItem('sp_tok_'+code)||localStorage.getItem('sp_tok_'+code);
+const setToken = (code,t) => {sessionStorage.setItem('sp_tok_'+code,t);localStorage.setItem('sp_tok_'+code,t)};
+const me = code => { const m=DB.movie(code); return m && m.members.find(x=>x.token===myToken(code)) };
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
+/* TESTING: Squad Deal = a group-coupon idea proposed by Squad Pass (not a live Bucketlistt offer) */
+const DEAL_TIERS=[[10,15],[6,10],[4,5]];
+const dealPct=n=>{for(const [m,p] of DEAL_TIERS)if(n>=m)return p;return 0};
+const dealNext=n=>{const t=DEAL_TIERS.slice().reverse().find(([m])=>n<m);return t?{need:t[0]-n,pct:t[1]}:null};
+const dealCode=(code,n)=>'SQUAD'+dealPct(n)+'-'+code;
+function DealCard(code,n,price){const pct=dealPct(n),nx=dealNext(n),each=Math.round(price*(1-pct/100)),save=(price-each)*n;
+  const steps=DEAL_TIERS.slice().reverse().map(([m,p])=>`<div class="dl-t${n>=m?' on':''}"><b>${p}%</b><small>${m}+ friends</small></div>`).join('');
+  return `<div class="deal"><div class="dl-h">👥 Squad Deal <span>our idea for Bucketlistt</span></div>
+   <div class="dl-tiers">${steps}</div>
+   ${pct?`<div class="dl-big"><s>${rupee(price)}</s> <b>${rupee(each)}</b> <small>each</small></div>
+   <div class="dl-save">Your squad of ${n} saves <b>${rupee(save)}</b> together</div>
+   <div class="dl-code"><span>${dealCode(code,n)}</span><button onclick="navigator.clipboard&&navigator.clipboard.writeText('${dealCode(code,n)}');this.textContent='Copied ✓'">Copy</button></div>`
+   :`<div class="dl-save">Squads of 4 or more unlock a group coupon.</div>`}
+   ${nx?`<div class="dl-next">➕ Add <b>${nx.need} more friend${nx.need>1?'s':''}</b> to unlock <b>${nx.pct}% off</b> for everyone</div>`:`<div class="dl-next">🏆 Top tier unlocked!</div>`}
+   <p class="dl-note">Concept by Squad Pass: one coupon for the whole squad when everyone books together. Not a live Bucketlistt offer yet, so the code won't work at checkout today.</p></div>`}
+const linkFor=code=>location.href.split('#')[0]+'#/m/'+code;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
+function go(h){ location.hash=h }
+function view(html,who){ clearInterval(window.__lt);window.__boRefresh=null;window.__live=null;window.__dirty=false;{const sp=document.getElementById('sync-pill');if(sp)sp.remove()}app.className='';window.scrollTo(0,0); app.innerHTML=`<div class="demo">Demo build · your squad syncs live · prices are samples · <a href="#/stats">/stats</a></div>
+  <div class="top"><div class="logo">🎬 Squad <span>Pass</span> <small style="font-size:10px;background:#ffc23c;color:#1e2a3a;padding:2px 6px;border-radius:6px;vertical-align:middle;letter-spacing:.5px">TESTING 2</small></div>${(()=>{const cd=(location.hash.match(/#\/m\/([A-Z0-9]+)/)||[])[1];const mm=cd&&DB.movie(cd)&&me(cd);
+    if(mm){const c=DB.summary(cd).cast.find(x=>x.token===mm.token);return `<a class="me-chip" href="#/m/${cd}/me" title="My space">${avHTML(c,26)}${mm.name}${mm.director?' 🎬':''}</a>`}
+    return who?`<div class="who">${who}</div>`:''})()}</div><div class="v">${html}</div>` }
+const progress=(n,t=4)=>`<div class="progress">${Array.from({length:t},(_,k)=>k+1).map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+const isMys=code=>(DB.movie(code)||{}).mode==='mystery';
+const scenesFor=code=>isMys(code)?[Commit,Contract]:[Audition,Budget,Stunt,Contract];
+function toSelfie(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');const q=Math.min(im.width,im.height);x.drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,180,180);res(c.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(file)})}
+function selfieField(){return `<div class="field"><label>Your face in the photos (optional)</label><div class="selfie"><div class="pv" id="pv">🙂</div><label class="up" for="sf">📷 Add a selfie</label><input type="file" id="sf" accept="image/*" capture="user" hidden><span class="tiny" style="margin:0">Only your squad sees it.<br>Skip it to use an avatar.</span></div></div>`}
+function wireSelfie(cb){$('#sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await toSelfie(f);$('#pv').style.backgroundImage=`url(${d})`;$('#pv').textContent='';cb(d)}}
+function walletOf(s,tok){const st=t=>s.cast.find(c=>c.token===t)||{};let w=100;
+  s.bets.forEach(b=>{const tg=st(b.on);if(b.from===tok){w-=b.amt;if(tg.out)w+=b.amt*2}if(b.on===tok){if(tg.signed)w+=b.amt;else if(tg.out)w-=b.amt}});return w}
+function flakeOdds(s){const pot=s.bets.reduce((a,b)=>a+b.amt,0);return s.cast.map(c=>{const on=s.bets.filter(b=>b.on===c.token).reduce((a,b)=>a+b.amt,0);return{...c,on,pct:pot?Math.round(on/pot*100):0}})}
+const depAmt=s=>Math.max(200,Math.round((s.advance||50)/50)*50);
+const DEP_FEE=0.10;
+function payDeposit(code,amt,done){openModal(`<div class="dp-sheet"><div class="dp-top"><b>Seat Lock</b><span>🔒 held safely by Squad Pass</span></div>
+  <div class="dp-amt">${rupee(amt)}</div><p class="sub" style="margin:4px 0 10px">This is <b>not the trip price</b>. It's a refundable deposit that holds your seat. It's <b>adjusted against your booking</b> when the squad books on Bucketlistt.</p>
+  <div class="dp-rules"><div>✅ Trip happens → ${rupee(amt)} goes towards your booking</div><div>↩️ Back out 7+ days before → refund ${rupee(Math.round(amt*(1-DEP_FEE)))} in 10–15 working days (${Math.round(DEP_FEE*100)}% fee)</div><div>⛔ Back out in the last 7 days → deposit goes to the squad's trip pot</div><div>🛡 Trip cancelled or cast never fills → 100% back</div></div>
+  <div class="dp-upi">${['GPay','PhonePe','Paytm','Card'].map((n,i)=>`<button class="${i?'':'on'}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${n}</button>`).join('')}</div>
+  <button class="btn" id="dpGo">Pay ${rupee(amt)} &amp; lock my seat</button>
+  <p class="tiny" style="text-align:center">Demo build · <b>no real money moves</b> · in the real product this sits with a regulated escrow / payment partner</p></div>`);
+  $('#dpGo').onclick=()=>{const b=$('#dpGo');b.disabled=true;b.textContent='Processing…';setTimeout(()=>{b.textContent='✅ Seat locked';setTimeout(()=>{closeModal();done()},700)},1100)}}
+function backOut(code){const mm=me(code)||{};const d=mm.dep&&mm.dep.status==='held'?mm.dep:null;
+  if(d){openModal(`<h2>Back out? ✂️</h2><p class="sub">You'll be <b>cut out of every photo</b>, and your seat-lock deposit is on the line.</p>
+  <div class="dp-rules"><div>🔒 Your deposit: <b>${rupee(d.amt)}</b></div><div>↩️ Back out now (7+ days before): <b>${rupee(Math.round(d.amt*(1-DEP_FEE)))}</b> back in 10–15 working days</div><div>💸 Cancellation fee: <b>${rupee(d.amt-Math.round(d.amt*(1-DEP_FEE)))}</b></div><div>⛔ In the last 7 days: nothing back, it goes to the squad's pot</div></div>
+  <button class="btn" onclick="closeModal()">Keep my seat (and my ${rupee(d.amt)})</button><button class="btn ghost" id="bo">Back out anyway</button>`);
+  $('#bo').onclick=()=>{const ref=Math.round(d.amt*(1-DEP_FEE));DB.update(code,myToken(code),m=>{m.out=true;m.signed=false;m.dep={...m.dep,status:'refunding',refund:ref,fee:d.amt-ref,refAt:Date.now()}});DB.event('backout',code);closeModal();toast(`Cut out ✂️ · ${rupee(ref)} refund started (10–15 working days)`);go(`/m/${code}/album`)};return}
+  _backOut(code)}
+function _backOut(code){openModal(`<h2>Back out? ✂️</h2><p class="sub">You'll be <b>cut out of every photo</b> in the squad's album, and everyone who bet you'd flake wins coins.</p>
+  <button class="btn" onclick="closeModal()">No, keep me in the photos</button><button class="btn ghost" id="bo">Yes, cut me out</button>`);
+  $('#bo').onclick=()=>{DB.update(code,myToken(code),m=>{m.out=true;m.signed=false});DB.event('backout',code);closeModal();toast('You were cut out of the album ✂️');go(`/m/${code}/album`)}}
+function comeBack(code){DB.update(code,myToken(code),m=>{m.out=false});const n=scenesFor(code).length,sc=(me(code)||{}).scene||0;go(`/m/${code}/scene/${Math.min(n,sc+1)}`)}
+function avHTML(c,sz=34,extra=''){return `<span class="avt" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.58)}px;background:${c.photo?`url(${c.photo})`:c.color};${extra}">${c.photo?'':c.avatar}</span>`}
+function avatarField(){return `<div class="field"><label>Pick your profile icon</label><div class="avpick" id="avp">${AVATARS.slice(0,12).map((a,i)=>`<button type="button" data-a="${a}" style="background:${COLORS[i%COLORS.length]}33" class="${i===0?'on':''}">${a}</button>`).join('')}</div>
+  <div class="colpick" id="cpk">${COLORS.map((c,i)=>`<button type="button" data-c="${c}" style="background:${c}" class="${i===0?'on':''}"></button>`).join('')}</div></div>`}
+function wireAvatar(cb){let a=AVATARS[0],c=COLORS[0];const emit=()=>cb(a,c);
+  document.querySelectorAll('#avp button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#avp button').forEach(x=>x.classList.remove('on'));b.classList.add('on');a=b.dataset.a;emit()});
+  document.querySelectorAll('#cpk button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#cpk button').forEach(x=>x.classList.remove('on'));b.classList.add('on');c=b.dataset.c;emit()});emit()}
+const seatRow=s=>Array.from({length:s.size},(_,i)=>{const c=s.cast[i];return c?`<div class="seat ${c.signed?'on':'in'}" title="${c.name}" style="padding:0;overflow:hidden">${avHTML(c,38)}</div>`:`<div class="seat"></div>`}).join('');
+function confetti(){const cols=['#e8302a','#f2b400','#1f9d55','#fff'];for(let i=0;i<40;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=cols[i%4];c.style.animationDelay=Math.random()*.8+'s';app.appendChild(c);setTimeout(()=>c.remove(),3500)}}
+function waShare(text){ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank') }
+
+/* ---------------- router ---------------- */
+function route(){
+  const h=location.hash.replace(/^#\/?/,'');const p=h.split('/');
+  if(p[0]==='create') return Create();
+  if(p[0]==='stats') return Stats();
+  if(p[0]==='memories') return Memories(p[1]);
+  if(p[0]==='m'&&p[1]){
+    const code=p[1]; if(!SYNC.ready[code]){ if(!DB.movie(code)) return Loading(code); SYNC.open(code) } if(!DB.movie(code)) return NotFound();
+    const m=me(code);
+    if(!m&&localStorage.getItem('sp_bumped_'+code)){localStorage.removeItem('sp_bumped_'+code);sessionStorage.removeItem('sp_tok_'+code);localStorage.removeItem('sp_tok_'+code);
+      return view(`<h2>So close! The cast just filled up 🎬</h2><p class="sub">Another friend took the last seat a moment before you. Ask your director to make the squad bigger, or start your own movie.</p><div class="sp"></div><button class="btn" onclick="go('/m/${code}/poster')">See the poster</button><button class="btn ghost" onclick="go('/create')">Make your own movie</button>`)}
+    if(p[2]==='share') return Share(code);
+    if(p[2]==='poster') return Poster(code);
+    if(p[2]==='album') return Album(code);
+    if(p[2]==='reveal') return Reveal(code);
+    if(p[2]==='boxoffice') return BoxOffice(code);
+    if(!m) return Join(code);
+    const SC=scenesFor(code);
+    if(p[2]==='scene') return SC[Number(p[3])-1](code);
+    if(p[2]==='role') return Role(code);
+    if(p[2]==='cast') return Casting(code);
+    if(p[2]==='bets') return Bets(code);
+    if(p[2]==='me') return MySpace(code);
+    if(m.out) return go(`/m/${code}/cast`);
+    // resume where they left off
+    if(m.scene<SC.length) return go(`/m/${code}/scene/${m.scene+1}`);
+    return go(`/m/${code}/cast`);
+  }
+  return Landing();
+}
+window.addEventListener('hashchange',route);
+/* live updates across tabs = our "realtime" */
+window.addEventListener('storage',e=>{ if(e.key==='sp_db'&&window.__boRefresh){window.__boRefresh();return} if(e.key==='sp_db'){ const h=location.hash; if(/\/(cast|share|album|bets|reveal|poster)$/.test(h)) route(); } });
+
+/* ---------------- shared online copy (so friends on other phones see the same movie) ----------------
+   Every change is sent as a small message to a ntfy.sh topic for that movie; every phone replays the
+   topic's history on open and listens live. Free, no account. ntfy keeps messages ~12 h, so any member
+   who opens the movie re-sends a full copy when the last one is older than 5 h. */
+const SYNC={base:'https://ntfy.sh/',ready:{},es:{},loading:{},q:[],applying:false,lastFull:{},
+  topic:c=>'squadpass-fil-v1-'+String(c).toLowerCase(),
+  strip(x){const y={...x};delete y.photo;return y},
+  movieFields(m){const y={...m};delete y.members;delete y.bets;return y},
+  send(code,op){op.code=code;op.at=Date.now();const body=JSON.stringify(op);
+    const tryIt=()=>fetch(SYNC.base+SYNC.topic(code),{method:'POST',body}).then(r=>{if(!r.ok)throw 0}).catch(()=>{SYNC.q.push(tryIt)});tryIt()},
+  async photo(code,token,src){if(!src)return;try{const im=await loadImg(src);if(!im)return;const c=document.createElement('canvas');c.width=c.height=48;c.getContext('2d').drawImage(im,0,0,48,48);
+    SYNC.send(code,{op:'photo',token,img:c.toDataURL('image/jpeg',.6)})}catch{}},
+  diff(code,a,b){ if(!b)return; a=a||{members:[],bets:[]};
+    if(JSON.stringify(SYNC.movieFields(a))!==JSON.stringify(SYNC.movieFields(b)))SYNC.send(code,{op:'movie',m:SYNC.movieFields(b)});
+    for(const x of b.members){const o=(a.members||[]).find(y=>y.token===x.token);
+      if(!o||JSON.stringify(SYNC.strip(o))!==JSON.stringify(SYNC.strip(x)))SYNC.send(code,{op:'member',x:SYNC.strip(x)});
+      if(x.photo&&(!o||o.photo!==x.photo)){if(x.photo.length>3000)SYNC.photo(code,x.token,x.photo);else SYNC.send(code,{op:'photo',token:x.token,img:x.photo})}}
+    if(JSON.stringify(a.bets||[])!==JSON.stringify(b.bets||[]))SYNC.send(code,{op:'bets',bets:b.bets||[]})},
+  full(code){const m=DB.movie(code);if(!m)return;SYNC.send(code,{op:'movie',m:SYNC.movieFields(m),full:1});
+    m.members.forEach(x=>{SYNC.send(code,{op:'member',x:SYNC.strip(x)});if(x.photo)SYNC.photo(code,x.token,x.photo)});
+    if((m.bets||[]).length)SYNC.send(code,{op:'bets',bets:m.bets});SYNC.lastFull[code]=Date.now()},
+  apply(op){const code=op.code;if(!code)return false;const d=DB.load();let m=d.movies[code];const before=JSON.stringify(m||null);
+    if(!m){if(op.op!=='movie'&&op.op!=='member')return false;m=d.movies[code]={code,members:[],bets:[],dates:[],mode:'pick',status:'casting'}}
+    if(op.op==='movie'){Object.assign(m,op.m,{code});if(op.full)SYNC.lastFull[code]=Math.max(SYNC.lastFull[code]||0,op.at||0)}
+    else if(op.op==='member'){const i=m.members.findIndex(y=>y.token===op.x.token);
+      if(i<0)m.members.push({...op.x});else m.members[i]={...op.x,photo:m.members[i].photo}}
+    else if(op.op==='photo'){const x=m.members.find(y=>y.token===op.token);if(x&&!(x.token===myToken(code)&&x.photo))x.photo=op.img}
+    else if(op.op==='bets'){const k=b=>b.from+'|'+b.on+'|'+b.at,seen=new Set((m.bets||[]).map(k));m.bets=(m.bets||[]).concat((op.bets||[]).filter(b=>!seen.has(k(b))))}
+    if(m.size&&m.members.length>m.size){const dir=m.members.filter(x=>x.director);const rest=m.members.filter(x=>!x.director).sort((a,b)=>(a.at||0)-(b.at||0)||(a.token<b.token?-1:1));
+      const keep=dir.concat(rest).slice(0,m.size),kt=new Set(keep.map(x=>x.token));const mine=myToken(code);
+      if(mine&&!kt.has(mine)&&m.members.some(x=>x.token===mine)){localStorage.setItem('sp_bumped_'+code,'1')}
+      m.members=m.members.filter(x=>kt.has(x.token))}
+    if(m.size&&m.members.length===m.size&&m.members.every(x=>x.signed))m.status='complete';
+    if(JSON.stringify(m)===before)return false;SYNC.applying=true;try{DB.save(d)}finally{SYNC.applying=false}return true},
+  async load(code){if(SYNC.loading[code])return SYNC.loading[code];
+    return SYNC.loading[code]=(async()=>{let last='all';
+      try{const t=await fetch(SYNC.base+SYNC.topic(code)+'/json?poll=1&since=all').then(r=>r.text());
+        for(const l of t.split('\n')){if(!l.trim())continue;try{const e=JSON.parse(l);if(e.event!=='message')continue;last=e.id;SYNC.apply(JSON.parse(e.message))}catch{}}
+        SYNC.ok=true}catch{SYNC.ok=false}
+      SYNC.ready[code]=true;SYNC.listen(code,last);
+      if(DB.movie(code)&&me(code)&&Date.now()-(SYNC.lastFull[code]||0)>5*3600e3)SYNC.full(code);
+      return true})()},
+  open(code){if(!SYNC.ready[code]&&!SYNC.loading[code])SYNC.load(code).then(()=>route())},
+  listen(code,since){if(SYNC.es[code]||!window.EventSource)return;
+    const es=SYNC.es[code]=new EventSource(SYNC.base+SYNC.topic(code)+'/sse'+(since&&since!=='all'?'?since='+since:''));
+    es.onmessage=ev=>{try{const e=JSON.parse(ev.data);if(e.event&&e.event!=='message')return;if(SYNC.apply(JSON.parse(e.message)))SYNC.changed()}catch{}}},
+  busy(){const a=document.activeElement;return !!window.__dirty||!!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))},
+  pill(){if(document.getElementById('sync-pill'))return;const b=document.createElement('button');b.id='sync-pill';b.textContent='🔄 Your squad just updated · tap to see';
+    b.onclick=()=>{b.remove();window.__dirty=false;route()};document.body.appendChild(b)},
+  changed(){const h=location.hash,code=(h.split('/')[2]||'');
+    if(code&&localStorage.getItem('sp_bumped_'+code)&&!me(code)){route();return}
+    if(window.__boRefresh){window.__boRefresh();return}
+    if(window.__live){window.__live();return}
+    if(!(/\/(cast|share|album|bets|reveal|poster|me)$/.test(h)||/#\/m\/[A-Z0-9]+$/.test(h)))return;
+    if(SYNC.busy()){SYNC.pill();return}
+    route()}
+};
+setInterval(()=>{const q=SYNC.q.splice(0);q.forEach(f=>f())},5000);
+{const _save=DB.save;DB.save=function(d){const prev=SYNC.applying?null:DB.load();_save(d);if(SYNC.applying)return;
+  for(const c in d.movies){const a=prev.movies[c],b=d.movies[c];if(JSON.stringify(a)!==JSON.stringify(b))SYNC.diff(c,a,b)}}}
+function Loading(code){SYNC.open(code);
+  view(`<div style="text-align:center;padding:70px 10px"><div style="font-size:46px;animation:spin 1.2s linear infinite;display:inline-block">🎬</div>
+  <h2 style="margin-top:14px">Finding movie ${code}…</h2><p class="muted">Pulling the latest cast from your squad.</p></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>`)}
+
+/* ---------------- screens ---------------- */
+function Landing(){
+  DB.event('open',null);
+  const P=[['rishikesh','Rishikesh','rafting the Ganga','world/photos/rishikesh-0-3fbfd5.jpg','rishikesh'],['tehri','Tehri','paragliding over the lake','world/photos/tehri-4-fc5e8c.jpg','tehri'],
+    ['jaipur','Jaipur','leopard safari, Jhalana','world/photos/jaipur-1-724e09.jpg','jaipur'],['corbett','Jim Corbett','jungle safari','world/photos/corbett-safari.jpg','jim-corbett'],
+    ['mussoorie','Mussoorie','the hills','world/photos/mussoorie-0-9bd794.jpg','mussoorie'],['mountabu','Mount Abu','Nakki Lake town','world/photos/mountabu-0-e572a6.jpg','mount-abu']];
+  const tilt=[-2.2,1.6,-1.2,2,-1.8,1.1];
+  view(`<section class="h-hero">
+    <p class="h-note">for friends who never finish planning ✌️</p>
+    <h1>Your group trip,<br><span class="h-u">actually<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 9 C 40 3, 70 12, 105 7 S 170 4, 197 8" /></svg></span> happening.</h1>
+    <p class="h-lead">Pick an adventure together, keep everyone's budget private, and get the whole squad to say yes. All from one link in your group chat.</p>
+    <div class="h-cta"><button class="h-btn" onclick="go('/create')">Start a trip →</button><a class="h-btn h-ghost" href="world/">See the places</a></div>
+    <p class="h-small">Free · no sign-up · you book directly on Bucketlistt</p>
+  </section>
+  <section class="h-album">
+    <div class="ha-kicker">📸 The heart of Squad Pass</div>
+    <h2 class="ha-h">See your trip album <span>before</span> the trip.</h2>
+    <p class="ha-p">Every squad gets a Future Album: the photos you'll take, already laid out. Lock your seat and you're in every one. Back out and you're <b>cut out</b> ✂️</p>
+    <div class="hg-grid" id="hgGrid">
+      <figure class="hg big" style="--d:0ms"><img src="world/photos/gallery/kempty-group.jpg" alt="You, under Kempty Falls" loading="lazy"><span class="hg-date">'26 03 14</span><figcaption>You, under Kempty Falls</figcaption></figure>
+      <figure class="hg " style="--d:70ms"><img src="world/photos/gallery/tehri-glide.jpg" alt="Your bestie, flying over Tehri" loading="lazy"><span class="hg-date">'26 03 14</span><figcaption>Your bestie, flying over Tehri</figcaption></figure>
+      <figure class="hg cut" style="--d:140ms"><img src="world/photos/mem/jp-patrika.jpg" alt="The one who backed out" loading="lazy"><span class="hg-date">'26 03 15</span><span class="hg-cut">✂ CUT OUT</span><figcaption><s>The one who backed out</s></figcaption></figure>
+      <figure class="hg wide" style="--d:210ms"><img src="world/photos/gallery/rafts-ganga.jpg" alt="The raft crew on the Ganga" loading="lazy"><span class="hg-date">'26 03 15</span><figcaption>The raft crew on the Ganga</figcaption></figure>
+      <figure class="hg tall" style="--d:280ms"><img src="world/photos/gallery/friends-colour.jpg" alt="Squad, covered in colour" loading="lazy"><span class="hg-date">'26 03 15</span><figcaption>Squad, covered in colour</figcaption></figure>
+      <figure class="hg tall" style="--d:350ms"><img src="world/photos/gallery/sunset-selfie.jpg" alt="Golden-hour group selfie" loading="lazy"><span class="hg-date">'26 03 16</span><figcaption>Golden-hour group selfie</figcaption></figure>
+      <figure class="hg " style="--d:420ms"><img src="world/photos/gallery/tehri-tandem.jpg" alt="Tandem over Tehri Lake" loading="lazy"><span class="hg-date">'26 03 16</span><figcaption>Tandem over Tehri Lake</figcaption></figure>
+      <figure class="hg " style="--d:490ms"><img src="world/photos/corbett-safari.jpg" alt="Dawn safari, Corbett" loading="lazy"><span class="hg-date">'26 03 16</span><figcaption>Dawn safari, Corbett</figcaption></figure>
+      <figure class="hg " style="--d:560ms"><img src="world/photos/gallery/kempty-splash.jpg" alt="Splash war, round 2" loading="lazy"><span class="hg-date">'26 03 17</span><figcaption>Splash war, round 2</figcaption></figure>
+      <figure class="hg wide" style="--d:630ms"><img src="world/photos/gallery/raft-crew.jpg" alt="Helmets on. Squad ready." loading="lazy"><span class="hg-date">'26 03 17</span><figcaption>Helmets on. Squad ready.</figcaption></figure>
+      <figure class="hg wide" style="--d:700ms"><img src="world/photos/gallery/big-group.jpg" alt="Everyone in one frame" loading="lazy"><span class="hg-date">'26 03 17</span><figcaption>Everyone in one frame</figcaption></figure>
+      <figure class="hg " style="--d:770ms"><img src="world/blphotos/5298deafd7.jpg" alt="109 m. No regrets." loading="lazy"><span class="hg-date">'26 03 18</span><figcaption>109 m. No regrets.</figcaption></figure>
+    </div>
+    <p class="hg-note">This is a template album. <b>Create your own</b>: your squad's photos replace these. <a href="world/photos/gallery/CREDITS.txt" target="_blank">Photo credits</a></p>
+    <div class="ha-cta"><a class="h-btn" href="#/memories/rishikesh">📸 See the memories you'd miss →</a><button class="h-btn h-ghost" onclick="go('/create')">Make our album</button></div>
+    <div class="ha-cities">${[['rishikesh','Rishikesh'],['tehri','Tehri'],['mussoorie','Mussoorie'],['jaipur','Jaipur'],['mountabu','Mount Abu'],['corbett','Jim Corbett']].map(([k,n])=>`<a href="#/memories/${k}">${n}</a>`).join('')}</div>
+  </section>
+  <div class="h-dealwrap">
+    <button class="h-deal" onclick="go('/create')"><span class="h-gift">🎁</span><span><b>Coming as a group?</b> Squads of 4+ unlock a secret group deal, up to <u>15% off</u> each. It's revealed inside your movie 🎬<small>Squad Pass concept · not a live Bucketlistt offer yet</small></span></button>
+  </div>
+  <section class="h-sec">
+    <h2>How it works</h2>
+    <div class="h-steps">
+      <div class="h-step s1"><span class="h-num">1</span><b>Make a trip</b><p>Give it a name, pick your icon and send the link to your WhatsApp group.</p></div>
+      <div class="h-step s2"><span class="h-num">2</span><b>Everyone votes</b><p>Friends swipe on real adventures and drop a secret budget. Only the lowest one counts.</p></div>
+      <div class="h-step s3"><span class="h-num">3</span><b>Lock it in</b><p>Each friend signs their seat. When everyone's in, book it on Bucketlistt.</p></div>
+    </div>
+  </section>
+  <section class="h-sec">
+    <h2>Where you can go <span class="h-hand">handpicked from Bucketlistt</span></h2>
+    <div class="h-pics">${P.map(([id,n,c,img,slug],i)=>`<div class="h-pol" style="--r:${tilt[i]}deg"><i class="h-tape"></i><a href="world/?city=${id}"><img src="${img}" alt="${n}: ${c}" loading="lazy"></a><b>${n}</b><span>${c}</span>
+      <a class="h-exp" href="world/?city=${id}">Explore →</a><a class="h-mem" href="#/memories/${id}">📸 Memories you'd miss</a><a class="h-bl" href="https://www.bucketlistt.com/destination/${slug}" target="_blank" rel="noopener">on Bucketlistt ↗</a></div>`).join('')}</div>
+    <p class="h-small">Photos: Wikimedia Commons. Explore flies you over the city in 3D.</p>
+  </section>
+  <section class="h-sec h-also">
+    <h2>Little extras</h2>
+    <ul><li><b>🎁 Mystery trip</b> Agree on a date and budget. The adventure is a surprise.</li>
+      <li><b>📸 Future album</b> See your trip photos before you go. Back out and you get cut out.</li>
+      <li><b>🐔 Who'll flake?</b> Bet pretend coins on which friend bails first.</li></ul>
+  </section>
+  <section class="h-end"><p class="h-hand">so… where are we going?</p><button class="h-btn" onclick="go('/create')">Start a trip →</button></section>
+  <footer class="h-foot">Made by Team Falling in Love for The Next Bet × Bucketlistt · Squad Pass never takes payment</footer>`);
+  app.classList.add('home');setTimeout(()=>{const g=document.getElementById('hgGrid');if(!g)return;if(!('IntersectionObserver' in window)){g.classList.add('in');return}const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){g.classList.add('in');io.disconnect()}},{threshold:.15});io.observe(g)},0);
+}
+
+function Create(){
+  let size=5,genre='action',mode='pick',photo=null;
+  view(`<div class="kicker">Scene 0 · The director</div><h2>Create your movie</h2>
+  <div class="field"><label>Movie name</label><input id="t" value="RISHIKESH: The Return"></div>
+  <div class="field"><label>How do we decide?</label><div class="modes">
+    <div class="mode on" data-m="pick">🎬<b>Choose together</b>Everyone swipes, the squad pick wins.</div>
+    <div class="mode" data-m="mystery">🎁<b>Mystery Trip</b>Commit to a date + budget. The adventure is revealed later.</div></div></div>
+  <div class="field"><label>Your name</label><input id="n" placeholder="e.g. Utkarsh"></div>
+  ${avatarField()}${selfieField()}
+  <div class="field"><label>Squad size</label><div class="stepper"><button id="mi">−</button><span id="sz">5</span><button id="pl">+</button></div></div>
+  <div class="field"><label>Genre</label><div class="genres">
+    <div class="genre on" data-g="action"><span class="e">🎬</span>Action</div>
+    <div class="genre" data-g="road"><span class="e">🌊</span>Road Trip</div>
+    <div class="genre" data-g="low"><span class="e">💸</span>Low Budget</div></div></div>
+  <div class="field" id="df"><label>Target date</label><input id="d" value="14 March"></div>
+  <div class="field" id="dsf" style="display:none"><label>Date options (comma separated)</label><input id="ds" value="14 March, 21 March, 28 March"></div>
+  <div class="sp"></div><button class="btn" id="go">Start casting →</button>`);
+  $('#mi').onclick=()=>{size=Math.max(2,size-1);$('#sz').textContent=size};
+  $('#pl').onclick=()=>{size=Math.min(10,size+1);$('#sz').textContent=size};
+  document.querySelectorAll('.genre').forEach(g=>g.onclick=()=>{document.querySelectorAll('.genre').forEach(x=>x.classList.remove('on'));g.classList.add('on');genre=g.dataset.g;
+    $('#t').value={action:'RISHIKESH: The Return',road:'RISHIKESH: Road Trip',low:'RISHIKESH: On a Budget'}[genre]});
+  wireSelfie(d=>photo=d);let avatar,color;wireAvatar((a,c)=>{avatar=a;color=c});
+  document.querySelectorAll('.mode').forEach(g=>g.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('on'));g.classList.add('on');mode=g.dataset.m;
+    $('#df').style.display=mode==='mystery'?'none':'';$('#dsf').style.display=mode==='mystery'?'':'none';
+    $('#t').value=mode==='mystery'?'MYSTERY TRIP: Destination Unknown':'RISHIKESH: The Return'});
+  $('#go').onclick=()=>{
+    const director=$('#n').value.trim(); if(!director){toast('Add your name first');return}
+    const dates=$('#ds').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5);
+    if(mode==='mystery'&&!dates.length){toast('Add at least one date');return}
+    const {code,token}=DB.createMovie({title:$('#t').value.trim()||'Our Movie',genre,size,date:mode==='mystery'?dates[0]:$('#d').value.trim(),director,mode,dates,photo,avatar,color});
+    setToken(code,token); go(`/m/${code}/share`);
+  };
+}
+
+function Share(code){
+  const s=DB.summary(code); const link=linkFor(code);
+  const msg=`🎬 I'm making our movie: ${s.title}. You've been cast. Play your scene (60 sec) 👉 ${link}`;
+  view(`<div class="kicker">Your movie is ready</div><h2>Now cast your squad 👇</h2>
+  <div class="poster" style="padding:16px"><div class="stars">COMING SOON</div><div class="ttl" style="font-size:24px">${s.title}</div>
+    <div class="seats" style="justify-content:center">${seatRow(s)}</div><div style="font-size:12px;color:#bbb">${s.cast.length} of ${s.size} cast · ${s.cast.filter(c=>c.signed).length} signed</div></div>
+  <div class="linkbox">${link}</div>
+  <div class="tip">🧪 <b>Demo tip:</b> copy this link and open it in a <b>new tab</b> (or a few). Each tab is a different friend. Come back to see seats fill live.</div>
+  <button class="btn wa" id="wa">Send to WhatsApp group</button>
+  <button class="btn ghost" id="cp">Copy link</button>
+  <button class="btn dark" onclick="go('/m/${code}/scene/1')">Play my scenes first →</button>
+  <div class="row2"><button class="btn ghost" onclick="go('/m/${code}/album')">📸 Future album</button><button class="btn ghost" onclick="go('/m/${code}/bets')">🐔 Chicken Market</button></div>`, 'Director');
+  $('#wa').onclick=()=>{DB.event('share',code);waShare(msg)};
+  $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);DB.event('share',code);toast('Link copied ✅ Open it in a new tab')};
+}
+
+function Join(code){
+  const s=DB.summary(code); const dir=s.cast.find(c=>c.director);
+  if(s.cast.length>=s.size){ view(`<h2>This cast is full 🎬</h2><p class="sub">${s.title} already has all ${s.size} seats.</p><div class="sp"></div><button class="btn" onclick="go('/m/${code}/poster')">See the poster</button><button class="btn ghost" onclick="go('/create')">Make your own movie</button>`); return }
+  view(`<div class="kicker">You've been cast</div>
+  <h2>${dir?dir.name:'Your friend'} cast you in <span style="color:var(--red)">${s.title}</span></h2>
+  <div class="seats">${seatRow(s)}</div>
+  <p class="sub">${s.cast.length} of ${s.size} seats taken. Don't be the empty seat on the poster.</p>
+  ${s.mode==='mystery'?'<div class="tip">🎁 <b>Mystery Trip.</b> You only pick your free dates and your max budget. Nobody knows the adventure until everyone signs.</div>':''}
+  <div class="field"><label>Your name</label><input id="n" placeholder="e.g. Urmila"></div>
+  ${avatarField()}${selfieField()}
+  <p class="tiny">${s.mode==='mystery'?'2 short scenes':'4 short scenes'} · about 60 seconds · no account needed</p>
+  <div class="sp"></div><button class="btn" id="j">Start my audition →</button>`);
+  let photo=null,avatar,color;wireSelfie(d=>{photo=d;window.__dirty=true});wireAvatar((a,c)=>{avatar=a;color=c;window.__dirty=true});
+  $('#n').addEventListener('input',()=>{window.__dirty=true});
+  window.__live=()=>{const t=DB.summary(code);const sr=document.querySelector('.seats');if(sr)sr.innerHTML=seatRow(t);
+    const sub=[...document.querySelectorAll('p.sub')].find(x=>/seats taken/.test(x.textContent));if(sub)sub.innerHTML=`${t.cast.length} of ${t.size} seats taken. ${t.cast.length>=t.size?'<b style="color:var(--red)">The cast just filled up.</b>':"Don't be the empty seat on the poster."}`;
+    if(t.cast.length>=t.size){const b=$('#j');if(b){b.disabled=true;b.textContent='Cast is full';b.style.opacity=.5}}};
+  $('#j').onclick=()=>{const n=$('#n').value.trim(); if(!n){toast('Add your name');return}
+    if(me(code)){go(`/m/${code}`);return}
+    const r=DB.join(code,n,photo,avatar,color); if(r.full){toast('Cast is full');return} setToken(code,r.token); go(`/m/${code}/scene/1`)};
+}
+
+function Audition(code){
+  const name=me(code).name; let i=0; const sw={};
+  view(`${progress(1)}<div class="kicker">Scene 1 · Audition</div>
+  <h2 style="font-size:20px">Would you do this? <span id="cc" style="color:var(--muted);font-size:14px">1/${ACTIVITIES.length}</span></h2>
+  <div class="deck" id="deck"></div>
+  <div class="swb"><button data-a="no"><span class="e">❌</span>Nope</button><button data-a="scared"><span class="e">😬</span>Scared but yes</button><button data-a="yes" class="yes"><span class="e">🔥</span>I'm in</button></div>`, name);
+  const deck=$('#deck');
+  ACTIVITIES.slice().reverse().forEach((a,k)=>{const c=document.createElement('div');c.className='card';c.dataset.id=a.id;c.style.zIndex=k;
+    c.innerHTML=`<div class="ph" style="background:linear-gradient(160deg,${a.bg},#111)"><span class="city">📍 ${a.city}</span><span class="lvl">level ${a.lvl}/5</span>${a.e}</div>
+    <div class="info"><b>${a.name}</b><div class="hook">"${a.hook}"</div><div class="price">From ${rupee(a.price)} per head <i>(sample)</i></div></div>`;deck.appendChild(c)});
+  function answer(ans){
+    if(i>=ACTIVITIES.length) return; const a=ACTIVITIES[i]; sw[a.id]=ans;
+    $(`.card[data-id="${a.id}"]`).classList.add(ans==='no'?'out-l':ans==='yes'?'out-r':'out-u'); i++;
+    if(i<ACTIVITIES.length){$('#cc').textContent=`${i+1}/${ACTIVITIES.length}`;return}
+    // compute role (server logic in real build)
+    const hi=ACTIVITIES.filter(x=>x.lvl>=4&&sw[x.id]==='yes').length;
+    const sc=Object.values(sw).filter(x=>x==='scared').length;
+    const lowOnly=ACTIVITIES.every(x=>x.lvl<=2||sw[x.id]==='no');
+    const role=hi>=2?'Daredevil':sc>=3?'Scaredy Cat':lowOnly?'Chill One':'Content Creator';
+    DB.update(code,myToken(code),m=>{m.swipes=sw;m.role=role;m.scene=Math.max(m.scene,1)});
+    setTimeout(()=>go(`/m/${code}/scene/2`),400);
+  }
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(b.dataset.a));
+  // drag to swipe
+  deck.addEventListener('pointerdown',e=>{const card=e.target.closest('.card');if(!card||card.dataset.id!==ACTIVITIES[i]?.id)return;
+    const x0=e.clientX,y0=e.clientY;card.style.transition='none';
+    const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/15}deg)`};
+    const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);card.style.transition='';
+      const dx=ev.clientX-x0,dy=ev.clientY-y0; card.style.transform='';
+      if(dx>90)answer('yes');else if(dx<-90)answer('no');else if(dy<-90)answer('scared')};
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)});
+}
+
+function Budget(code){
+  const name=me(code).name;
+  view(`${progress(2)}<div class="kicker">Scene 2 · The Budget Envelope</div><h2>What's your max for this trip?</h2>
+  <div class="env" id="env"><div class="body"></div><div class="note" id="nt">₹2,500</div><div class="seal">🔒</div></div>
+  <input type="range" id="b" min="500" max="8000" step="250" value="2500">
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>₹500</span><span>₹8,000</span></div>
+  <div class="lock">🔒 <b>Nobody sees your number.</b> The squad only sees the lowest budget, never whose it is.</div>
+  <div class="sp"></div><button class="btn" id="s">Seal the envelope →</button>`, name);
+  $('#b').oninput=()=>$('#nt').textContent=rupee($('#b').value);
+  $('#s').onclick=()=>{const v=+$('#b').value;$('#env').classList.add('sealed');
+    DB.update(code,myToken(code),m=>{m.budget=v;m.scene=Math.max(m.scene,2)});setTimeout(()=>go(`/m/${code}/scene/3`),1000)};
+}
+
+function Stunt(code){
+  const name=me(code).name; let score=0; const S=DB.summary(code), A=S.pick, F=A.safe||{};
+  const lk=()=>{const u=new URL(A.url);u.searchParams.set('ref',TEAM_TAG);return u.toString()};
+  view(`${progress(3)}<div class="kicker">Scene 3 · The Stunt Test</div><h2 style="font-size:20px">${A.e} ${A.name}: survive the preview</h2>
+  <div class="pov" id="pov"><div class="ground"></div><div class="lbl">POV · ${A.name}</div><div class="cd" id="cd">▶</div></div>
+  <div class="meter"><i id="mf"></i><span id="mv">0</span></div>
+  <button class="btn dark" id="j">Start the jump</button>
+  <div class="facts"><b>Before you commit: ${A.name}</b><br>🦺 <b>Equipment:</b> ${F.eq||'See listing'}<br>👷 <b>Supervision:</b> ${F.sup||'See listing'}<br>🪪 <b>Eligibility:</b> ${F.elig||'See listing'}<br>⚠️ <b>Restrictions:</b> ${F.no||'See listing'}<br>
+  <small>Typical for this activity. The exact rules, limits and cancellation terms are on the Bucketlistt listing. Adventure sports carry real risk. Nothing here means risk-free.</small></div>
+  <a class="btn ghost" href="${lk()}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:block">📄 Full details on Bucketlistt</a>
+  <button class="btn ghost" id="pa">👪 Convince my parents</button>
+  <button class="btn" id="ok" disabled>I survived →</button>`, name);
+  const jump=()=>{
+    score=0;$('#mf').style.width='0';$('#mv').textContent='0';$('#pov').classList.remove('jump');
+    let n=3;$('#cd').textContent=n;$('#j').textContent='TAP TAP TAP! 😱';
+    $('#j').onclick=()=>{score=Math.min(100,score+7);$('#mf').style.width=score+'%';$('#mv').textContent=score};
+    const t=setInterval(()=>{n--;if(n>0){$('#cd').textContent=n;return}clearInterval(t);$('#cd').textContent='';$('#pov').classList.add('jump');
+      setTimeout(()=>{$('#cd').textContent=(score>60?'🐔 ':'😎 ')+score;$('#ok').disabled=false;$('#j').textContent='Jump again';$('#j').onclick=jump},2100)},700);
+  };
+  $('#j').onclick=jump;
+  $('#pa').onclick=()=>{const s=DB.summary(code);
+    openModal(`<div class="pcard"><h3>Hi Mummy/Papa 👋 here's the plan</h3><b>What:</b> ${s.pick.name}, ${s.pick.city}<br><b>When:</b> ${s.date}<br><b>With:</b> ${s.cast.map(c=>c.name).join(', ')}<br><b>Safety gear:</b> ${F.eq}<br><b>Supervision:</b> ${F.sup}<br><b>Rules:</b> ${F.elig}. ${F.no}.<br><b>Booked through:</b> Bucketlistt<br><b>My cost:</b> ${rupee(s.perHead)} (sample)<br><b>Full details:</b> <a href="${lk()}" target="_blank">listing on Bucketlistt</a><br><small style="color:#888">It's an adventure sport, so there is some risk. The listing has the full rules.</small></div>
+    <button class="btn wa" onclick="DB.event('parents','${code}');waShare('Hi! My trip plan: ${s.pick.name}, ${s.pick.city}, ${s.date}, with ${s.cast.map(c=>c.name).join(', ')}. Gear: ${F.eq}. ${F.sup}. Full safety details: ${lk()}')">Send to family WhatsApp</button><button class="btn ghost" onclick="closeModal()">Close</button>`)};
+  $('#ok').onclick=()=>{DB.update(code,myToken(code),m=>{m.scream=score;m.scene=Math.max(m.scene,3)});go(`/m/${code}/scene/4`)};
+}
+
+function Contract(code){
+  const s=DB.summary(code); const name=me(code).name; const mys=s.mode==='mystery';
+  view(`${mys?progress(2,2):progress(4)}<div class="kicker">${mys?'Scene 2 · The Blind Contract':'Scene 4 · The Contract'}</div><h2>${mys?'Sign without knowing 🎁':'Take your seat'}</h2>
+  ${!mys&&s.twist?'<div class="tip">🎬 Plot twist: no activity fits everyone yet. Showing the squad favourite.</div>':''}
+  ${mys?`<div class="bill">
+    <div class="row"><span>The adventure</span><b>🎁 Secret</b></div>
+    <div class="row"><span>Picked from</span><span>Bucketlistt's real activities</span></div>
+    <div class="row"><span>Budget unlocked</span><span>≤ ${s.minBudget?rupee(s.minBudget):'—'}</span></div>
+    <div class="row"><span>Date</span><span>Most popular of: ${s.date}</span></div>
+  </div>`:`<div class="bill">
+    <div class="row"><span>Squad pick so far</span><b>${s.pick.name}</b></div>
+    <div class="row"><span>Price per head</span><span>${rupee(s.perHead)} <i style="font-size:11px">(sample)</i></span></div>
+    <div class="row"><span>Budget unlocked</span><span>≤ ${s.minBudget?rupee(s.minBudget):'—'}</span></div>
+    ${dealPct(s.size)?`<div class="row"><span>👥 Squad Deal (${s.size} friends)</span><span style="color:#0e9f9a;font-weight:800">−${dealPct(s.size)}% → ${rupee(Math.round(s.perHead*(1-dealPct(s.size)/100)))} <i style="font-size:11px">(proposed)</i></span></div>`:''}
+    <div class="row"><span>Your share</span><span>${rupee(s.perHead)}</span></div>
+    <div class="row"><span>Your 10% commitment</span><b>${rupee(s.advance)}</b></div>
+  </div>`}
+  <div class="dp-note">🔒 <b>Seat Lock: ${rupee(depAmt(s))} refundable deposit</b> after you sign. Adjusted in your booking. Back out and up to ${Math.round(DEP_FEE*100)}% is kept as a fee.</div>
+  <div class="lock">🙋 <b>You only commit for your own seat.</b> Nobody pays for the whole group. Your Seat Lock deposit is held safely and adjusted in your booking.</div>
+  <canvas class="sig" id="sig"></canvas>
+  <p class="tiny">✍️ Sign with your finger. Then you lock your seat with a small refundable deposit.</p>
+  <div class="sp"></div><button class="btn" id="sg" disabled>Sign & take my seat</button>`, name);
+  const cv=$('#sig'),r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;const x=cv.getContext('2d');x.scale(2,2);x.lineWidth=2.5;x.lineCap='round';
+  let down=false;const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  cv.onpointerdown=e=>{down=true;const[a,b]=pos(e);x.beginPath();x.moveTo(a,b)};
+  cv.onpointermove=e=>{if(!down)return;const[a,b]=pos(e);x.lineTo(a,b);x.stroke();$('#sg').disabled=false};
+  cv.onpointerup=cv.onpointerleave=()=>down=false;
+  $('#sg').onclick=()=>{const amt=depAmt(s);const had=(me(code).dep||{}).status==='held';
+    const fin=()=>{DB.update(code,myToken(code),m=>{m.signed=true;m.out=false;m.scene=scenesFor(code).length;if(mys)m.role='Wildcard';if(!had)m.dep={amt,status:'held',at:Date.now()}});DB.event('sign',code);go(`/m/${code}/role`)};
+    had?fin():payDeposit(code,amt,fin)};
+}
+
+function Role(code){
+  const m=me(code); const r=ROLES[m.role]||ROLES['Content Creator'];
+  view(`<div class="kicker">Casting complete for you</div><h2>You've been cast as…</h2>
+  <div class="role"><div class="em">${r.em}</div><div class="name">THE ${m.role.toUpperCase()}</div><div style="color:#ccc;font-size:14px">${r.line}</div></div>
+  <div class="sp"></div>
+  <button class="btn wa" id="sr">Share my role</button>
+  <button class="btn dark" onclick="go('/m/${code}/cast')">See the cast →</button>
+  <button class="btn ghost" onclick="go('/m/${code}/me')">👤 Open my space</button>`, m.name);
+  $('#sr').onclick=()=>{DB.event('share',code);waShare(`I got cast as THE ${m.role.toUpperCase()} ${r.em} in our trip movie. Play yours 👉 ${linkFor(code)}`)};
+}
+
+function Casting(code){
+  const s=DB.summary(code); const mine=me(code);
+  if(s.status==='complete') return go(`/m/${code}/${s.mode==='mystery'?'reveal':'poster'}`);
+  const signed=s.cast.filter(c=>c.signed).length; const tot=scenesFor(code).length;
+  const rows=s.cast.map(c=>{const r=ROLES[c.role];
+    if(c.out) return `<div class="m out"><div class="av">✂</div><div><s>${c.name}</s></div><div class="r">backed out · cut from album${c.dep&&c.dep.fee?` · paid ${rupee(c.dep.fee)} fee`:''}</div></div>`;
+    return `<div class="m ${c.signed?'':'playing'}">${avHTML(c,34)}<div>${c.signed?'✅':'🎬'} <b>${c.name}</b>${c.director?' <span style="font-size:10px;color:var(--muted)">(director)</span>':''}${c.dep&&c.dep.status==='held'?' <span class="dp-tag">🔒 seat locked</span>':''}</div><div class="r">${c.signed?(r?r.em+' '+c.role:''):'CASTING PENDING · scene '+Math.min(c.scene+1,tot)}</div></div>`}).join('')
+    + Array.from({length:s.size-s.cast.length},()=>`<div class="m pending"><div class="av">?</div><div>⏳ <b>CASTING PENDING</b></div><div class="r">not joined</div></div>`).join('');
+  const pendN=s.cast.filter(c=>!c.signed&&!c.out).map(c=>c.name), notJoined=s.size-s.cast.length;
+  const pendTxt=[...pendN, ...(notJoined>0?[notJoined+' not joined yet']:[])].join(', ');
+  view(`<div class="kicker">Live casting board</div><h2>${signed}/${s.size} signed</h2>
+  ${pendTxt?`<div class="tip">⏳ <b>Casting pending: ${pendTxt}</b></div>`:''}
+  <div class="seats">${seatRow(s)}</div>
+  ${(()=>{const h=s.cast.filter(c=>c.dep&&c.dep.status==='held');const a=depAmt(s);return `<div class="dp-bar"><div><b>🔒 ${h.length}/${s.size} seats locked</b><span>${rupee(h.reduce((t,c)=>t+c.dep.amt,0))} held safely · ${rupee(a)} each</span></div><i><u style="width:${Math.round(h.length/s.size*100)}%"></u></i></div>`})()}
+  <div class="cast">${rows}</div>
+  <div class="pick">🎯 <b>${s.mode==='mystery'?'Adventure:':'Squad pick so far:'}</b> ${s.mode==='mystery'?'🎁 revealed when all sign':s.pick.name}<br>💰 Budget unlocked: ${s.minBudget?'≤ '+rupee(s.minBudget):'—'} per head<br>🗓 ${s.date}</div>
+  <button class="btn dark" onclick="go('/m/${code}/me')">${mine.director?'🎬 Director\'s desk & my space':'👤 My space'}</button>
+  <div class="row2"><button class="btn" onclick="go('/m/${code}/album')">📸 Future album</button><button class="btn dark" onclick="go('/m/${code}/bets')">🐔 Chicken Market</button></div>
+  <button class="btn wa" id="nd">Nudge the squad on WhatsApp</button>
+  ${mine.out?`<button class="btn ghost" onclick="comeBack('${code}')">I'm back in, put me in the photos</button>`:`<button class="btn ghost" onclick="backOut('${code}')">😔 I'm out</button>`}
+  <p class="tiny" style="text-align:center">This page updates live when friends sign (open the link in another tab to try).</p>`, mine.name);
+  $('#nd').onclick=()=>{DB.event('nudge',code);waShare(`Casting pending: ${pendTxt} 😭 ${s.title} needs you. Don't be the empty seat on the poster 👉 ${linkFor(code)}`)};
+}
+
+function Poster(code){
+  const s=DB.summary(code);
+  if(s.status!=='complete'){ view(`<h2>The poster isn't ready yet 🎬</h2><p class="sub">${s.cast.filter(c=>c.signed).length}/${s.size} signed.</p><div class="sp"></div><button class="btn" onclick="go('/m/${code}')">Go to the movie</button>`); return }
+  const parts=s.title.split(':');
+  DB.event('poster',code);
+  view(`<div class="poster" id="pb"><div class="curtain" id="cu"><i></i><i></i></div>
+    <div class="stars">★ ★ ★ ★ ★ &nbsp;SQUAD PASS PRESENTS</div>
+    <div class="ttl">${parts.length>1?`${parts[0]}:<br><span>${parts.slice(1).join(':').trim().toUpperCase()}</span>`:`<span>${s.title}</span>`}</div>
+    <div class="faces">${s.cast.map(c=>`<div><div class="f" style="padding:0;overflow:hidden;background:${c.color}">${avHTML(c,44)}</div><small>${c.name}<br>"${c.role}"</small></div>`).join('')}</div>
+    <div class="cred">Starring ${s.cast.map(c=>`${c.name} "The ${c.role}"`).join(' · ')}<br>Featuring <b>${s.pick.name}</b> · ${s.pick.city}</div>
+    <div class="date">IN CINEMAS · ${String(s.date).toUpperCase()}</div>
+    <div class="stars" style="margin-top:8px">TEAM TAG · #${TEAM_TAG.toUpperCase()}</div></div>
+  <button class="btn tix" id="bk">🎟 Go to the box office</button>
+  <button class="btn wa" id="st">Share the poster</button>
+  <div class="row2"><button class="btn ghost" onclick="go('/m/${code}/album')">📸 Our album</button><button class="btn ghost" onclick="go('/m/${code}/bets')">🐔 Market results</button></div>
+  <p class="tiny" style="text-align:center">At the box office everyone tears their own ticket, which opens ${s.pick.name} on Bucketlistt with your team tag. Each person books and pays there; Squad Pass takes no money.</p>`);
+  setTimeout(()=>$('#cu').classList.add('open'),150); confetti();
+  $('#bk').onclick=()=>go(`/m/${code}/boxoffice`);
+  $('#st').onclick=()=>{DB.event('share',code);waShare(`🎬 ${s.title} is happening! ${s.pick.name}, ${s.date}. Make your squad's movie 👉 ${location.href.split('#')[0]}`)};
+}
+
+function Stats(){
+  const d=DB.load(); const ev=t=>d.events.filter(e=>e.t===t).length;
+  const movies=Object.values(d.movies); const people=movies.reduce((a,m)=>a+m.members.length,0);
+  view(`<div class="kicker">/stats · team only</div><h2>Live numbers</h2>
+  <div class="statgrid">
+    <div><b>${ev('open')}</b><small>Landing opens</small></div>
+    <div><b>${people}</b><small>People who used it</small></div>
+    <div><b>${movies.length}</b><small>Movies created</small></div>
+    <div><b>${movies.filter(m=>m.status==='complete').length}</b><small>Fully cast (all signed)</small></div>
+    <div><b>${ev('share')+ev('nudge')+ev('parents')}</b><small>Shares + nudges</small></div>
+    <div><b>${ev('book_click')}</b><small>Clicks to Bucketlistt</small></div>
+    <div><b>${ev('album')}</b><small>Album views</small></div>
+    <div><b>${ev('bet')}</b><small>Bets placed</small></div>
+    <div><b>${movies.filter(m=>m.mode==='mystery').length}</b><small>Mystery trips</small></div>
+    <div><b>${ev('backout')}</b><small>Back-outs</small></div>
+  </div>
+  <p class="tiny">Demo counts this browser only. The real build counts everyone from the database.</p>
+  <div class="sp"></div>
+  <button class="btn dark" onclick="go('/')">← Home</button>
+  <button class="btn ghost" id="rs">Reset demo data</button>`);
+  $('#rs').onclick=()=>{localStorage.removeItem('sp_db');sessionStorage.clear();toast('Demo data cleared');route()};
+}
+/* =====================================================================
+   NEW FEATURES
+   1. Mystery Trip  (Commit scene + Reveal)
+   2. Memories First (future photo album, cut-outs for back-outs)
+   3. Chicken Market (fake-coin bets on who flakes)
+   ===================================================================== */
+
+/* ---------- 1. MYSTERY TRIP ---------- */
+function Commit(code){
+  const mv=DB.movie(code), mm=me(code);
+  view(`${progress(1,2)}<div class="kicker">Scene 1 · The Blind Commit</div><h2>Just two things. No debate.</h2>
+  <p class="sub">Pick the dates you're free and seal your max budget. The adventure stays a secret until everyone signs.</p>
+  <div class="field"><label>I'm free on (pick all that work)</label><div class="datepick">${(mv.dates||[]).map((d,i)=>`<label><input type="checkbox" value="${d}" ${i===0?'checked':''}><span>${d}</span></label>`).join('')}</div></div>
+  <div class="env" id="env" style="height:130px"><div class="body" style="height:96px"></div><div class="note" id="nt" style="bottom:26px">₹3,000</div><div class="seal" style="bottom:28px">🔒</div></div>
+  <input type="range" id="b" min="500" max="35000" step="500" value="3000">
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>₹500</span><span>₹35,000</span></div>
+  <div class="lock">🔒 <b>Nobody sees your number.</b> The reveal only uses the squad's lowest budget.</div>
+  <div class="sp"></div><button class="btn" id="s">Seal it →</button>`, mm.name);
+  $('#b').oninput=()=>$('#nt').textContent=rupee($('#b').value);
+  $('#s').onclick=()=>{const avail=[...document.querySelectorAll('.datepick input:checked')].map(i=>i.value);
+    if(!avail.length){toast('Pick at least one date');return}
+    const v=+$('#b').value;$('#env').classList.add('sealed');
+    DB.update(code,myToken(code),m=>{m.avail=avail;m.budget=v;m.scene=Math.max(m.scene,1)});setTimeout(()=>go(`/m/${code}/scene/2`),900)};
+}
+
+function Reveal(code){
+  const s=DB.summary(code);
+  if(s.mode!=='mystery') return go(`/m/${code}/poster`);
+  if(!s.revealed){const k=s.cast.filter(c=>c.signed).length;
+    view(`<div class="kicker">Mystery Trip</div><div class="box3d">🎁</div><h2>Still locked</h2><p class="sub">${k}/${s.size} signed. The box opens for everyone the moment the last seat is signed.</p>
+    <div class="sp"></div><button class="btn" onclick="go('/m/${code}/cast')">See who's left</button><button class="btn ghost" onclick="go('/m/${code}/album')">📸 Our album</button>`);return}
+  const items=[];for(let i=0;i<26;i++)items.push(CATALOG[(hashStr(code)+i*7)%CATALOG.length]);items.push(s.pick);
+  view(`<div class="kicker">Mystery Trip · the reveal</div><h2>Your squad is going to…</h2>
+  <div class="reel"><div class="strip" id="strip">${items.map(a=>`<div class="it"><div style="font-size:34px">${a.e}</div><b>${a.name}</b><small>${a.city}</small></div>`).join('')}</div></div>
+  <div id="res" style="display:none">
+    <div class="bill" style="margin-top:12px">
+      <div class="row"><span>Adventure</span><b>${s.pick.e} ${s.pick.name}</b></div>
+      <div class="row"><span>Where</span><span>${s.pick.city}</span></div>
+      <div class="row"><span>When</span><span>${s.date} <i style="font-size:11px">(${(s.dateVotes[0]||{}).n||0}/${s.size} free)</i></span></div>
+      <div class="row"><span>Fits everyone's budget</span><span>${rupee(s.perHead)} per head <i style="font-size:11px">(sample)</i></span></div>
+    </div>
+    <button class="btn tix" id="bk">🎟 Go to the box office</button>
+    <div class="row2"><button class="btn dark" onclick="go('/m/${code}/album')">📸 Our album</button><button class="btn ghost" onclick="go('/m/${code}/poster')">🎬 Poster</button></div>
+    <button class="btn wa" id="sh">Share the reveal</button>
+  </div>`);
+  const st=$('#strip');requestAnimationFrame(()=>setTimeout(()=>st.style.transform=`translateY(-${(items.length-1)*120}px)`,300));
+  setTimeout(()=>{$('#res').style.display='block';confetti()},4700);
+  $('#bk').onclick=()=>go(`/m/${code}/boxoffice`);
+  $('#sh').onclick=()=>{DB.event('share',code);waShare(`🎁 MYSTERY TRIP REVEALED: ${s.pick.name}, ${s.pick.city} on ${s.date}! Our album 👉 ${linkFor(code)}/album`)};
+}
+
+
+/* ---------- MY SPACE: personal profile for every friend ---------- */
+function MySpace(code){
+  const s=DB.summary(code),mm=me(code),c=s.cast.find(x=>x.token===mm.token),SC=scenesFor(code),mys=s.mode==='mystery';
+  const r=ROLES[mm.role],done=Math.min(mm.scene,SC.length),hour=new Date().getHours();
+  const hi=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  const lbl={yes:'🔥 I\'m in',scared:'😬 Scared but yes',no:'❌ Nope'};
+  const fits=ACTIVITIES.filter(a=>mm.swipes[a.id]&&mm.swipes[a.id]!=='no');
+  const w=walletOf(s,mm.token),myBets=s.bets.filter(b=>b.from===mm.token);
+  const nm=t=>(s.cast.find(x=>x.token===t)||{}).name||'?';
+  let next;
+  if(mm.out) next=`<button class="btn" onclick="comeBack('${code}')">Put me back in the movie</button>`;
+  else if(mm.scene<SC.length) next=`<button class="btn" onclick="go('/m/${code}/scene/${mm.scene+1}')">▶ Continue: scene ${mm.scene+1} of ${SC.length}</button>`;
+  else if(s.status!=='complete') next=`<button class="btn" onclick="go('/m/${code}/cast')">⏳ Waiting on the squad: see who's left</button>`;
+  else next=`<button class="btn tix" onclick="go('/m/${code}/boxoffice')">🎟 ${c.booked?'My ticket (torn)':'Tear my ticket at the box office'}</button>`;
+  const desk=mm.director?`<div class="mecard desk"><h3>🎬 Director's desk <span>only you see this</span></h3>
+    ${s.cast.filter(x=>x.token!==mm.token).map(x=>{const st=x.out?'✂ backed out':x.booked?'🎟 ticket torn':x.signed?'✅ signed':`🎬 on scene ${Math.min(x.scene+1,SC.length)} of ${SC.length}`;
+      const pend=!x.signed||(s.status==='complete'&&!x.booked);
+      return `<div class="row">${avHTML(x,36)}<div><b>${x.name}</b><small>${st}${x.role?' · '+(ROLES[x.role]||{}).em+' '+x.role:''}</small></div>${pend?`<button data-nudge="${x.token}">Nudge ${x.name}</button>`:''}</div>`}).join('')||'<p class="tiny">Nobody has joined yet.</p>'}
+    ${Array.from({length:s.size-s.cast.length},()=>`<div class="row"><span class="avt" style="width:36px;height:36px;background:#eee;font-size:18px">?</span><div><b>Empty seat</b><small>not joined yet</small></div></div>`).join('')}
+    <button class="btn ghost" style="margin-top:8px" onclick="go('/m/${code}/share')">📨 Invite link</button></div>`:'';
+  view(`<div class="mehero" style="background:linear-gradient(135deg,${c.color},${c.color}aa 60%,#141414)">
+    ${avHTML(c,76,'').replace('class="avt"','class="avt big"')}
+    <h2>${hi}, ${mm.name} 👋</h2><small>${mm.director?'Director of':'Starring in'} <b>${s.title}</b>${r?` · ${r.em} The ${mm.role}`:''}</small></div>
+  <div class="mecard"><h3>My progress <span>${done}/${SC.length} scenes</span></h3><div class="steps">${SC.map((_,i)=>`<i class="${i<done?'on':''}"></i>`).join('')}</div>${next}</div>
+  ${desk}
+  ${mys?`<div class="mecard"><h3>My dates <span>private</span></h3>${(mm.avail||[]).length?mm.avail.map(d=>`<div class="ln"><span>${d}</span><b>✅ free</b></div>`).join(''):'<p class="tiny">Not picked yet.</p>'}</div>`
+   :`<div class="mecard"><h3>My audition picks <span>private</span></h3>${Object.keys(mm.swipes||{}).length?ACTIVITIES.map(a=>`<div class="ln"><span>${a.e} ${a.name}</span><b>${lbl[mm.swipes[a.id]]||'–'}</b></div>`).join(''):'<p class="tiny">You haven\'t auditioned yet.</p>'}</div>`}
+  <div class="mecard"><h3>My budget <span>🔒 only you see this</span></h3>
+    <div class="ln"><span>My max (sealed)</span><b>${mm.budget!=null?rupee(mm.budget):'not sealed yet'}</b></div>
+    <div class="ln"><span>Squad cap (lowest of all)</span><span>${s.minBudget?rupee(s.minBudget):'—'}</span></div>
+    ${!mys&&mm.budget!=null?`<div class="ln"><span>Squad pick</span><span>${s.pick.name} · ${rupee(s.perHead)} <i style="font-size:10px">(sample)</i></span></div>
+    <div class="ln"><span>${s.perHead<=mm.budget?'✅ Fits my budget':'⚠️ Above my budget'}</span><span>${s.perHead<=mm.budget?rupee(mm.budget-s.perHead)+' to spare':''}</span></div>
+    <div class="ln"><span>My 10% commitment</span><b>${rupee(s.advance)}</b></div>`:''}</div>
+  ${!mys&&fits.length?`<div class="mecard"><h3>Picked for me <span>from my yeses</span></h3>${fits.map(a=>`<div class="ln"><span>${a.e} ${a.name} · ${a.city}</span><span>${s.minBudget==null||a.price<=s.minBudget?'fits squad':'over squad cap'}</span></div>`).join('')}</div>`:''}
+  <div class="mecard"><h3>My stats</h3>
+    <div class="ln"><span>Stunt test scream score</span><b>${mm.scream||0}/100</b></div>
+    <div class="ln"><span>Chicken Market coins</span><b>${w} 🪙</b></div>
+    ${myBets.length?myBets.map(b=>`<div class="ln"><span>My bet on ${nm(b.on)}</span><span>${b.amt} 🪙</span></div>`).join(''):''}
+    <div class="ln"><span>Box office</span><b>${c.booked?'🎟 ticket torn':s.status==='complete'?'ready to tear':'opens when all sign'}</b></div></div>
+  <div class="mecard"><h3>My profile icon</h3>${avatarField()}<button class="btn dark" id="savav">Save my icon</button></div>
+  <div class="row2"><button class="btn ghost" onclick="go('/m/${code}/cast')">🎬 Cast board</button><button class="btn ghost" onclick="go('/m/${code}/album')">📸 Album</button></div>`, mm.name);
+  let na,nc;wireAvatar((a,col)=>{na=a;nc=col});
+  document.querySelectorAll('#avp button').forEach(b=>b.classList.toggle('on',b.dataset.a===c.avatar));document.querySelectorAll('#cpk button').forEach(b=>b.classList.toggle('on',b.dataset.c===c.color));na=c.avatar;nc=c.color;
+  $('#savav').onclick=()=>{DB.update(code,mm.token,m=>{m.avatar=na;m.color=nc});toast('Icon saved ✨');route()};
+  document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{const x=s.cast.find(y=>y.token===b.dataset.nudge);DB.event('nudge',code);
+    waShare(s.status==='complete'?`Hey ${x.name} ${x.avatar}! Everyone signed ${s.title}. Your ticket is waiting at the box office, tear it 👉 ${linkFor(code)}/boxoffice`
+      :`Hey ${x.name} ${x.avatar}! ${mm.name} here, your director 🎬. You're on scene ${Math.min(x.scene+1,SC.length)} of ${SC.length} in ${s.title}. Finish your part so we can make this trip real 👉 ${linkFor(code)}`)});
+}
+
+/* ---------- BOX OFFICE: tear-your-ticket booking ---------- */
+function bookUrlFor(s){const u=new URL(s.pick.url);u.searchParams.set('ref',TEAM_TAG);return u.toString()}
+function BoxOffice(code){
+  const s=DB.summary(code);
+  if(s.status!=='complete'){view(`<div class="kicker">Box office</div><h2>The box office opens when every seat is signed 🎟</h2><p class="sub">${s.cast.filter(c=>c.signed).length}/${s.size} signed so far.</p><div class="sp"></div><button class="btn" onclick="go('/m/${code}/cast')">See who's left</button>`);return}
+  const mine=me(code);const idx=mine?s.cast.findIndex(c=>c.token===mine.token):-1;const c=idx>=0?s.cast[idx]:null;
+  const url=bookUrlFor(s);const parts=s.title.split(':');
+  let h=hashStr(code+(c?c.token:''));const bars=Array.from({length:34},()=>{h=(h*1103515245+12345)&0x7fffffff;return`<i style="width:${1+h%3}px"></i>`}).join('');
+  view(`<div class="bo"><div class="kicker">Premiere night · Box office</div>
+  <h2>Tear your ticket. <span>Book your seat.</span></h2></div>
+  <div class="theatre"><div class="scr">${s.pick.e} ${s.pick.name} · ${s.pick.city}</div><div class="seatmap" id="seatmap"></div><div class="tally" id="tally"></div></div>
+  <div><div class="slot"></div>
+  <div class="tkwrap" id="tkw"><div class="tearline" id="tl"></div><div class="ticket" id="tk">
+    <div class="tmain"><div class="t-top"><span>SQUAD PASS PREMIERE</span><span>ADMIT ONE</span></div>
+      <div class="t-title">${parts.length>1?parts[0]+': '+parts.slice(1).join(':').trim():s.title}</div>
+      <div class="t-star">Starring <b>${c?c.name:'You'}</b>${c&&c.role?` as "The ${c.role}"`:''}</div>
+      <div class="t-grid"><div><small>ADVENTURE</small><b>${s.pick.e} ${s.pick.name}</b></div><div><small>CITY</small><b>${s.pick.city}</b></div>
+        <div><small>DATE</small><b>${s.date}</b></div><div><small>SEAT</small><b>Row A · ${idx>=0?idx+1:'—'}</b></div></div>
+      <div class="t-bot"><div class="barcode">${bars}</div><div style="text-align:right"><small>PER HEAD · SAMPLE</small><b>${rupee(s.perHead)}</b></div></div>
+      <div class="stamp" id="stamp">STUB TORN<br><small style="font-size:9px">SEE YOU THERE</small></div></div>
+    <div class="tstub" id="stub" role="button" tabindex="0" aria-label="Tear the stub to book on Bucketlistt"><span class="sn">A${idx>=0?idx+1:''}</span><span class="v1">TEAR TO BOOK</span><span class="arr">➜</span></div>
+  </div></div></div>
+  ${DealCard(code,s.size,s.perHead)}
+  <div class="tearhint" id="hint">👉 Drag the red stub to the right to tear it</div>
+  <button class="btn ghost" id="tapt">Can't drag? Tap to tear</button>
+  <div id="after" style="display:none">
+    <div class="tip" style="background:#1f1714;border-color:#f2b400;color:#f6efe6">🎟 <b>Stub torn!</b> ${s.pick.name} opened on Bucketlistt in a new tab, tagged <b>#${TEAM_TAG}</b>. Pick your slot and pay there.</div>
+    <a class="btn" href="${url}" target="_blank" rel="noopener" id="again">Open Bucketlistt again →</a>
+    <button class="btn wa" id="ndg">Tell the squad to tear theirs</button>
+  </div>
+  <div class="row2"><button class="btn ghost" onclick="go('/m/${code}/${s.mode==='mystery'?'reveal':'poster'}')">🎬 Poster</button><button class="btn ghost" onclick="go('/m/${code}/album')">📸 Album</button></div>
+  <p class="tiny" style="text-align:center">Tearing opens the real Bucketlistt page for this adventure with your team tag. Each person books and pays on Bucketlistt; Squad Pass takes no money and can't see payments, so a torn stub means "went to book", not "paid".</p>`, mine?mine.name:'');
+  app.classList.add('night');
+  const paint=()=>{const S=DB.summary(code);const n=S.cast.filter(x=>x.booked).length;
+    $('#seatmap').innerHTML=S.cast.map(x=>`<div class="cs ${x.booked?'torn':''} ${mine&&x.token===mine.token?'me':''}"><i style="${x.booked?'':'background:'+x.color+'55;'}font-size:20px">${x.avatar}</i><small>${x.name}</small></div>`).join('');
+    $('#tally').innerHTML=`${n}/${S.size} TICKETS TORN<div class="bar"><i style="width:${n/S.size*100}%"></i></div>`+(n===S.size?`<div class="fullhouse">🎉 FULL HOUSE · the whole squad went to book</div>`:'');return n};
+  paint();window.__boRefresh=paint;
+  const tk=$('#tk'),stub=$('#stub'),tl=$('#tl');let done=false;
+  const after=(fresh)=>{done=true;stub.classList.add('gone');$('#stamp').classList.add('on');$('#hint').style.display='none';$('#tapt').style.display='none';$('#after').style.display='block';tl.style.height='0';
+    if(fresh){tk.classList.add('shake');confetti()}};
+  const tear=()=>{if(done)return;window.open(url,'_blank');DB.event('book_click',code);DB.event('tear',code);
+    if(mine)DB.update(code,mine.token,m=>{m.booked=true});after(true);const n=paint();toast(n===s.size?'Full house! 🎉':'Ticket torn 🎟 Bucketlistt opened')};
+  const start=()=>{tk.classList.add('print');if(c&&c.booked)setTimeout(()=>after(false),1700)};
+  const seen='sp_leader_'+code;
+  if(sessionStorage.getItem(seen))start();else{sessionStorage.setItem(seen,1);
+    const L=document.createElement('div');L.className='leader';L.innerHTML='<div class="ring" id="ring"><div class="num" id="lnum">3</div></div><div class="cap">TAP TO SKIP</div>';app.appendChild(L);
+    let t0=performance.now();const fin=()=>{if(L._d)return;L._d=1;L.classList.add('bye');setTimeout(()=>L.remove(),500);start()};
+    const tick=now=>{if(L._d)return;const e=(now-t0)/1000;const k=3-Math.floor(e/.8);if(k<1)return fin();$('#lnum').textContent=k;$('#ring').style.setProperty('--a',((e%.8)/.8*360)+'deg');requestAnimationFrame(tick)};
+    requestAnimationFrame(tick);L.onclick=fin}
+  let x0=null,dx=0;
+  stub.addEventListener('pointerdown',e=>{if(done)return;x0=e.clientX;stub.classList.remove('snap');stub.setPointerCapture(e.pointerId)});
+  stub.addEventListener('pointermove',e=>{if(x0==null)return;dx=Math.max(0,Math.min(170,e.clientX-x0));stub.style.transform=`translateX(${dx}px) rotate(${dx/9}deg)`;tl.style.height=Math.min(100,dx/0.9)+'%';
+    if(navigator.vibrate&&dx>40&&dx%30<4)navigator.vibrate(8)});
+  stub.addEventListener('pointerup',e=>{if(x0==null)return;x0=null;if(dx>90){tear()}else{stub.classList.add('snap');stub.style.transform='';tl.style.height='0'}dx=0});
+  stub.addEventListener('pointercancel',()=>{x0=null;dx=0;stub.classList.add('snap');stub.style.transform='';tl.style.height='0'});
+  stub.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tear()}});
+  $('#tapt').onclick=tear;
+  $('#ndg').onclick=()=>{const S=DB.summary(code);const n=S.cast.filter(x=>x.booked).length;const left=S.cast.filter(x=>!x.booked).map(x=>x.name).join(', ');
+    DB.event('nudge',code);waShare(`🎟 ${n}/${S.size} tickets torn for ${S.title}! ${left?`Still waiting on: ${left}.`:''} Tear yours at the box office 👉 ${linkFor(code)}/boxoffice`)};
+}
+
+/* ---------- 2. MEMORIES FIRST ---------- */
+function albumScenes(s){
+  if(s.mode==='mystery'&&!s.revealed) return [1,2,3].map(i=>({kind:'mystery',name:'Mystery adventure #'+i,city:'???',cap:'somewhere unforgettable'}));
+  const pool=s.mode==='mystery'?CATALOG:ACTIVITIES;
+  const others=pool.filter(a=>a.city===s.pick.city&&a.id!==s.pick.id);const out=[s.pick];
+  for(const a of others){if(out.length>=3)break;if(!out.some(p=>p.kind===a.kind))out.push(a)}
+  for(const a of others){if(out.length>=3)break;if(!out.includes(a))out.push(a)}
+  return out;
+}
+const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const SKIN=['#e9b48a','#c98e62','#a8714a','#f1c7a0'];
+
+function drawPerson(x,px,py,sc,p,i,flip){
+  const st=p.state,cut=st==='out'||st==='empty';
+  x.save();x.translate(px,py);if(flip)x.rotate(Math.PI);x.scale(sc,sc);
+  if(st==='pending')x.globalAlpha=.4;
+  const sil=(body,leg,arm,head)=>{
+    x.lineCap='round';x.lineWidth=15;x.strokeStyle=arm;x.beginPath();x.moveTo(-24,-112);x.lineTo(-50,-170);x.moveTo(24,-112);x.lineTo(50,-170);x.stroke();
+    x.fillStyle=leg;x.beginPath();x.roundRect(-22,-66,18,66,8);x.roundRect(4,-66,18,66,8);x.fill();
+    x.fillStyle=body;x.beginPath();x.roundRect(-30,-126,60,72,20);x.fill();
+    x.fillStyle=head;x.beginPath();x.arc(0,-154,30,0,Math.PI*2);x.fill()};
+  if(cut){
+    x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=14;x.shadowOffsetY=3;
+    const paper=st==='out'?'#f3ecdc':'rgba(255,255,255,.55)';sil(paper,paper,paper,paper);
+    x.shadowColor='transparent';x.setLineDash([6,6]);x.lineWidth=3;x.strokeStyle=st==='out'?'#b9a98a':'#fff';
+    x.beginPath();x.roundRect(-30,-126,60,72,20);x.stroke();x.beginPath();x.arc(0,-154,30,0,Math.PI*2);x.stroke();x.setLineDash([]);
+    x.save();x.translate(0,-154);if(flip)x.rotate(Math.PI);x.fillStyle=st==='out'?'#c0392b':'#fff';x.font='900 30px -apple-system,Helvetica,Arial';x.textAlign='center';x.textBaseline='middle';
+    x.fillText(st==='out'?'✂':'?',0,2);x.restore();
+  }else{
+    sil(p.color,'#2b2f3a',SKIN[i%4],SKIN[i%4]);
+    x.save();x.translate(0,-154);if(flip)x.rotate(Math.PI);x.beginPath();x.arc(0,0,30,0,Math.PI*2);x.clip();
+    if(p.img)x.drawImage(p.img,-30,-30,60,60);else{x.fillStyle=SKIN[i%4];x.fillRect(-30,-30,60,60);x.fillStyle='#2a1a10';x.beginPath();x.arc(0,-14,30,Math.PI,0);x.fill();
+      x.fillStyle='#222';x.beginPath();x.arc(-10,2,3.5,0,7);x.arc(10,2,3.5,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=3;x.beginPath();x.arc(0,10,9,.2,Math.PI-.2);x.stroke()}
+    x.restore();x.lineWidth=3;x.strokeStyle='#fff';x.beginPath();x.arc(0,-154,30,0,Math.PI*2);x.stroke();
+  }
+  x.restore();
+  // name tag (always upright)
+  const ly=flip?py-14:py+20,t=st==='out'?'✂ '+p.name:st==='pending'?'🔒 '+p.name+'?':st==='empty'?'empty seat':p.name;
+  x.font='800 17px -apple-system,Helvetica,Arial';const w=x.measureText(t).width+16;
+  x.fillStyle=st==='out'?'#c0392b':st==='pending'?'rgba(20,20,20,.55)':st==='empty'?'rgba(0,0,0,.35)':'#141414';
+  x.beginPath();x.roundRect(px-w/2,ly-12,w,24,12);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,ly+1);
+  if(st==='out'){x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(px-w/2+8,ly+1);x.lineTo(px+w/2-8,ly+1);x.stroke()}
+}
+function grad(x,y0,y1,a,b){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function poly(x,c,pts){x.fillStyle=c;x.beginPath();x.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)x.lineTo(pts[i],pts[i+1]);x.closePath();x.fill()}
+function cloud(x,cx,cy,s){x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(cx,cy,26*s,0,7);x.arc(cx+30*s,cy-10*s,32*s,0,7);x.arc(cx+62*s,cy,24*s,0,7);x.fill()}
+function pine(x,cx,cy,s,c='#2f5d2a'){poly(x,c,[cx,cy-40*s,cx-16*s,cy,cx+16*s,cy])}
+
+const SCENE={
+ jump(x,W,H,P){
+  x.fillStyle=grad(x,0,H,'#6fb8ef','#d9f1ff');x.fillRect(0,0,W,H);cloud(x,470,90,1);cloud(x,90,170,.7);
+  poly(x,'#8fa9c2',[0,300,120,190,250,280,380,170,520,270,640,180,720,260,720,720,0,720]);
+  poly(x,'#7a5a3a',[0,230,160,250,230,720,0,720]);poly(x,'#4f8a3a',[0,226,160,246,170,268,0,250]);
+  poly(x,'#6e5034',[720,230,560,250,490,720,720,720]);poly(x,'#4f8a3a',[720,226,560,246,550,268,720,250]);
+  for(let i=0;i<7;i++){pine(x,20+i*22,252+i*3,1);pine(x,700-i*22,252+i*3,1)}
+  x.fillStyle='#2f8f9d';x.fillRect(0,640,W,80);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=3;for(let i=0;i<9;i++){x.beginPath();x.arc(40+i*80,672,14,Math.PI,0);x.stroke()}
+  x.fillStyle='#5b5b5b';x.fillRect(30,104,660,18);x.fillStyle='#e8302a';x.fillRect(30,86,660,6);x.fillStyle='#444';for(let i=0;i<7;i++)x.fillRect(40+i*105,92,6,14);
+  const n=P.length,sc=Math.min(.82,4.6/n*.82),gap=560/Math.max(1,n-1);
+  P.forEach((p,i)=>{const px=n===1?360:80+i*gap,ry=250+((i*37)%3)*45;if(p.state!=='empty'&&p.state!=='out'){x.strokeStyle='#f2b400';x.lineWidth=3;x.beginPath();x.moveTo(px,122);x.lineTo(px,ry);x.stroke()}
+    drawPerson(x,px,ry,sc,p,i,true)})},
+ water(x,W,H,P){
+  x.fillStyle=grad(x,0,270,'#8fd0ff','#e6f6ff');x.fillRect(0,0,W,280);cloud(x,520,70,.9);
+  poly(x,'#4f8a3a',[0,260,140,190,300,250,460,180,620,240,720,200,720,300,0,300]);for(let i=0;i<14;i++)pine(x,20+i*52,268+(i%3)*6,1.1,'#2b5e2a');
+  x.fillStyle=grad(x,290,H,'#2e94a6','#1d6a78');x.fillRect(0,290,W,H);
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=3;for(let r=0;r<6;r++)for(let i=0;i<8;i++){x.beginPath();x.arc(30+i*95+(r%2)*45,330+r*62,16,Math.PI,0);x.stroke()}
+  x.fillStyle='#d35e12';x.beginPath();x.ellipse(360,590,330,100,0,0,7);x.fill();x.fillStyle='#a84a0e';x.beginPath();x.ellipse(360,585,295,70,0,0,7);x.fill();
+  const n=P.length,sc=Math.min(.72,5/n*.72),gap=520/Math.max(1,n-1);
+  P.forEach((p,i)=>{const px=n===1?360:100+i*gap,py=600-(i%2)*18;drawPerson(x,px,py,sc,p,i,false);
+    if(p.state==='in'||p.state==='pending'){x.globalAlpha=p.state==='pending'?.4:1;x.strokeStyle='#f2b400';x.lineWidth=6;x.beginPath();x.moveTo(px+40*sc,py-170*sc);x.lineTo(px+80*sc,py+40);x.stroke();x.globalAlpha=1}});
+  x.strokeStyle='#ff8a2a';x.lineWidth=40;x.beginPath();x.ellipse(360,590,320,92,0,.08,Math.PI-.08);x.stroke();
+  x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<22;i++){x.beginPath();x.arc(40+Math.random()*640,660+Math.random()*50,4+Math.random()*9,0,7);x.fill()}},
+ sky(x,W,H,P){
+  x.fillStyle=grad(x,0,H,'#4ea6ea','#cdeeff');x.fillRect(0,0,W,H);cloud(x,80,110,1);cloud(x,520,60,.8);cloud(x,430,300,.6);
+  poly(x,'#7f9bb5',[0,600,130,520,260,590,400,500,560,580,720,520,720,720,0,720]);poly(x,'#4f8a3a',[0,660,180,610,360,650,540,600,720,640,720,720,0,720]);
+  const n=P.length,sc=Math.min(.6,4.6/n*.6),gap=560/Math.max(1,n-1),cols=['#e8302a','#f2b400','#1f6fd1','#1f9d55','#b04bd6'];
+  P.forEach((p,i)=>{const px=n===1?360:80+i*gap,py=430+((i*53)%3)*55;const cy=py-300*sc;
+    if(p.state!=='empty'&&p.state!=='out'){x.globalAlpha=p.state==='pending'?.4:1;x.fillStyle=cols[i%5];x.beginPath();x.ellipse(px,cy,90*sc,30*sc,0,Math.PI,0);x.fill();
+      x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.moveTo(px-85*sc,cy);x.lineTo(px-20*sc,py-180*sc);x.moveTo(px+85*sc,cy);x.lineTo(px+20*sc,py-180*sc);x.stroke();x.globalAlpha=1}
+    drawPerson(x,px,py,sc,p,i,false)})},
+ land(x,W,H,P){
+  x.fillStyle=grad(x,0,470,'#ffc27a','#fff0d0');x.fillRect(0,0,W,480);x.fillStyle='#fff3c4';x.beginPath();x.arc(560,130,48,0,7);x.fill();
+  poly(x,'#c99a62',[0,420,160,360,300,410,480,350,720,400,720,480,0,480]);
+  x.fillStyle='#d39a5b';x.fillRect(410,300,250,130);for(let i=0;i<12;i++)x.fillRect(410+i*21,288,12,14);
+  x.fillStyle='#c4774a';[[440,300],[535,300],[630,300]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,20,Math.PI,0);x.fill()});
+  x.fillStyle='#8a5a32';for(let r=0;r<2;r++)for(let k=0;k<6;k++){x.beginPath();x.roundRect(425+k*38,330+r*45,16,26,[8,8,0,0]);x.fill()}
+  x.fillStyle=grad(x,470,H,'#e9c58e','#d6a96a');x.fillRect(0,470,W,H);
+  x.fillStyle='#3f6b2f';x.beginPath();x.roundRect(30,500,190,70,10);x.fill();x.fillRect(60,470,110,40);x.fillStyle='#222';[[70,575],[180,575]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,22,0,7);x.fill()});
+  const n=P.length,sc=Math.min(.85,5/n*.85),gap=560/Math.max(1,n-1);
+  P.forEach((p,i)=>drawPerson(x,n===1?360:80+i*gap,650-(i%2)*10,sc,p,i,false))},
+ calm(x,W,H,P){
+  x.fillStyle=grad(x,0,440,'#251a4a','#f08a4b');x.fillRect(0,0,W,440);
+  x.fillStyle='#1a1230';x.fillRect(520,250,120,190);poly(x,'#1a1230',[510,250,580,140,650,250]);x.fillRect(575,110,10,40);
+  for(let s=0;s<5;s++){x.fillStyle=s%2?'#c8b28f':'#d9c6a5';x.fillRect(0,430+s*26,W,26)}
+  x.fillStyle=grad(x,560,H,'#1e2a4a','#0f1830');x.fillRect(0,560,W,H);
+  for(let i=0;i<46;i++){const dx=Math.random()*W,dy=580+Math.random()*130,g=x.createRadialGradient(dx,dy,0,dx,dy,16);g.addColorStop(0,'rgba(255,190,80,1)');g.addColorStop(1,'rgba(255,140,0,0)');x.fillStyle=g;x.fillRect(dx-16,dy-16,32,32)}
+  const n=P.length,sc=Math.min(.78,5/n*.78),gap=560/Math.max(1,n-1);
+  P.forEach((p,i)=>{const px=n===1?360:80+i*gap,py=548;drawPerson(x,px,py,sc,p,i,false);
+    if(p.state==='in'){const hx=px+50*sc,hy=py-172*sc,g=x.createRadialGradient(hx,hy,0,hx,hy,22);g.addColorStop(0,'rgba(255,220,120,1)');g.addColorStop(1,'rgba(255,140,0,0)');x.fillStyle=g;x.fillRect(hx-22,hy-22,44,44)}})},
+ mystery(x,W,H,P){
+  const g=x.createRadialGradient(360,300,40,360,360,520);g.addColorStop(0,'#5a1414');g.addColorStop(1,'#0c0c0c');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.07)';x.font='900 520px -apple-system,Helvetica,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('?',360,330);
+  x.fillStyle='rgba(255,230,160,.12)';x.beginPath();x.moveTo(330,0);x.lineTo(390,0);x.lineTo(700,720);x.lineTo(20,720);x.fill();
+  x.fillStyle='#fff';x.font='800 24px -apple-system,Helvetica,Arial';x.fillText('🎁 Revealed when everyone signs',360,70);
+  const n=P.length,sc=Math.min(.85,5/n*.85),gap=560/Math.max(1,n-1);
+  P.forEach((p,i)=>drawPerson(x,n===1?360:80+i*gap,640,sc,p,i,false))}
+};
+
+
+const live=p=>p.state!=='empty'&&p.state!=='out',fade=(x,p)=>{x.globalAlpha=p.state==='pending'?.4:1};
+const skyBg=(x,W,H,a='#4ea6ea',b='#cdeeff')=>{x.fillStyle=grad(x,0,H,a,b);x.fillRect(0,0,W,H);cloud(x,90,110,1);cloud(x,540,70,.8)};
+const lakeBg=(x,W,H)=>{x.fillStyle=grad(x,0,300,'#8fd0ff','#e6f6ff');x.fillRect(0,0,W,300);poly(x,'#5d8a4a',[0,250,150,170,300,240,470,160,620,230,720,190,720,310,0,310]);
+  x.fillStyle=grad(x,300,H,'#2e94a6','#14596a');x.fillRect(0,300,W,H);x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=3;for(let r=0;r<6;r++)for(let i=0;i<8;i++){x.beginPath();x.arc(30+i*95+(r%2)*45,340+r*62,14,Math.PI,0);x.stroke()}};
+const desertBg=(x,W,H)=>{x.fillStyle=grad(x,0,470,'#ffc27a','#fff0d0');x.fillRect(0,0,W,480);x.fillStyle='#fff3c4';x.beginPath();x.arc(580,120,46,0,7);x.fill();
+  poly(x,'#c99a62',[0,420,160,360,300,410,480,350,720,400,720,480,0,480]);x.fillStyle=grad(x,470,H,'#e9c58e','#d6a96a');x.fillRect(0,470,W,H)};
+const spread=(n,a=80,b=640)=>i=>n===1?(a+b)/2:a+i*(b-a)/Math.max(1,n-1);
+Object.assign(SCENE,{
+ swing(x,W,H,P){skyBg(x,W,H);poly(x,'#7f9bb5',[0,560,140,470,300,540,460,450,620,520,720,480,720,720,0,720]);poly(x,'#4f8a3a',[0,650,200,600,380,640,560,590,720,630,720,720,0,720]);
+  const tx=360,ty=70;x.strokeStyle='#6b7280';x.lineWidth=14;x.lineCap='round';[[-1],[1]].forEach(([d])=>{x.beginPath();x.moveTo(tx+d*40,ty);x.lineTo(tx+d*190,720);x.stroke()});
+  x.fillStyle='#d94a2a';x.fillRect(tx-70,ty-14,140,22);x.setLineDash([10,12]);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=4;x.beginPath();x.arc(tx,ty,430,.35,Math.PI-.35);x.stroke();x.setLineDash([]);
+  const n=P.length,sc=Math.min(.62,4.4/n*.62);P.forEach((p,i)=>{const a=n===1?-.55:-.95+i*(1.9/Math.max(1,n-1)),L=430,px=tx+Math.sin(a)*L,py=ty+Math.cos(a)*L;
+   if(live(p)){fade(x,p);x.strokeStyle='#f2b400';x.lineWidth=4;x.beginPath();x.moveTo(tx,ty);x.lineTo(px,py-190*sc);x.stroke();x.globalAlpha=1}
+   x.save();x.translate(px,py);x.rotate(-a*.8);drawPerson(x,0,0,sc,p,i,false);x.restore()})},
+ zip(x,W,H,P){skyBg(x,W,H);poly(x,'#4f8a3a',[0,300,180,230,360,300,540,220,720,280,720,420,0,420]);x.fillStyle=grad(x,420,H,'#2e94a6','#1d6a78');x.fillRect(0,420,W,H);
+  x.fillStyle='#6b7280';x.fillRect(20,60,16,380);x.fillRect(680,330,16,110);x.strokeStyle='#374151';x.lineWidth=5;x.beginPath();x.moveTo(28,70);x.lineTo(688,340);x.stroke();
+  const n=P.length,sc=Math.min(.6,4.4/n*.6),X=spread(n,110,600);P.forEach((p,i)=>{const px=X(i),cy=70+(px-28)*(270/660),py=cy+250*sc;
+   if(live(p)){fade(x,p);x.fillStyle='#f2b400';x.beginPath();x.arc(px,cy+6,9,0,7);x.fill();x.strokeStyle='#374151';x.lineWidth=3;x.beginPath();x.moveTo(px,cy+12);x.lineTo(px,py-195*sc);x.stroke();x.globalAlpha=1}
+   drawPerson(x,px,py,sc,p,i,false)})},
+ skydive(x,W,H,P){skyBg(x,W,H,'#1f6fd1','#bfe6ff');cloud(x,200,520,1.3);cloud(x,560,600,1.1);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(470,40,200,46,20);x.fill();x.fillStyle='#1f6fd1';x.fillRect(470,58,200,8);x.fillStyle='#e8302a';x.fillRect(610,20,14,30);
+  const n=P.length,sc=Math.min(.6,4.4/n*.6),X=spread(n);P.forEach((p,i)=>{x.save();x.translate(X(i),260+((i*61)%3)*110);x.rotate(Math.PI/2+(i%2?.25:-.25));drawPerson(x,0,100*sc,sc,p,i,false);x.restore()})},
+ balloon(x,W,H,P){skyBg(x,W,H,'#f7a35c','#ffe9c7');poly(x,'#c99a62',[0,600,160,560,320,610,500,550,720,600,720,720,0,720]);
+  const n=P.length,sc=Math.min(.42,4.2/n*.42),X=spread(n,90,630),cols=[['#e8302a','#f2b400'],['#1f6fd1','#fff'],['#1f9d55','#f2b400'],['#b04bd6','#ffd36b'],['#ff7a1a','#1f6fd1']];
+  P.forEach((p,i)=>{const px=X(i),py=470-((i*47)%3)*70,r=95*sc+40,[c1,c2]=cols[i%5];if(live(p)){fade(x,p);
+    x.fillStyle=c1;x.beginPath();x.ellipse(px,py-210*sc-r,r*.9,r,0,0,7);x.fill();x.fillStyle=c2;x.beginPath();x.ellipse(px,py-210*sc-r,r*.35,r,0,0,7);x.fill();
+    x.strokeStyle='#4b5563';x.lineWidth=2;x.beginPath();x.moveTo(px-r*.5,py-210*sc-r*.2);x.lineTo(px-40*sc,py-90*sc);x.moveTo(px+r*.5,py-210*sc-r*.2);x.lineTo(px+40*sc,py-90*sc);x.stroke();x.globalAlpha=1}
+   drawPerson(x,px,py,sc,p,i,false);if(live(p)){fade(x,p);x.fillStyle='#8a5a32';x.fillRect(px-60*sc,py-90*sc,120*sc,90*sc);x.globalAlpha=1}})},
+ skycycle(x,W,H,P){skyBg(x,W,H);poly(x,'#7f9bb5',[0,520,160,430,320,500,480,420,720,480,720,720,0,720]);poly(x,'#3f7a35',[0,640,220,590,440,630,720,600,720,720,0,720]);
+  x.fillStyle='#6b7280';x.fillRect(10,200,18,520);x.fillRect(692,200,18,520);x.strokeStyle='#374151';x.lineWidth=5;x.beginPath();x.moveTo(19,210);x.lineTo(701,210);x.stroke();
+  const n=P.length,sc=Math.min(.55,4.4/n*.55),X=spread(n,110,610);P.forEach((p,i)=>{const px=X(i),w=48*sc+14;
+   if(live(p)){fade(x,p);x.strokeStyle='#1f2937';x.lineWidth=4;[-1,1].forEach(d=>{x.beginPath();x.arc(px+d*w,210,w*.7,0,7);x.stroke()});x.strokeStyle='#e8302a';x.beginPath();x.moveTo(px-w,210);x.lineTo(px,210-w);x.lineTo(px+w,210);x.stroke();
+    x.strokeStyle='#374151';x.lineWidth=3;x.beginPath();x.moveTo(px,214);x.lineTo(px,320);x.stroke();x.fillStyle='#f2b400';x.fillRect(px-14,320,28,26);x.globalAlpha=1}
+   drawPerson(x,px,210-w*.4,sc,p,i,false)})},
+ parasail(x,W,H,P){skyBg(x,W,H);x.fillStyle=grad(x,520,H,'#2e94a6','#1d6a78');x.fillRect(0,520,W,H);
+  x.fillStyle='#fff';x.beginPath();x.moveTo(520,600);x.lineTo(700,600);x.lineTo(680,640);x.lineTo(540,640);x.fill();x.fillStyle='#1f2937';x.fillRect(580,580,50,20);
+  const n=P.length,sc=Math.min(.45,4.2/n*.45),X=spread(n,70,470),cols=['#e8302a','#f2b400','#1f6fd1','#1f9d55','#b04bd6'];
+  P.forEach((p,i)=>{const px=X(i),py=380-((i*53)%3)*60,cy=py-260*sc,r=110*sc+26;if(live(p)){fade(x,p);
+    x.fillStyle=cols[i%5];x.beginPath();x.arc(px,cy,r,Math.PI,0);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(px,cy,r*.45,Math.PI,0);x.fill();
+    x.strokeStyle='#4b5563';x.lineWidth=1.6;x.beginPath();x.moveTo(px-r,cy);x.lineTo(px-20*sc,py-180*sc);x.moveTo(px+r,cy);x.lineTo(px+20*sc,py-180*sc);x.stroke();
+    x.strokeStyle='#374151';x.lineWidth=2;x.beginPath();x.moveTo(px,py-120*sc);x.lineTo(600,590);x.stroke();x.globalAlpha=1}
+   drawPerson(x,px,py,sc,p,i,false)})},
+ jetski(x,W,H,P){lakeBg(x,W,H);const n=P.length,sc=Math.min(.6,4.4/n*.6),X=spread(n,90,620);
+  P.forEach((p,i)=>{const px=X(i),py=520+((i*37)%3)*55;if(live(p)){fade(x,p);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.ellipse(px-110*sc,py+16,70*sc,18*sc,0,0,7);x.fill();
+    x.fillStyle=['#f2b400','#e8302a','#1f6fd1','#1f9d55'][i%4];x.beginPath();x.moveTo(px-90*sc,py);x.lineTo(px+110*sc,py);x.lineTo(px+70*sc,py+34*sc);x.lineTo(px-80*sc,py+34*sc);x.fill();x.globalAlpha=1}
+   drawPerson(x,px,py,sc,p,i,false)})},
+ flyboard(x,W,H,P){lakeBg(x,W,H);const n=P.length,sc=Math.min(.55,4.4/n*.55),X=spread(n,90,630);
+  P.forEach((p,i)=>{const px=X(i),py=330-((i*41)%3)*50;if(live(p)){fade(x,p);const g=grad(x,py,620,'rgba(200,240,255,.95)','rgba(125,211,252,.4)');x.fillStyle=g;
+    x.beginPath();x.moveTo(px-30*sc,py+10);x.lineTo(px+30*sc,py+10);x.lineTo(px+70*sc,620);x.lineTo(px-70*sc,620);x.fill();x.fillStyle='#1f2937';x.beginPath();x.roundRect(px-55*sc,py,110*sc,14*sc,6);x.fill();x.globalAlpha=1}
+   drawPerson(x,px,py,sc,p,i,false)})},
+ tuk(x,W,H,P){desertBg(x,W,H);x.fillStyle='#e9a0b8';x.fillRect(380,280,300,190);for(let k=0;k<5;k++){x.fillStyle='#c46b8a';x.beginPath();x.roundRect(400+k*56,300,30,50,[15,15,0,0]);x.fill()}
+  x.fillStyle='#f2b400';x.beginPath();x.roundRect(40,470,240,120,[50,30,10,10]);x.fill();x.fillStyle='#1f2937';x.fillRect(40,470,240,24);x.fillStyle='#bae6fd';x.fillRect(70,500,70,50);
+  x.fillStyle='#222';[[80,600],[230,600]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,24,0,7);x.fill()});
+  const n=P.length,sc=Math.min(.8,5/n*.8),X=spread(n,330,660);P.forEach((p,i)=>drawPerson(x,X(i),660-(i%2)*10,sc,p,i,false))},
+ elephant(x,W,H,P){desertBg(x,W,H);x.fillStyle='#d39a5b';x.fillRect(380,300,300,130);for(let i=0;i<14;i++)x.fillRect(380+i*21,288,12,14);
+  const ex=180,ey=560;x.fillStyle='#8b8f98';x.beginPath();x.ellipse(ex,ey-60,120,80,0,0,7);x.fill();x.beginPath();x.ellipse(ex+120,ey-90,55,50,0,0,7);x.fill();
+  x.fillStyle='#7b7f88';x.beginPath();x.ellipse(ex+95,ey-90,32,45,0,0,7);x.fill();x.strokeStyle='#8b8f98';x.lineWidth=24;x.lineCap='round';x.beginPath();x.moveTo(ex+160,ey-80);x.quadraticCurveTo(ex+185,ey-10,ex+165,ey+20);x.stroke();
+  x.fillStyle='#8b8f98';[-80,-30,40,90].forEach(d=>x.fillRect(ex+d-14,ey-20,30,80));x.fillStyle='#c0392b';x.beginPath();x.roundRect(ex-70,ey-150,120,40,8);x.fill();x.fillStyle='#f2b400';x.fillRect(ex-70,ey-118,120,8);
+  x.fillStyle='#222';x.beginPath();x.arc(ex+130,ey-100,5,0,7);x.fill();
+  const n=P.length,sc=Math.min(.78,5/n*.78),X=spread(n,370,660);P.forEach((p,i)=>drawPerson(x,X(i),660-(i%2)*10,sc,p,i,false))}
+});
+async function drawAlbum(cv,scene,s,confirmed){
+  const W=720,H=720;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const P=[...s.cast.map(c=>({name:c.name,color:c.color,photo:c.photo,state:c.out?'out':c.signed?'in':'pending'})),
+    ...Array.from({length:Math.max(0,s.size-s.cast.length)},()=>({name:'?',color:'#999',state:'empty'}))];
+  const imgs=await Promise.all(P.map(p=>loadImg(p.photo)));P.forEach((p,i)=>p.img=imgs[i]);
+  (SCENE[scene.sc]||SCENE[scene.kind]||SCENE.mystery)(x,W,H,P);
+  // film date stamp + status tag
+  x.font='700 30px "Courier New",monospace';x.textAlign='right';x.textBaseline='alphabetic';x.shadowColor='#ff6a00';x.shadowBlur=10;x.fillStyle='#ffab4a';
+  x.fillText("'"+String(s.date).toUpperCase(),W-24,H-24);x.shadowBlur=0;
+  x.textAlign='left';x.font='900 18px -apple-system,Helvetica,Arial';const tag=confirmed?'✔ CONFIRMED':'PREVIEW · NOT BOOKED YET';const tw=x.measureText(tag).width+20;
+  x.fillStyle=confirmed?'#1f9d55':'rgba(0,0,0,.55)';x.beginPath();x.roundRect(18,18,tw,32,8);x.fill();x.fillStyle='#fff';x.fillText(tag,28,40);
+}
+
+
+/* ---------- TESTING: "Memories you'd miss" template albums ----------
+   Each card is a memory travellers commonly describe for that city (travel guides & trip blogs, searched 12 Dec 2026; sources listed per city).
+   Photos: activity photos are Bucketlistt's own listing photos; place photos are Wikimedia Commons (credits in world/photos/CREDITS.txt).
+   Cards with no photo are empty frames: the squad fills them on the trip. */
+const MEM={
+ rishikesh:{name:'Rishikesh',src:[['Outlook Traveller','https://www.outlookindia.com/traveller/ot-getaway-guides/quick-guide-rishikesh/'],['Rough Guides','https://www.roughguides.com/india/uttarakhand/rishikesh'],['SOTC','https://www.sotc.in/tourism/rishikesh-tourism/things-to-do-in-rishikesh']],items:[
+  {e:'🛶',t:'The first rapid',c:'{A} swore they were ready. The first wave said otherwise.',w:'River rafting on the Ganga',img:'BL93bb7d6da7.jpg',bg:'#0f6b7a'},
+  {e:'🌉',t:'Laxman Jhula walk',c:'{A} and {B} stopping mid-bridge for the photo, 70 ft above the river.',w:'Laxman Jhula, a 450 ft footbridge',img:'MMrk-jhula.jpg',bg:'#c2185b'},
+  {e:'🎨',t:'The painted domes',c:'The whole squad against the murals, everyone doing a different pose.',w:'Beatles Ashram (Chaurasi Kutiya)',img:'MMrk-beatles.jpg',bg:'#6c5ce7'},
+  {e:'💦',t:'Splash fight in the Ganga',c:'Raft stopped in calm water. {C} got pushed in first.',w:'Rafting stretch on the Ganga',img:'WPrishikesh-2-ded5d5.jpg',bg:'#0277bd'},
+  {e:'🪔',t:'Lamps on the Ganga',c:'Tilak on, diyas floating, and for once {C} went quiet.',w:'Evening Ganga Aarti, Triveni Ghat',img:'WPrishikesh-4-66f758.jpg',bg:'#e67e22'},
+  {e:'🪂',t:'Before vs after the jump',c:'{B}\'s face at the edge. Then {B}\'s face at the bottom.',w:'Bungee jumping',img:'BL5298deafd7.jpg',bg:'#1d4e6b'}]},
+ tehri:{name:'Tehri',src:[['Incredible India','https://www.incredibleindia.gov.in/en/uttarakhand/new-tehri'],['Tehri district (official)','https://tehri.nic.in/tehri-lake/'],['TravelTriangle','https://traveltriangle.com/blog/new-tehri']],items:[
+  {e:'🛖',t:'Waking up by the lake',c:'A night in a floating hut or lakeside camp. Everyone called it the "mini Maldives".',w:'Tehri Lake',img:'MMth-huts.jpg',bg:'#0e9f9a'},
+  {e:'🌅',t:'Sunrise from bed',c:'{A} was up first and sent the photo to the group chat before anyone woke.',w:'Koti Colony lakefront',img:'WPtehri-0-eb50fb.jpg',bg:'#f39c12'},
+  {e:'🚤',t:'Full throttle',c:'{B} on the jet ski, {C} shouting "slow down" from the shore.',w:'Water sports at Koti Colony',img:'BL70c522bb24.jpg',bg:'#1565c0'},
+  {e:'🪂',t:'Flying over the lake',c:'Parasailing high enough to see the whole lake.',w:'Parasailing, Tehri Lake',img:'BL16f83710fc.jpg',bg:'#6c5ce7'},
+  {e:'🍌',t:'Banana boat wipeout',c:'Five seconds of balance. Then everyone in the water, laughing.',w:'Banana ride, Tehri Lake',img:'BLbanana-tehri.jpg',bg:'#f1c40f'},
+  {e:'🏗️',t:'The dam up close',c:'The boat ride where you finally see how huge the Tehri Dam is.',w:'Tehri Dam',img:'MMth-dam.jpg',bg:'#546e7a'}]},
+ mussoorie:{name:'Mussoorie',src:[['Tripoto trip stories','https://www.tripoto.com/places-to-visit/in-mussoorie'],['MakeMyTrip','https://makemytrip.com/blog/places-to-visit-in-mussoorie'],['Tour My India','https://www.tourmyindia.com/blog/best-places-visit-mussoorie/']],items:[
+  {e:'🛵',t:'Scooty to Kempty Falls',c:'Half an hour of hill bends from Mall Road. {A} drove, {B} held the map.',w:'Kempty Falls',img:'MMms-kempty.jpg',bg:'#2e7d32'},
+  {e:'🥞',t:'Pancakes at Char Dukan',c:'Breakfast in the cold with pancakes and chai. Best ₹200 of the trip.',w:'Char Dukan, Landour',img:'MMms-chardukan.jpg',bg:'#a0522d'},
+  {e:'🚡',t:'Cable car to Gun Hill',c:'Squad squeezed in one cabin, nobody looking down.',w:'Gun Hill ropeway',img:'MMms-gunhill.jpg',bg:'#c62828'},
+  {e:'🔭',t:'Snow peaks through a telescope',c:'{C} spotting the snow peaks from the highest point in town.',w:'Lal Tibba, ~7,500 ft',img:'WPmussoorie-0-9bd794.jpg',bg:'#455a64'},
+  {e:'🏔️',t:'The Camel\'s Back walk',c:'Snow peaks on one side, the squad on the other. Everyone stopped talking for a bit.',w:'Camel\'s Back Road',img:'MMms-camel.jpg',bg:'#e65100'},
+  {e:'🪂',t:'Above the hills',c:'{A} paragliding, the rest of the squad as tiny dots below.',w:'Paragliding',img:'BLc715ac575b.jpg',bg:'#4b3d7a'}]},
+ jaipur:{name:'Jaipur',src:[['Agoda travel guide','https://www.agoda.com/travel-guides/india/jaipur/10-insta-worthy-spots-in-jaipur-explore-the-pink-city-magic'],['Where Goes Rose','https://www.wheregoesrose.com/instagram-guide-jaipur/'],['This Life of Travel','https://www.thislifeoftravel.com/india/jaipur-most-instagrammable-and-photogenic']],items:[
+  {e:'🌈',t:'The rainbow arches',c:'Got there early to beat the crowd. Still took 40 photos.',w:'Patrika Gate',img:'MMjp-patrika.jpg',bg:'#d81b60'},
+  {e:'🪟',t:'Hawa Mahal from the café',c:'Cold drinks on the terrace, the pink palace right in front.',w:'Café facing Hawa Mahal',img:'MMjp-hawa.jpg',bg:'#ef6c00'},
+  {e:'🧱',t:'Walking the fort walls',c:'{A} and {B} on the ramparts, the whole city below. Come back at sunset for round two.',w:'Nahargarh Fort',img:'MMjp-nahargarh.jpg',bg:'#bf360c'},
+  {e:'🏰',t:'Amer at opening time',c:'The fort before the crowds. {C} pretending to be royalty.',w:'Amer Fort',img:'MMjp-amer.jpg',bg:'#8d6e63'},
+  {e:'🎈',t:'Sunrise from a basket',c:'Floating over the countryside as the sun came up.',w:'Hot air balloon',img:'BL9576eea35d.jpg',bg:'#f9a825'},
+  {e:'🛺',t:'Tuk-tuk across the Pink City',c:'Five people, one tuk-tuk, zero leg room.',w:'Old City tuk-tuk ride',img:'WPjaipur-3-10287f.jpg',bg:'#e91e63'}]},
+ mountabu:{name:'Mount Abu',src:[['MakeMyTrip','https://www.makemytrip.com/tripideas/places-to-visit-in-mount-abu'],['Outlook Traveller','https://www.outlooktraveller.com/destinations/india/ot-travel-itinerary-your-weekend-guide-to-the-majesty-of-mount-abu'],['Business Insider India','https://www.businessinsider.in/travel/india/a-complete-itinerary-for-your-3-days-in-mount-abu/articleshow/100877430.cms']],items:[
+  {e:'🚣',t:'Evening boat on Nakki Lake',c:'{A} rowing, {B} filming, {C} doing nothing at all.',w:'Nakki Lake',img:'MMma-nakki.jpg',bg:'#0277bd'},
+  {e:'🐸',t:'The frog-shaped rock',c:'Climbing up for the squad photo with the lake below.',w:'Toad Rock',img:'MMma-toad.jpg',bg:'#558b2f'},
+  {e:'🌅',t:'Sunset Point',c:'Everyone arrived late, nobody missed the sunset.',w:'Sunset Point',img:'WPmountabu-0-e572a6.jpg',bg:'#e65100'},
+  {e:'⛰️',t:'Top of the Aravallis',c:'The highest point in the range, about 1,722 m. Windy selfie mandatory.',w:'Guru Shikhar',img:'MMma-guru.jpg',bg:'#5d4037'},
+  {e:'🤍',t:'Jaws drop at the marble',c:'The carvings that made {C} go "how did they even do this?"',w:'Dilwara Jain Temples',img:'MMma-dilwara.jpg',bg:'#90a4ae'},
+  {e:'🪂',t:'The jump',c:'Tandem skydive: the photo everyone will ask about.',w:'Tandem skydive',img:'BLd7b49f9092.jpg',bg:'#1565c0'}]},
+ corbett:{name:'Jim Corbett',src:[['Tripoto trip story','https://www.tripoto.com/india/trips/jim-corbett-the-right-way-to-explore-5cffece833929'],['Deccan Herald','https://www.deccanherald.com/features/the-lure-of-dhikala-corbett-915244.html'],['ITC Hotels blog','https://www.itchotels.com/in/en/blogs/things-to-do-in-jim-corbett']],items:[
+  {e:'🐅',t:'The jeep goes silent',c:'Dawn safari, grasslands, and someone whispers "tiger!"',w:'Dhikala / jungle safari',img:'WPcorbett-safari.jpg',bg:'#33691e'},
+  {e:'🐾',t:'Fresh pugmarks',c:'No tiger today, but the pugmarks were huge. {A} measured them with a shoe.',w:'On the safari track',img:'MMjc-pug.jpg',bg:'#6d4c41'},
+  {e:'🛕',t:'Temple on a rock',c:'Climbing the steps to the temple in the middle of the river.',w:'Garjia Devi Temple, Kosi River',img:'MMjc-garjia.jpg',bg:'#c62828'},
+  {e:'🏞️',t:'Feet in the Kosi',c:'Sitting by the river after the safari, nobody checking phones.',w:'Kosi River',img:'WPcorbett-2-47abcf.jpg',bg:'#00838f'},
+  {e:'🐦',t:'The bird list',c:'{B} started counting birds as a joke and ended with 23.',w:'Birdwatching in the park',img:'MMjc-bird.jpg',bg:'#2e7d32'},
+  {e:'🪢',t:'147 metres of nope',c:'{C} said "I\'m just watching". {C} jumped.',w:'Bungee jump',img:'BLa430bd2ece.jpg',bg:'#1d4e6b'}]}
+};
+const memId=c=>{const n=String(c||'').toLowerCase().replace(/[^a-z]/g,'');return n.includes('corbett')?'corbett':n==='mountabu'?'mountabu':MEM[n]?n:null};
+function MemCards(id,names){const M=MEM[id];if(!M)return'';const N=(names&&names.length?names:['You','Your bestie','The planner']);
+  const nm=i=>N[i%N.length];
+  return `<div class="mm-grid">${M.items.map((m,i)=>{const im=m.img?({BL:'world/blphotos/',WP:'world/photos/',MM:'world/photos/mem/'}[m.img.slice(0,2)]+m.img.slice(2)):'';
+    const cap=m.c.replace(/\{A\}/g,`<b>${nm(0)}</b>`).replace(/\{B\}/g,`<b>${nm(1)}</b>`).replace(/\{C\}/g,`<b>${nm(2)}</b>`);
+    return `<div class="mm-card" style="--r:${[-2.2,1.6,-1,2.1,-1.6,1.2][i%6]}deg"><div class="mm-pic${im?'':' empty'}" style="--bg:${m.bg}">${im?`<img src="${im}" alt="${m.t}" loading="lazy">`:`<span class="mm-e">${m.e}</span><span class="mm-slot">📷 your squad's photo goes here</span>`}</div>
+      <div class="mm-t">${m.e} ${m.t}</div><div class="mm-c">${cap}</div><div class="mm-w">📍 ${m.w}</div></div>`}).join('')}</div>
+    <div class="mm-own">✨ This is a template. <b>Create your own</b>: go, take these six shots with your squad, and your album replaces this one.</div><p class="mm-src">Picked from what travellers love in ${M.name} (${M.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}). <a href="world/photos/mem/CREDITS.txt" target="_blank">Photo credits</a></p>`}
+function Memories(id){id=MEM[id]?id:'rishikesh';const M=MEM[id];
+  view(`<div class="kicker">📸 Memories you'd miss</div><h2>Six photos your squad doesn't have yet: ${M.name}</h2>
+  <p class="sub">These are the moments people keep coming back with from ${M.name}. Make the trip and fill in the frames with your own squad.</p>
+  <div class="mm-tabs">${Object.entries(MEM).map(([k,v])=>`<button class="${k===id?'on':''}" onclick="go('/memories/${k}')">${v.name}</button>`).join('')}</div>
+  ${MemCards(id)}
+  <button class="btn" onclick="go('/create')">🎬 Don't miss these: start a trip →</button>
+  <a class="btn ghost" href="world/?city=${id}">Fly over ${M.name} in 3D</a>`)}
+
+function Album(code){
+  const s=DB.summary(code);const mine=me(code);DB.event('album',code);
+  const lockedN=s.cast.filter(c=>c.signed),pend=s.cast.filter(c=>!c.signed&&!c.out),outs=s.cast.filter(c=>c.out);
+  const confirmed=s.status==='complete';const scenes=albumScenes(s);
+  const names=a=>a.map(c=>c.name);const list=a=>a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' & '+a[a.length-1];
+  const cap=a=>`${lockedN.length?`<b>${list(names(lockedN))}</b>`:'<i>Nobody yet</i>'} ${a.cap}`+
+    (pend.length?` <span style="color:#999">· ${list(names(pend))} fading until they lock</span>`:'')+
+    (outs.length?` · ✂ <s>${list(names(outs))}</s>`:'')+`<br><small style="color:#888">${a.name}${a.city&&a.city!=='???'?', '+a.city:''} · ${s.date}</small>`;
+  const msg=`📸 Our album from ${s.date} is ready. ${lockedN.length}/${s.size} of us are in the photos. Lock your seat or get cut out ✂️ 👉 ${linkFor(code)}/album`;
+  view(`<div class="kicker">Memories First · album from the future</div>
+  <h2 style="font-size:22px">${s.title}</h2>
+  <div><span class="chip ${confirmed?'ok':'warn'}">${confirmed?'CONFIRMED ✅':`${lockedN.length}/${s.size} LOCKED`}</span></div>
+  ${confirmed?'':`<div class="timer">These photos haven't happened yet. <b>Lock your seat to stay in them.</b> Faded = not locked. Back out and you're <b>cut out of every photo</b>.</div>`}
+  <div id="alb">${scenes.map((a,i)=>`<div class="polaroid"><canvas id="ph${i}"></canvas><div class="cap">${cap(a)}</div></div>`).join('')}</div>
+  ${memId(s.pick.city)?`<div class="mm-sec"><div class="kicker">📸 Template album · what squads bring back from ${MEM[memId(s.pick.city)].name}</div><h3 style="margin:4px 0 2px">Photos you'll miss if you back out</h3>${MemCards(memId(s.pick.city),s.cast.filter(c=>!c.out).map(c=>c.name))}</div>`:''}
+  <div class="sp" style="min-height:14px"></div>
+  ${confirmed?`<button class="btn tix" id="bk">🎟 Go to the box office</button>`:''}
+  ${!mine?`<button class="btn" onclick="go('/m/${code}')">Join and get in the photos →</button>`:
+    mine.out?`<button class="btn" onclick="comeBack('${code}')">Put me back in the photos</button>`:
+    !mine.signed?`<button class="btn" onclick="go('/m/${code}')">🔒 Lock my seat to stay in</button>`:
+    (!confirmed?`<button class="btn ghost" onclick="backOut('${code}')">😔 I'm out</button>`:'')}
+  ${mine?`<label class="btn dark" for="sf2" style="cursor:pointer">📷 ${mine.photo?'Change':'Add'} my selfie</label><input type="file" id="sf2" accept="image/*" capture="user" hidden>`:''}
+  <button class="btn wa" id="wa">Drop the album in the group chat</button>
+  <button class="btn ghost" id="dl">⬇ Save photo 1</button>
+  <button class="btn ghost" onclick="go('/m/${code}/cast')">← Casting board</button>`, mine?mine.name:'');
+  scenes.forEach((a,i)=>drawAlbum($('#ph'+i),a,s,confirmed));
+  $('#wa').onclick=()=>{DB.event('share',code);waShare(msg)};
+  $('#dl').onclick=()=>{const l=document.createElement('a');l.download='squad-album.png';l.href=$('#ph0').toDataURL('image/png');l.click()};
+  if($('#bk'))$('#bk').onclick=()=>go(`/m/${code}/boxoffice`);
+  if($('#sf2'))$('#sf2').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await toSelfie(f);DB.update(code,myToken(code),m=>{m.photo=d});route()};
+}
+
+/* ---------- 3. CHICKEN MARKET ---------- */
+function Bets(code){
+  const s=DB.summary(code);const mine=me(code);const odds=flakeOdds(s);const w=walletOf(s,mine.token);
+  const myOdds=odds.find(o=>o.token===mine.token);
+  const myStake=t=>s.bets.filter(b=>b.from===mine.token&&b.on===t).reduce((a,b)=>a+b.amt,0);
+  const stat=c=>c.out?'✂ chickened out':c.signed?'✅ locked':'⏳ not locked';
+  const rows=odds.filter(o=>o.token!==mine.token).map(o=>`<div class="bet"><div class="av" style="width:34px;height:34px;border-radius:50%;background:${o.out?'#ddd':o.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none;font-size:20px">${o.avatar}</div>
+    <div style="flex:1"><b>${o.name}</b> <span style="font-size:11px;color:var(--muted)">${stat(o)}</span><div class="bar"><i style="width:${o.pct}%"></i></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:3px">Your bet: ${myStake(o.token)} 🪙</div></div>
+    <div class="pct">${o.pct}%</div><button data-on="${o.token}" ${o.signed||o.out||w<10?'disabled':''}>+10 🪙</button></div>`).join('');
+  const board=s.cast.map(c=>({n:c.name,w:walletOf(s,c.token)})).sort((a,b)=>b.w-a.w);
+  view(`<div class="kicker">Chicken Market 🐔</div><h2>Who's going to flake?</h2>
+  <p class="sub">Bet fake coins on who backs out. <b>If they lock their seat, they win your coins. If they chicken out, you win double.</b></p>
+  <div class="wallet"><span>Your coins</span><b>${w} 🪙</b></div>
+  ${myOdds&&!mine.signed&&!mine.out?`<div class="tip">😳 The squad gives <b>you a ${myOdds.pct}% chance</b> of flaking (${myOdds.on} 🪙 on you). Lock your seat and those coins are yours.</div>`:''}
+  <div class="cast" style="margin-top:10px">${rows||'<div class="bet">Nobody else has joined yet. Share the link.</div>'}</div>
+  <div class="pick"><b>🏆 Leaderboard</b><br>${board.map((b,i)=>`${['🥇','🥈','🥉'][i]||'·'} ${b.n}: ${b.w} 🪙`).join('<br>')}</div>
+  ${!mine.signed&&!mine.out?`<button class="btn" onclick="go('/m/${code}')">🔒 Prove them wrong: lock my seat</button>`:''}
+  <button class="btn wa" id="wa">Post the odds in the group chat</button>
+  <button class="btn ghost" onclick="go('/m/${code}/cast')">← Casting board</button>
+  <p class="tiny" style="text-align:center">Fake coins only. No real money, ever.</p>`, mine.name);
+  document.querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{DB.bet(code,mine.token,b.dataset.on,10);toast('Bet placed 🐔');route()});
+  $('#wa').onclick=()=>{DB.event('share',code);const top=odds.filter(o=>!o.signed&&!o.out).sort((a,b)=>b.pct-a.pct);
+    waShare(`🐔 CHICKEN MARKET for ${s.title}\n${top.map(o=>`${o.name}: ${o.pct}% chance of flaking`).join('\n')||'Everyone has locked!'}\nProve us wrong 👉 ${linkFor(code)}`)};
+}
+
+function NotFound(){ const code=(location.hash.split('/')[2]||'').toUpperCase(); view(`<h2>Movie ${code} isn't online yet 🎬</h2><p class="sub">${SYNC.ok===false?'Your phone could not reach the sync server. Check your internet and try again.':'Ask the director to open Squad Pass and tap their movie once. That uploads it. Then tap <b>Try again</b>.'}</p><div class="sp"></div><button class="btn" id="retry">🔄 Try again</button><div style="height:10px"></div><button class="btn ghost" onclick="go('/create')">Make a new movie</button>`);
+  $('#retry').onclick=()=>{delete SYNC.ready[code];delete SYNC.loading[code];route()} }
+
+function openModal(h){$('#sheet').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+
+route();
+</script>
+</body>
+</html>

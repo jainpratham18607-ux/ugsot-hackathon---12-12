@@ -1,0 +1,83 @@
+SQUAD PASS · Team "Falling in Love" · The Next Bet x Bucketlistt
+
+FILES
+  index.html               The Squad Pass game (create movie, audition, budget,
+                           stunt test, contract, casting board, poster)
+  world/index.html         3D fly-over: pick a city (Rishikesh, Tehri, Mussoorie,
+                           Jaipur, Mount Abu, Jim Corbett) and scroll through
+                           its real Bucketlistt adventures
+  world/videos/README.txt  Exact file names for the 30 POV video slots
+
+HOW TO RUN (needs internet for the 3D library)
+  1. Open Terminal in this folder
+  2. python3 -m http.server 5173
+  3. Game:     http://localhost:5173/
+     3D world: http://localhost:5173/world/
+  (Double-clicking the files may not work: browsers block saving
+   game data for pages opened straight from disk.)
+
+TO DEPLOY ONLINE
+  Upload the whole folder as-is to Netlify Drop, Vercel or GitHub Pages.
+
+BEFORE SUBMITTING
+  - Team tag "fallinginlove" is a guess. Search for TEAM_TAG in both
+    index.html files and set your real tag.
+  - Prices in the game are samples. Check them on bucketlistt.com.
+
+NEW FEATURES (v2)
+- Mystery Trip: on Create, choose "Mystery Trip". Friends only pick free dates + a secret max budget,
+  then sign blind. When the last seat signs, a slot-machine reveal picks a real Bucketlistt activity
+  that fits the LOWEST budget, on the date most people are free. (#/m/CODE/reveal)
+- Memories First: #/m/CODE/album draws a "photo album from the future" (3 scenes) with every friend's
+  selfie or avatar. Locked = full colour, not locked = faded, backed out = cut out with a ✂ blank.
+  When everyone locks: CONFIRMED stamp + Book on Bucketlistt. Drawn in the browser, no AI, no uploads.
+- Chicken Market: #/m/CODE/bets. 100 fake coins each, bet on who flakes; odds board shareable to WhatsApp.
+  Lock your seat = you win the coins bet on you. Back out = bettors win double. No real money.
+- The previous game is saved as game-v1-backup.html.
+- Mystery catalogue prices are SAMPLES; replace them with real prices before launch.
+
+DETAILED COPY (SquadPass-Detailed)
+  Same game and same 3D world as SquadPass-Final, with more realistic graphics:
+  - Ground uses real photo-scanned textures (grass, rock cliffs, sand), blended by slope and height.
+  - Real sky lighting (HDRI) for natural light and reflections; ambient occlusion for contact shadows.
+  - Rocks are irregular and textured; trees have uneven layered foliage with shading; 26,000 grass tufts.
+  - Inflatable rafts with helmeted, paddling crews; people have necks, shoulders, faces and shoes.
+  - Subtle film grain and sharpening.
+  Textures: world/tex/ (CC0, see CREDITS.txt). Needs a slightly stronger computer than the Final copy.
+
+POV VIDEOS (YouTube)
+  All 30 "Watch the POV" slots now play a SHORT real YouTube clip (20 s to about 3 min, no full vlogs) (embedded with youtube-nocookie.com,
+  needs internet). Each video ID was checked to exist and allow embedding. The list is the YT={...}
+  block in world/index.html: change an id there to swap a video.
+  Where no video of the exact Bucketlistt spot exists, the player says so under the video
+  (all 5 Mount Abu skydive slots, Corbett tandem/swing/slide, Rishikesh paramotoring,
+  Tehri flyboard, Mussoorie sky cycling).
+  Your own .mp4 files are no longer used for slots that have a YouTube video.
+
+LANDING + BOX OFFICE (latest)
+  Landing page: dark cinema look, a marquee "Now casting" screen that cycles through the
+  20 real Bucketlistt adventures, an animated headline, a rolling film strip, scroll-in
+  "How the movie gets made" scenes and flip cards for the three extra features.
+  Booking = the BOX OFFICE (#/m/CODE/boxoffice), reached from the poster / mystery reveal:
+   1. A 3-2-1 film-leader countdown (tap to skip).
+   2. A mini theatre shows every squad member's seat.
+   3. Your personal movie ticket prints out (title, your role, adventure, city, date, seat, sample price).
+   4. Drag the red stub to TEAR it (or tap the fallback button). That opens the real Bucketlistt
+      page with ?ref=TEAM_TAG, stamps the ticket and lights up your seat for the whole squad, live.
+   5. "Tell the squad to tear theirs" sends a WhatsApp nudge. All seats torn = FULL HOUSE.
+  Squad Pass still takes no money: a torn stub means "went to book", not "paid".
+  The previous version of the page is kept as game-v3-backup.html.
+
+CITY CARD PHOTOS (3D world picker)
+  Each city card shows a slow slideshow of 3 real activity photos from Wikimedia Commons
+  (rafting + Aarti in Rishikesh, paragliding over Tehri Lake, leopard / elephant / rickshaws
+  in Jaipur, jungle safari in Corbett...). Tap a thumbnail to switch photo. Where Commons has
+  no photo of that sport at that exact place, the card uses an example photo and says so
+  ("Example photo: Norway, not Corbett"). Credits + licences: world/photos/CREDITS.txt
+
+ACTIVITY ICONS + ALBUM SCENES (accuracy fix)
+  Phone emojis had no right picture for many sports (bungee showed a parachute 🪂, paragliding
+  a kite 🪁, sky cycling a plain bike, flyboard a wave, zipline a rock climber). Each now has its
+  own drawn icon: bungee (bridge + cord + upside-down jumper), paraglider wing, parasail canopy
+  towed by a boat, tandem skydivers, zipline, giant swing, sky cycle on a cable, jet ski, flyboard,
+  hot-air balloon. The "album from the future" also draws the matching scene for each activity.
