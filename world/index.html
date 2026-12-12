@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Squad Pass · Fly over your next trip</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#141414;color:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+  canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+  #scroller{position:relative;z-index:1;pointer-events:none}
+  .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;z-index:6;pointer-events:none;gap:10px}
+  .logo{font-weight:900;font-size:16px;letter-spacing:.3px;text-shadow:0 1px 8px #0006;pointer-events:auto;cursor:pointer}
+  .logo span{color:#ff5a4f}
+  .topr{display:flex;gap:8px}
+  .pillbtn.homebtn{text-decoration:none;display:inline-block;background:#ffffffee;color:#141414;border-color:#fff}.pillbtn.homebtn:hover{background:#ffd36b}
+  .pillbtn{pointer-events:auto;background:#ffffff22;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff40;color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:8px 14px;border-radius:30px;cursor:pointer;white-space:nowrap}
+  .pillbtn.red{background:#e8302a;border-color:#e8302a}
+  .chap{position:fixed;left:6vw;bottom:12vh;max-width:520px;z-index:4;pointer-events:none;opacity:0;transform:translateY(16px)}
+  .chap .num{font-size:12px;font-weight:800;letter-spacing:3px;color:#ffd36b;text-transform:uppercase;text-shadow:0 1px 6px #0007}
+  .chap h2{font-size:clamp(38px,6.5vw,80px);line-height:.95;font-weight:900;letter-spacing:-2px;margin:8px 0 12px;text-shadow:0 4px 30px #0006}
+  .chap p{font-size:clamp(15px,1.6vw,19px);line-height:1.45;color:#ffffffee;max-width:440px;text-shadow:0 1px 10px #0008}
+  .chap .act{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;background:#0006;border:1px solid #ffffff33;padding:5px 10px;border-radius:20px}
+  .chap .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;pointer-events:inherit}
+  .chap a{display:inline-block;text-decoration:none;font-weight:800;font-size:15px;padding:14px 20px;border-radius:14px}
+  .chap a.red{background:#e8302a;color:#fff}
+  .chap a.glass,.chap button.glass{background:#ffffff26;border:1px solid #ffffff55;color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:800;font-size:15px;padding:14px 20px;border-radius:14px;cursor:pointer;pointer-events:inherit}
+  .watch{display:inline-flex;align-items:center;gap:8px;margin-top:14px;pointer-events:inherit;cursor:pointer;background:#ffffff26;border:1px solid #ffffff66;color:#fff;font-weight:800;font-size:14px;padding:11px 16px;border-radius:30px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .watch i{width:22px;height:22px;border-radius:50%;background:#e8302a;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px}
+  .hint{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:4;font-size:11px;letter-spacing:3px;font-weight:700;color:#fffc;text-shadow:0 1px 6px #0008;display:flex;gap:28px;pointer-events:none;transition:opacity .4s}
+  .rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+  .rail button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:transparent;cursor:pointer;position:relative;transition:all .3s}
+  .rail button.on{background:#ffd36b;border-color:#ffd36b;transform:scale(1.3)}
+  .rail button span{position:absolute;right:22px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:1px;opacity:0;transition:opacity .2s;text-shadow:0 1px 6px #000a;pointer-events:none}
+  .rail button:hover span{opacity:1}
+  .ctrls{position:fixed;right:22px;bottom:22px;z-index:5;display:flex;gap:8px}
+  #loader{position:fixed;inset:0;z-index:20;background:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s}
+  #loader b{font-size:28px;font-weight:900}#loader b span{color:#e8302a}
+  #loader .pct{font-family:Menlo,monospace;font-size:12px;letter-spacing:3px;color:#aaa}
+  #loader .bar{width:180px;height:3px;background:#333;border-radius:3px;overflow:hidden}
+  #loader .bar i{display:block;height:100%;width:0;background:#e8302a}
+  .err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:#141414;text-align:center;padding:30px}
+  #vmodal{position:fixed;inset:0;z-index:40;background:#000d;display:none;align-items:center;justify-content:center;padding:4vw;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #vmodal.on{display:flex;animation:fade .3s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  #vbox{width:min(960px,92vw);aspect-ratio:16/9;background:#111;border-radius:18px;overflow:hidden;position:relative;border:1px solid #333}
+  #vbox{overflow:visible}#vbox iframe{border-radius:18px}
+  .ytcap{position:absolute;left:0;right:0;top:calc(100% + 10px);color:#ddd;font-size:13px;line-height:1.5;text-align:center}.ytcap a{color:#ffd36b}.ytcap span{color:#aaa;font-size:12px}
+  #vbox video{width:100%;height:100%;object-fit:cover;display:block}
+  #vbox .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:radial-gradient(circle,#2a1212,#111)}
+  #vbox .ph b{font-size:clamp(22px,3vw,34px)}#vbox .ph small{color:#aaa;font-family:Menlo,monospace;font-size:12px}
+  #vclose{position:absolute;top:18px;right:22px;background:#fff;color:#111;border:0;border-radius:30px;padding:8px 14px;font-weight:800;cursor:pointer}
+  #vtitle{position:absolute;left:4vw;top:22px;font-weight:900;letter-spacing:2px;font-size:12px;color:#ffd36b;text-transform:uppercase}
+  #picker{position:fixed;inset:0;z-index:30;overflow-y:auto;background:radial-gradient(circle at 20% 0%,#3a1414,#141414 55%);display:none;padding:90px 6vw 60px}
+  #picker.on{display:block;animation:fade .4s}
+  #picker .k{font-size:12px;font-weight:800;letter-spacing:3px;color:#ffd36b;text-transform:uppercase}
+  #picker h1{font-size:clamp(40px,7vw,86px);line-height:.95;font-weight:900;letter-spacing:-2px;margin:10px 0 12px}
+  #picker h1 span{color:#e8302a}
+  #picker .lead{color:#ccc;font-size:17px;max-width:560px;line-height:1.5}
+  #pclose{position:fixed;top:22px;right:24px;z-index:31;display:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:36px}
+  .city{position:relative;height:300px;border-radius:22px;overflow:hidden;cursor:pointer;border:1px solid #ffffff22;transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;text-decoration:none;color:#fff}
+  .city:hover{transform:translateY(-6px);box-shadow:0 20px 50px #0008}
+  .city .art{position:absolute;inset:0;z-index:0}
+  .city .slides{position:absolute;inset:0;z-index:0;background:#111}
+  .city .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity 1.2s ease,transform 7s linear}
+  .city .slides img.on{opacity:1;transform:scale(1)}
+  .city:hover .slides img.on{transform:scale(1.06)}
+  .city .slides~.art{display:none}
+  .city .pcap{position:absolute;top:14px;right:14px;z-index:2;text-align:right;max-width:70%}
+  .city .pcap b{display:inline-block;font-size:11px;font-weight:800;background:#000a;padding:5px 9px;border-radius:12px;backdrop-filter:blur(6px);animation:capin .5s}
+  .city .pcap i{display:block;margin-top:4px;font-size:9.5px;font-style:normal;font-weight:700;color:#ffd36b;background:#000a;padding:3px 7px;border-radius:9px;display:inline-block}
+  @keyframes capin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .city .thumbs{position:absolute;right:14px;bottom:16px;z-index:3;display:flex;gap:5px}
+  .city .thumbs img{width:34px;height:34px;object-fit:cover;border-radius:8px;border:2px solid #fff6;opacity:.65;cursor:pointer;transition:all .3s}
+  .city .thumbs img.on{opacity:1;border-color:#ffd36b;transform:translateY(-3px)}
+  .city .pcred{position:absolute;left:20px;top:46px;z-index:2;font-size:8.5px;color:#fffb;text-shadow:0 1px 3px #000;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .city .tag{position:relative}
+  .city .art svg{width:100%;height:100%;display:block}
+  .city .shade{position:absolute;inset:0;background:linear-gradient(transparent 35%,#000c);z-index:1}
+  .city>*:not(.art):not(.shade):not(.slides):not(.pcap):not(.thumbs):not(.pcred){position:relative;z-index:2}
+  .city .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:#ffffff26;border:1px solid #ffffff44;padding:4px 9px;border-radius:20px;margin-bottom:8px;align-self:flex-start;backdrop-filter:blur(6px)}
+  .city b{font-size:30px;font-weight:900;letter-spacing:-.5px}
+  .city small{display:block;color:#ddd;font-size:13px;margin-top:4px;line-height:1.4}
+  .city .go{margin-top:12px;font-weight:800;font-size:13px;color:#ffd36b}
+  .city.cur{outline:3px solid #ffd36b}
+  @media(max-width:640px){.chap{left:6vw;right:6vw;bottom:14vh}.rail{right:12px}.hint{gap:14px;font-size:10px}.topr .pillbtn.hide-m{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="loader"><b>🎬 Squad <span>Pass</span></b><div class="bar"><i id="lbar"></i></div><div class="pct" id="lpct">LOADING 0%</div></div>
+<div class="err" id="err"><div><h2>Couldn't start 3D</h2><p style="color:#aaa;margin-top:8px">This page needs WebGL and an internet connection (to load three.js).</p></div></div>
+
+<div class="top">
+  <div style="display:flex;align-items:center;gap:12px;pointer-events:none"><a class="pillbtn homebtn" href="../" title="Back to the Squad Pass website">← Website</a>
+  <div class="logo" id="logo">🎬 Squad <span>Pass</span> · <span id="cityName" style="color:#fff">Choose a city</span></div></div>
+  <div class="topr">
+    <button class="pillbtn" id="cityBtn">📍 Change city</button>
+    <button class="pillbtn red hide-m" onclick="location.href='../#/create'">Make our movie</button>
+  </div>
+</div>
+
+<div class="rail" id="rail"></div>
+<div class="ctrls">
+  <button class="pillbtn" id="pauseBtn">❚❚ Pause motion</button>
+  <button class="pillbtn" id="nightBtn">☾ Night view</button>
+</div>
+<div class="hint" id="hint"><span>SCROLL TO FLY</span><span>DRAG TO LOOK AROUND</span></div>
+
+<div id="chaps"></div>
+<div id="vmodal"><div id="vtitle"></div><button id="vclose">✕ Close</button><div id="vbox"></div></div>
+
+<div id="picker">
+  <a class="pillbtn homebtn" href="../" style="position:absolute;top:22px;left:6vw;text-decoration:none">← Back to Squad Pass website</a>
+  <div class="k">Squad Pass · pick your trip</div>
+  <h1>Where is your squad <span>going?</span></h1>
+  <p class="lead">Every city Bucketlistt runs adventures in. Pick one and fly over it: the river, the lake, the mountains, the desert. Then cast your squad.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<button class="pillbtn" id="pclose">✕ Back to the flight</button>
+<div id="scroller"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {Water} from 'three/addons/objects/Water.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+
+/* =====================================================================
+   SQUAD PASS · CITY WORLDS
+   One engine, six cities. Each city has its own landscape and its real
+   Bucketlistt activities (names copied from bucketlistt.com).
+   Videos: world/videos/<city>-<stop>.mp4   (see videos/README.txt)
+   ===================================================================== */
+const TEAM_TAG='fallinginlove';
+const VIDEO_DIR='videos/';
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const S=Math.sin, C=Math.cos;
+/* real CC0 textures (Poly Haven) */
+const TL_=new THREE.TextureLoader();
+const TX={};function tex(name,srgb=true){if(TX[name])return TX[name];const t=TL_.load('tex/'+name+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return TX[name]=t}
+/* organic surface noise for geometry (breaks the 'toy' look) */
+function n3(x,y,z){return Math.sin(x*1.7+Math.sin(z*2.3))*Math.cos(y*1.9+Math.sin(x*1.3))*.5+Math.sin(x*4.1+y*3.7+z*2.9)*.25+Math.sin(x*9.3-z*7.1+y*5.3)*.12}
+function rough(geo,amp,freq,seed=0){const p=geo.attributes.position,n=geo.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=n3(x*freq+seed,y*freq,z*freq+seed*.7)*amp;p.setXYZ(i,x+n.getX(i)*d,y+n.getY(i)*d,z+n.getZ(i)*d)}geo.computeVertexNormals();return geo}
+/* darker inside / lower part of foliage = fake ambient occlusion baked into vertex colours */
+function shade(geo,y0,y1,lo=.55){const p=geo.attributes.position,c=geo.attributes.color;for(let i=0;i<p.count;i++){const t=Math.min(1,Math.max(0,(p.getY(i)-y0)/(y1-y0)));const r=Math.hypot(p.getX(i),p.getZ(i));const k=(lo+(1-lo)*t)*(.9+Math.random()*.2)*(.85+Math.min(.15,r*.06));c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}return geo}
+const softcap=(h,cap)=>h>0?cap*(1-Math.exp(-h/cap)):h;
+
+/* ---------------- shared builders ---------------- */
+let scene, CITY, ground; const U=[]; const lampLights=[];
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.72,metalness:.02,...o});
+const glow=new THREE.MeshStandardMaterial({color:0xffb347,emissive:0xff8a00,emissiveIntensity:2});
+const SKIN=[0xf1c7a0,0xd9a27a,0xb7835c,0x8d5a3b];let _pk=0;
+function person(color){const g=new THREE.Group();const skin=mat(SKIN[_pk++%4],{roughness:.6});const dark=mat(0x2b2f3a);const shirt=mat(color,{roughness:.6});
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.75,6,12),shirt);torso.position.y=1.55;g.add(torso);
+  for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,4,8),dark);leg.position.set(s*.19,.55,0);g.add(leg);
+    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.62,4,8),shirt);arm.position.set(s*.52,1.5,0);arm.rotation.z=s*.18;g.add(arm);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),skin);hand.position.set(s*.6,1.08,0);g.add(hand)}
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.2,10),skin);neck.position.y=2.12;g.add(neck);
+  for(const s of [-1,1]){const sh=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),shirt);sh.position.set(s*.4,1.92,0);g.add(sh);const fo=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.18,4,8),mat(0x1b1b1f));fo.rotation.x=Math.PI/2;fo.position.set(s*.19,.08,.08);g.add(fo)}
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.3,24,18),skin);head.scale.set(1,1.12,1.02);head.position.y=2.42;g.add(head);
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.05,.12,6),skin);nose.rotation.x=Math.PI/2;nose.position.set(0,2.4,.31);g.add(nose);
+  for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),mat(0x111111));e.position.set(s*.1,2.5,.27);g.add(e)}
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.335,18,10,0,Math.PI*2,0,Math.PI*.5),mat(0x2a1a10,{roughness:.9}));hair.position.y=2.42;hair.rotation.x=-.2;g.add(hair);
+  return g}
+function line(a,b,c=0x222222){return new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:c}))}
+function box(w,h,d,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);(parent||scene).add(m);return m}
+function cyl(r1,r2,h,c,x,y,z,parent,seg=16){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat(c));m.position.set(x,y,z);(parent||scene).add(m);return m}
+
+function B_bungee({x,z,dir=-1,legH=26,deck=22,tandem=false,roof=false,color=0xd94a2a}){
+  let base=CITY.H(x,z);
+  if(roof){box(16,20,16,0xbfb6a8,x,base+10,z);for(let i=0;i<4;i++)box(16.2,.6,16.2,0x8a8173,x,base+4+i*4.5,z);base+=20;legH=10}
+  for(const [dx,dz] of [[-2,-2],[2,-2],[-2,2],[2,2]])cyl(.35,.35,legH,0x7a7a7a,x+dx,base+legH/2,z+dz);
+  box(deck,.8,4,color,x+dir*(deck/2-2),base+legH,z);
+  box(deck,.25,.25,0xffffff,x+dir*(deck/2-2),base+legH+1.4,z+1.9);
+  const top=V(x+dir*(deck-2.5),base+legH,z);
+  const maxDrop=Math.max(12,(top.y-ground(top.x,top.z))*.8);
+  const crew=person(0x1f6fd1);crew.position.set(x,base+legH+.4,z-1);scene.add(crew);
+  const js=[person(0xe8302a)];if(tandem)js.push(person(0xffc400));js.forEach(j=>{j.rotation.z=Math.PI;scene.add(j)});
+  const rope=line(top,top.clone(),0xffd36b);scene.add(rope);
+  U.push((dt,t)=>{const c=(t*.33)%1;const d=c<.25?(c/.25)**2*maxDrop:maxDrop-.38*maxDrop*Math.abs(S((c-.25)*14))*Math.exp(-(c-.25)*5);
+    js.forEach((j,i)=>{j.position.set(top.x+(i?1.1:0),top.y-d-1,top.z);j.rotation.z=Math.PI+S(t*2+i)*.15});
+    rope.geometry.setFromPoints([top,V(top.x+(tandem?.55:0),top.y-d+.2,top.z)])});
+}
+function B_zipline({z,x1,x2,u1=14,u2=6,slide=false}){
+  const A=V(x1,CITY.H(x1,z)+u1,z),Bp=V(x2,CITY.H(x2,z)+u2,z);scene.add(line(A,Bp,0x222222));
+  cyl(.6,.8,u1,0x6b4a2b,A.x,A.y-u1/2,z,null,6);cyl(.6,.8,u2,0x6b4a2b,Bp.x,Bp.y-u2/2,z,null,6);
+  const r=person(0xffc400);scene.add(r);
+  U.push((dt,t)=>{const u=(t*.18)%1;const e=Math.min(1,u/.75);r.position.lerpVectors(A,Bp,e).add(V(0,-3.2-S(e*Math.PI)*2,0));if(slide&&u>.75){const f=(u-.75)/.25;r.position.y-=f*f*18}});
+}
+function B_rafts(xr,z0){const cols=[0xff7a1a,0xe8302a,0xffc400];const rs=[];
+  for(let i=0;i<4;i++){const r=new THREE.Group();const tm=mat(cols[i%3],{roughness:.45,metalness:.0});
+    for(const sx of [-1,1]){const t=new THREE.Mesh(new THREE.CapsuleGeometry(.48,5.6,8,18),tm);t.rotation.x=Math.PI/2;t.position.set(sx*1.25,.1,0);r.add(t)}
+    for(const sz of [-1,1]){const b=new THREE.Mesh(new THREE.TorusGeometry(1.25,.48,12,24,Math.PI),tm);b.rotation.x=Math.PI/2;b.rotation.z=sz>0?0:Math.PI;b.position.set(0,.1,sz*2.8);r.add(b)}
+    const fl=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,5.8),mat(0x2a2d33,{roughness:.8}));fl.position.y=-.25;r.add(fl);
+    for(let k=0;k<3;k++){const th=new THREE.Mesh(new THREE.CapsuleGeometry(.26,2,6,12),tm);th.rotation.z=Math.PI/2;th.position.set(0,.05,-1.8+k*1.8);r.add(th)}
+    const vest=mat(0xff5a1f,{roughness:.6}),helm=[0xffffff,0xe8302a,0x1f6fd1,0xffc400];
+    for(let k=0;k<6;k++){const side=k%2?1:-1,row=Math.floor(k/2);const p=person([0x1f6fd1,0xffffff,0x1f9d55,0x222222,0x8a2be2,0xff9f1a][k]);p.scale.setScalar(.5);
+      const v=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.55,6,12),vest);v.position.y=1.6;p.add(v);
+      const hm=new THREE.Mesh(new THREE.SphereGeometry(.36,16,10,0,Math.PI*2,0,Math.PI*.55),mat(helm[k%4],{roughness:.3}));hm.position.y=2.45;p.add(hm);
+      const pd=new THREE.Group();const sh=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,6),mat(0x222222));pd.add(sh);const bl=new THREE.Mesh(new THREE.BoxGeometry(.32,.75,.06),mat(0x111111));bl.position.y=-1.4;pd.add(bl);
+      pd.position.set(side*.7,1.3,0);pd.rotation.z=side*.55;p.add(pd);p.userData.pd=pd;
+      p.position.set(side*1.2,.15,-2+row*1.9);p.rotation.y=side*-.2;r.add(p)}
+    r.userData={z:z0+60-i*28,o:i%2?4:-4,ph:i};scene.add(r);rs.push(r)}
+  U.push((dt,t)=>rs.forEach(r=>{const u=r.userData;u.z+=4*dt;if(u.z>z0+120)u.z=z0-60;r.position.set(xr(u.z)+u.o,-.9+S(t*3+u.ph)*.25,u.z);r.rotation.y=Math.atan2(xr(u.z+2)-xr(u.z),2);r.rotation.z=S(t*2.2+u.ph)*.06;r.children.forEach(c=>{if(c.userData.pd)c.userData.pd.rotation.x=S(t*3.2+u.ph)*.7})}));
+}
+function canopy(color,motor=false){const g=new THREE.Group();
+  const c=new THREE.Mesh(new THREE.SphereGeometry(6,40,10,0,Math.PI*2,0,Math.PI*.22),mat(color,{side:THREE.DoubleSide}));c.scale.set(1.5,.9,.55);c.position.y=6;g.add(c);
+  const p=person(0x222222);p.scale.setScalar(.7);g.add(p);g.add(line(V(-4,5.5,0),V(0,1.8,0),0xeeeeee));g.add(line(V(4,5.5,0),V(0,1.8,0),0xeeeeee));
+  if(motor){const f=new THREE.Mesh(new THREE.TorusGeometry(1.4,.15,6,16),mat(0x333333));f.position.set(0,1.3,-1);g.add(f)}return g}
+function B_gliders({cx,cz,h=80,n=6,motor=false}){const cols=[0xe8302a,0xffc400,0x1f6fd1,0x1f9d55,0xff7a1a,0xb04bd6];const gs=[];
+  for(let i=0;i<n;i++){const g=canopy(cols[i%6],motor);g.userData={r:16+i*8,h:h+i*5,sp:.12+.04*i,ph:i*1.1};scene.add(g);gs.push(g)}
+  U.push((dt,t)=>gs.forEach(g=>{const u=g.userData,a=t*u.sp+u.ph;g.position.set(cx+C(a)*u.r,u.h+S(a*2)*3,cz+S(a)*u.r);g.rotation.y=-a;g.rotation.z=S(a)*.15}))}
+function B_aarti(xr,RH,z0){const bank=xr(z0)-RH;
+  for(let s=0;s<6;s++)box(4,1.2,46,0xe9dcc1,bank-2-s*4,-1.6+s*1.2,z0);
+  const tx=bank-30;box(9,7,9,0xf1e4c8,tx,9,z0);const sh=new THREE.Mesh(new THREE.ConeGeometry(4.8,10,8),mat(0xe07a2f));sh.position.set(tx,17.5,z0);scene.add(sh);
+  for(let i=0;i<16;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),glow);l.position.set(bank-4,.6,z0-20+i*2.7);scene.add(l)}
+  for(let i=0;i<3;i++){const pl=new THREE.PointLight(0xff9a3a,0,60,1.6);pl.position.set(bank-6,4,z0-14+i*14);scene.add(pl);lampLights.push(pl)}
+  const di=[];for(let i=0;i<70;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.3,6,4),glow);d.userData={z:z0-30+Math.random()*60,o:(Math.random()-.5)*2*(RH-1),sp:.8+Math.random()*1.4};scene.add(d);di.push(d)}
+  U.push(dt=>di.forEach(d=>{const u=d.userData;u.z+=u.sp*dt;if(u.z>z0+30)u.z=z0-30;d.position.set(xr(u.z)+u.o,-1.05,u.z)}))}
+function B_giantSwing({x,z,h=30}){const b=CITY.H(x,z);
+  for(const s of [-1,1]){const l=cyl(.5,.5,h+2,0x7a7a7a,x,b+h/2,z+s*5);l.rotation.x=s*.17}
+  box(.8,.8,11,0xd94a2a,x,b+h,z);const r=person(0xe8302a);scene.add(r);const top=V(x,b+h,z);const L=h-4;const rope=line(top,top,0xffd36b);scene.add(rope);
+  U.push((dt,t)=>{const a=1.15*S(t*1.25);const p=V(top.x+S(a)*L,top.y-C(a)*L,top.z);r.position.copy(p).add(V(0,-1,0));r.rotation.z=a;rope.geometry.setFromPoints([top,p])})}
+function B_skyCycle({z,x1,x2,u=22}){const A=V(x1,CITY.H(x1,z)+u,z),Bp=V(x2,CITY.H(x2,z)+u,z);scene.add(line(A,Bp,0x333333));
+  cyl(.7,.9,u,0x5a5a5a,A.x,A.y-u/2,z,null,6);cyl(.7,.9,u,0x5a5a5a,Bp.x,Bp.y-u/2,z,null,6);
+  const bike=new THREE.Group();for(const dx of [-1.2,1.2]){const w=new THREE.Mesh(new THREE.TorusGeometry(.8,.12,10,28),mat(0x222222));w.position.set(dx,-.9,0);bike.add(w)}
+  box(2.6,.15,.15,0xe8302a,0,-.5,0,bike);const p=person(0x1f6fd1);p.scale.setScalar(.8);p.position.y=-.4;bike.add(p);scene.add(bike);
+  U.push((dt,t)=>{const e=.5-.5*C(t*.35);bike.position.lerpVectors(A,Bp,e).add(V(0,-.2,0));bike.rotation.y=S(t*.35)>0?0:Math.PI})}
+function boat(color,len=4){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.ConeGeometry(1.2,len,4),mat(color));h.rotation.x=Math.PI/2;h.scale.set(1,1,.5);g.add(h);
+  const p=person(0x222222);p.scale.setScalar(.5);p.position.set(0,.2,.4);g.add(p);return g}
+function wake(){const w=new THREE.Mesh(new THREE.PlaneGeometry(1.8,9),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));w.rotation.x=-Math.PI/2;scene.add(w);return w}
+function B_jetskis({cx,cz,n=3}){const it=[];for(let i=0;i<n;i++){const g=boat([0xe8302a,0xffc400,0x1f9d55][i],3);scene.add(g);it.push({g,w:wake(),r:14+i*9,ph:i*2,sp:.6+i*.15})}
+  U.push((dt,t)=>it.forEach(o=>{const a=t*o.sp+o.ph;o.g.position.set(cx+C(a)*o.r,CITY.WY+.3+S(t*6+o.ph)*.15,cz+S(a)*o.r*.7);o.g.rotation.y=-a;
+    o.w.position.set(cx+C(a-.25)*o.r,CITY.WY+.05,cz+S(a-.25)*o.r*.7);o.w.rotation.z=-a+Math.PI/2}))}
+function B_speedboats({cx,cz}){const it=[0,1].map(i=>{const g=boat(i?0xffffff:0x1f6fd1,6);g.scale.setScalar(1.4);scene.add(g);return{g,w:wake(),ph:i*Math.PI}});
+  U.push((dt,t)=>it.forEach(o=>{const s=S(t*.25+o.ph),dir=C(t*.25+o.ph)>0;const x=cx+(o.ph?18:-18),z=cz+s*70;o.g.position.set(x,CITY.WY+.4,z);o.g.rotation.y=dir?Math.PI:0;o.w.position.set(x,CITY.WY+.05,z+(dir?-7:7))}))}
+function B_parasail({cx,cz,r=40}){const b=boat(0xffffff,6);b.scale.setScalar(1.3);scene.add(b);const w=wake();const ch=canopy(0xff7a1a);scene.add(ch);const rope=line(V(),V(),0xffffff);scene.add(rope);
+  U.push((dt,t)=>{const a=t*.18;const bp=V(cx+C(a)*r,CITY.WY+.4,cz+S(a)*r);b.position.copy(bp);b.rotation.y=-a;w.position.set(cx+C(a-.15)*r,CITY.WY+.05,cz+S(a-.15)*r);w.rotation.z=-a+Math.PI/2;
+    const cp=V(cx+C(a-.35)*r*1.05,CITY.WY+34+S(t)*2,cz+S(a-.35)*r*1.05);ch.position.copy(cp);ch.rotation.y=-a;rope.geometry.setFromPoints([bp,cp.clone().add(V(0,1.8,0))])})}
+function B_flyboard({x,z}){const col=new THREE.Mesh(new THREE.CylinderGeometry(.7,1.4,1,10),new THREE.MeshStandardMaterial({color:0xe8f6ff,transparent:true,opacity:.7,roughness:.1}));scene.add(col);
+  const p=person(0xe8302a);scene.add(p);const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,3.5,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,CITY.WY+.08,z);scene.add(ring);
+  U.push((dt,t)=>{const h=7+5*(.5+.5*S(t*.9));col.scale.y=h;col.position.set(x,CITY.WY+h/2,z);p.position.set(x+S(t*1.7)*.6,CITY.WY+h+.2,z);p.rotation.y=t*.8;ring.scale.setScalar(1+.2*S(t*5))})}
+function B_balloons({cx,cz,n=6}){const cols=[0xe8302a,0xffc400,0x1f6fd1,0xff7a1a,0x1f9d55,0xb04bd6];const bs=[];
+  for(let i=0;i<n;i++){const g=new THREE.Group();const e=new THREE.Mesh(new THREE.SphereGeometry(5,36,24),mat(cols[i]));e.scale.set(1,1.2,1);e.position.y=9;g.add(e);
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(5.05,5.05,1.6,36),mat(0xffffff));band.position.y=9;g.add(band);
+    box(2,1.4,2,0x7a5230,0,0,0,g);g.add(line(V(-1,.7,0),V(-3.5,5,0),0x333333));g.add(line(V(1,.7,0),V(3.5,5,0),0x333333));
+    g.userData={x:cx+(i-n/2)*16+Math.random()*6,z:cz+(Math.random()-.5)*50,h:30+i*9,ph:i};scene.add(g);bs.push(g)}
+  U.push((dt,t)=>bs.forEach(g=>{const u=g.userData;g.position.set(u.x+S(t*.1+u.ph)*8,u.h+S(t*.3+u.ph)*4,u.z+C(t*.08+u.ph)*6)}))}
+function stoneMat(base,rx,ry){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+  for(let r=0;r<8;r++){const off=r%2?16:0;for(let k=-1;k<9;k++){const l=(Math.random()-.5)*16;x.fillStyle=`rgba(${l>0?255:0},${l>0?240:0},${l>0?220:0},${Math.abs(l)/90})`;x.fillRect(k*32+off+1,r*32+1,30,30)}
+    x.fillStyle='rgba(80,50,20,.35)';x.fillRect(0,r*32,256,2);for(let k=0;k<9;k++)x.fillRect(k*32+off,r*32,2,32)}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.9})}
+function B_fort({x,z,w=70,d=46}){const y=CITY.H(x,z),sand=0xd9a066,red=0xc4774a;const wm=stoneMat('#d6a468',6,1),tm=stoneMat('#cf9c60',2,2);
+  const wall=(cx,cz,len,rot)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(len,8,3),wm);m.position.set(cx,y+4,cz);m.rotation.y=rot;scene.add(m);for(let i=-len/2+2;i<len/2;i+=4)box(1.6,1.6,3.2,sand,i,4.8,0,m)};
+  wall(x,z-d/2,w,0);wall(x,z+d/2,w,0);wall(x-w/2,z,d,Math.PI/2);wall(x+w/2,z,d,Math.PI/2);
+  const dome=(r,px,py,pz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,28,12,0,Math.PI*2,0,Math.PI/2),mat(red));m.position.set(px,py,pz);scene.add(m)};
+  for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.7,12,24),tm);t.position.set(x+dx*w/2,y+6,z+dz*d/2);scene.add(t);cyl(3.5,3.5,.6,sand,x+dx*w/2,y+12.2,z+dz*d/2,null,24);dome(2.6,x+dx*w/2,y+12.4,z+dz*d/2)}
+  const pm=facMat('#e2b070',5,2,false),pr=mat(0xd9a066);const pal=new THREE.Mesh(new THREE.BoxGeometry(30,14,20),[pm,pm,pr,pr,pm,pm]);pal.position.set(x,y+7,z);scene.add(pal);
+  box(31,.8,21,0xf0d9b0,x,y+14.4,z);const um=facMat('#e2b070',4,1,true);const up=new THREE.Mesh(new THREE.BoxGeometry(24,5,14),[um,um,pr,pr,um,um]);up.position.set(x,y+17.3,z);scene.add(up);
+  for(const dx of [-9,0,9])chhatri(x+dx,y+19.8,z,1.1,red)}
+function facadeTex(base,dense){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+  x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,0,256,10);x.fillRect(0,124,256,8);
+  const n=dense?4:2,w=256/n;for(let r=0;r<2;r++)for(let k=0;k<n;k++){const cx=k*w+w/2,top=r*128+(dense?26:34),ww=w*(dense?.5:.42),hh=dense?78:70;
+    x.fillStyle='#f6e7d6';x.beginPath();x.moveTo(cx-ww/2-5,top+hh+5);x.lineTo(cx-ww/2-5,top+ww/2);x.arc(cx,top+ww/2,ww/2+5,Math.PI,0);x.lineTo(cx+ww/2+5,top+hh+5);x.fill();
+    x.fillStyle=dense?'#5a2a22':'#3b2a2a';x.beginPath();x.moveTo(cx-ww/2,top+hh);x.lineTo(cx-ww/2,top+ww/2);x.arc(cx,top+ww/2,ww/2,Math.PI,0);x.lineTo(cx+ww/2,top+hh);x.fill();
+    if(dense){x.fillStyle='#f6e7d6';x.fillRect(cx-ww/2-8,top+hh+4,ww+16,6)}}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+const _fac={};function facMat(base,rx,ry,dense){const k=base+rx+'_'+ry+dense;if(!_fac[k]){const t=facadeTex(base,dense);t.repeat.set(rx,ry);_fac[k]=new THREE.MeshStandardMaterial({map:t,roughness:.85})}return _fac[k]}
+function chhatri(x,y,z,s=1,col=0xe39a86){const g=new THREE.Group();for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])cyl(.18*s,.18*s,1.6*s,0xf3e3d0,a*.8*s,.8*s,b*.8*s,g,8);
+  box(2.2*s,.25*s,2.2*s,col,0,1.7*s,0,g);const d=new THREE.Mesh(new THREE.SphereGeometry(1*s,20,10,0,Math.PI*2,0,Math.PI/2),mat(col));d.position.y=1.8*s;g.add(d);
+  const f=new THREE.Mesh(new THREE.ConeGeometry(.15*s,.6*s,8),mat(0xd9a441,{metalness:.6,roughness:.3}));f.position.y=3*s;g.add(f);g.position.set(x,y,z);scene.add(g)}
+function B_pinkCity({cx,cz}){const pk=['#e39a86','#d98a74','#eaa892','#cf7f6a'];const roofC=0xc98a72;
+  for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){if(i===0||j===0)continue;const fl=1+Math.floor(Math.random()*3),h=fl*3.6,x=cx+i*11,z=cz+j*11,y=CITY.H(x,z);
+    const fm=facMat(pk[(i*7+j)&3],2,fl,false),rm=mat(roofC);const b=new THREE.Mesh(new THREE.BoxGeometry(8,h,8),[fm,fm,rm,rm,fm,fm]);b.position.set(x,y+h/2,z);scene.add(b);
+    box(8.4,.6,8.4,0xf0d9c4,x,y+h+.3,z);if(Math.random()<.3)chhatri(x+2,y+h+.6,z+2,.8)}
+  /* Hawa-Mahal style palace: tiers of dense jharokha windows */
+  const fx=cx-14,fz=cz+6,by=CITY.H(fx,fz);
+  for(let k=0;k<5;k++){const w=20-k*3.2,h=5;const m=facMat('#e0785e',Math.max(2,Math.round(w/3)),1,true),rm=mat(0xd06c52);
+    const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,5),[m,m,rm,rm,m,m]);b.position.set(fx,by+2.5+k*5,fz);scene.add(b);
+    for(let q=-1;q<=1;q+=2)chhatri(fx+q*(w/2-1),by+5+k*5,fz+1.5,.55,0xe0785e)}
+  chhatri(fx,by+25,fz,1.1,0xe0785e);
+  const tk=[];for(let i=0;i<6;i++){const g=new THREE.Group();box(2,1.6,3,i%2?0x1f9d55:0xffc400,0,1.3,0,g);box(2.2,.3,3.4,0x222222,0,2.35,-.2,g);
+    for(const [dx,dz] of [[-.9,1],[.9,1],[0,-1.3]]){const w=cyl(.38,.38,.3,0x222222,dx,.4,dz,g,14);w.rotation.z=Math.PI/2}g.userData={ph:i/6,ax:i%2};scene.add(g);tk.push(g)}
+  U.push((dt,t)=>tk.forEach(g=>{const u=g.userData;const s=((t*.05+u.ph)%1)*120-60;if(u.ax){g.position.set(cx+s,CITY.H(cx+s,cz)+.1,cz);g.rotation.y=Math.PI/2}else{g.position.set(cx,CITY.H(cx,cz+s)+.1,cz+s);g.rotation.y=0}}))}
+function B_safari({x,z}){const y=CITY.H(x,z);
+  for(let i=0;i<7;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(3+Math.random()*4,0),mat(i%2?0x9a7d5a:0x7d6650));r.position.set(x+(Math.random()-.5)*16,y+1.5,z+(Math.random()-.5)*12);scene.add(r)}
+  const lp=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.9,3,8,16),mat(0xd9a441));body.rotation.z=Math.PI/2;lp.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.8,20,14),mat(0xd9a441));head.position.set(2.4,.5,0);lp.add(head);
+  for(let k=0;k<8;k++){const sp=new THREE.Mesh(new THREE.SphereGeometry(.2,6,4),mat(0x3a2a1a));sp.position.set(-1.6+k*.45,.75,(k%2-.5)*.9);lp.add(sp)}
+  const tail=cyl(.15,.1,3,0xd9a441,-2.8,-.2,0,lp,5);tail.rotation.z=1.2;lp.position.set(x,y+7.2,z);scene.add(lp);
+  const jeep=new THREE.Group();box(4,1.6,2.6,0x3f6b2f,0,1.3,0,jeep);box(2,1.2,2.4,0x3f6b2f,-.6,2.6,0,jeep);
+  for(const [dx,dz] of [[-1.4,-1.3],[1.4,-1.3],[-1.4,1.3],[1.4,1.3]]){const w=cyl(.6,.6,.4,0x222222,dx,.6,dz,jeep,10);w.rotation.x=Math.PI/2}
+  for(let k=0;k<3;k++){const p=person([0xffffff,0x1f6fd1,0xe8302a][k]);p.scale.setScalar(.55);p.position.set(-1+k*.9,2,0);jeep.add(p)}scene.add(jeep);
+  U.push((dt,t)=>{const a=t*.15,jx=x+C(a)*26,jz=z+S(a)*20;jeep.position.set(jx,CITY.H(jx,jz),jz);jeep.rotation.y=-a-Math.PI/2;head.rotation.y=S(t*.6)*.5;lp.rotation.y=S(t*.2)*.15})}
+function B_elephant({x,z}){const g=new THREE.Group(),grey=0x8d8d8d;
+  const body=new THREE.Mesh(new THREE.SphereGeometry(3,32,20),mat(grey));body.scale.set(1.5,1.05,1);body.position.y=5;g.add(body);
+  const legs=[];for(const [dx,dz] of [[-2.6,-1.4],[2.6,-1.4],[-2.6,1.4],[2.6,1.4]])legs.push(cyl(.8,.8,3.5,grey,dx,1.75,dz,g));
+  const head=new THREE.Mesh(new THREE.SphereGeometry(2,28,18),mat(grey));head.position.set(5,6,0);g.add(head);
+  const trunk=cyl(.6,.3,4.5,grey,6.6,3.6,0,g,6);trunk.rotation.z=.25;
+  for(const s of [-1,1]){const ear=new THREE.Mesh(new THREE.CircleGeometry(1.8,10),mat(0x9a8f8f,{side:THREE.DoubleSide}));ear.position.set(4.3,6.3,s*1.9);ear.rotation.y=s*.4;g.add(ear)}
+  box(5,.4,6.4,0xc0262c,0,8,0,g);box(4,.3,5,0xffc400,0,8.25,0,g);const r=person(0xffffff);r.scale.setScalar(.8);r.position.set(.5,8.3,0);g.add(r);scene.add(g);
+  U.push((dt,t)=>{const px=x-40+((t*.04)%1)*80;g.position.set(px,CITY.H(px,z),z);legs.forEach((l,i)=>l.rotation.z=S(t*3+i*Math.PI/2)*.25);trunk.rotation.z=.25+S(t*1.3)*.15})}
+const props=[];
+function plane(){const g=new THREE.Group();const white=mat(0xf4f4f6,{roughness:.35,metalness:.15}),redm=mat(0xe8302a,{roughness:.4});
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.35,11,10,20),white);body.rotation.z=Math.PI/2;g.add(body);
+  box(10,.32,2.76,0xe8302a,-.4,-.25,0,g);
+  const glass=mat(0x223344,{roughness:.1,metalness:.6});for(let k=-3;k<=3;k++){const w=new THREE.Mesh(new THREE.BoxGeometry(.7,.5,2.76),glass);w.position.set(k*1.3,.45,0);g.add(w)}
+  const wsh=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,10,0,Math.PI,0,Math.PI/2),glass);wsh.rotation.z=-Math.PI/2;wsh.position.set(5.6,.5,0);g.add(wsh);
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(2.6,.22,22),white);wing.position.set(.6,1.25,0);g.add(wing);for(const s of [-1,1]){const tip=new THREE.Mesh(new THREE.BoxGeometry(2.6,.24,1.2),redm);tip.position.set(.6,1.25,s*11.4);g.add(tip);const st=cyl(.08,.08,2,0x999999,.6,0,s*3.5,g,6);st.rotation.x=s*.5}
+  box(2,.18,7,0xf4f4f6,-6.6,.6,0,g);const fin=new THREE.Mesh(new THREE.BoxGeometry(2.2,3,.2),redm);fin.position.set(-6.9,2,0);fin.rotation.z=-.25;g.add(fin);
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.7,1.2,16),mat(0x333333,{metalness:.5,roughness:.4}));nose.rotation.z=-Math.PI/2;nose.position.x=7.4;g.add(nose);
+  const prop=new THREE.Group();box(.1,4.2,.35,0x222222,0,0,0,prop);prop.position.x=7.9;g.add(prop);props.push(prop);
+  for(const [px,pz] of [[3,-1.6],[3,1.6],[-4.6,0]]){cyl(.07,.07,1.3,0x555555,px,-1.7,pz,g,6);const w=cyl(.4,.4,.3,0x222222,px,-2.4,pz,g,16);w.rotation.x=Math.PI/2}
+  U.push((dt,t)=>{prop.rotation.x=t*40});return g}
+function B_skydive({stage,cx,cz}){
+  if(stage==='takeoff'){const y=CITY.H(cx,cz);box(16,.3,180,0x555555,cx,y+.15,cz);for(let i=-80;i<=80;i+=12)box(.6,.32,5,0xffffff,cx,y+.18,cz+i);
+    const p=plane();p.rotation.y=Math.PI/2;scene.add(p);const hg=new THREE.Mesh(new THREE.CylinderGeometry(9,9,22,24,1,false,0,Math.PI),mat(0xc9ccd0,{metalness:.5,roughness:.45}));hg.rotation.z=Math.PI/2;hg.rotation.y=Math.PI/2;hg.position.set(cx+24,y,cz+60);scene.add(hg);
+    U.push((dt,t)=>{const u=(t*.07)%1;const lift=Math.max(0,u-.45)*120;p.position.set(cx,y+2.6+lift*lift*.02,cz+80-u*220);p.rotation.z=0;p.rotation.x=0;p.rotation.y=Math.PI/2})}
+  if(stage==='climb'){const p=plane();p.scale.setScalar(1.5);scene.add(p);U.push((dt,t)=>{const a=t*.16;p.position.set(cx+C(a)*30,148+S(a*2)*3,cz+S(a)*22);p.rotation.set(0,-a-Math.PI/2,-.3)})}
+  if(stage==='freefall'){const ds=[];for(let i=0;i<3;i++){const g=new THREE.Group();const a=person(0x1f6fd1),b=person(i%2?0xe8302a:0xffc400);a.rotation.x=b.rotation.x=Math.PI/2;b.position.y=1.1;g.add(a);g.add(b);g.userData={ph:i/3,o:(i-1)*14};scene.add(g);ds.push(g)}
+    U.push((dt,t)=>ds.forEach(g=>{const u=((t*.12)+g.userData.ph)%1;g.position.set(cx+g.userData.o,170-u*110,cz+S(t+g.userData.ph*6)*4);g.rotation.y=t*.6}))}
+  if(stage==='canopy')B_gliders({cx,cz,h:60,n:5});
+  if(stage==='landing'){const y=CITY.H(cx,cz);const tg=new THREE.Mesh(new THREE.RingGeometry(4,7,24),new THREE.MeshBasicMaterial({color:0xe8302a,side:THREE.DoubleSide}));tg.rotation.x=-Math.PI/2;tg.position.set(cx,y+.2,cz);scene.add(tg);
+    for(let i=0;i<5;i++){const p=person([0x1f6fd1,0xe8302a,0xffc400,0x1f9d55,0xffffff][i]);p.position.set(cx-10+i*4,y,cz+12);scene.add(p)}
+    const ch=canopy(0xffc400);scene.add(ch);U.push((dt,t)=>{const u=(t*.1)%1;ch.position.set(cx+(1-u)*30,y+2+(1-u)*45,cz-(1-u)*20)})}}
+function B_houses({cx,cz,n=40,spread=60}){const cs=[0xf2e6d0,0xd98a74,0x9fc4e0,0xf1d17a];for(let i=0;i<n;i++){const x=cx+(Math.random()-.5)*spread,z=cz+(Math.random()-.5)*spread*1.6,y=CITY.H(x,z);
+  const h=3+Math.random()*3;box(5,h,5,cs[i%4],x,y+h/2,z);const r=new THREE.Mesh(new THREE.ConeGeometry(4,2.4,4),mat(0x8a3b2a));r.rotation.y=Math.PI/4;r.position.set(x,y+h+1.2,z);scene.add(r)}}
+
+/* =====================================================================
+   CITIES  (activity names copied from bucketlistt.com destination pages)
+   ===================================================================== */
+const rxR=z=>22*S(z/70)+8*S(z/23);
+const rxC=z=>30*S(z/90)+10*S(z/31);
+const xvM=z=>25*S(z/80);
+const noise=(x,z)=>6*S(x*.05+z*.03)+4*S(z*.08-x*.02)+2.5*S(x*.17)*C(z*.13);
+
+const CITIES={
+ rishikesh:{name:'Rishikesh',tag:'River valley',blurb:'The Ganga, bungee over the gorge, and the evening Aarti.',url:'https://www.bucketlistt.com/destination/rishikesh',
+  art:['#9fd0ff','#2f8f9d','#3f6b2f'],water:true,WY:-1.3,waterColor:0x15675f,river:rxR,RH:13,
+  H(x,z){const d=Math.abs(x-rxR(z));if(d<13)return -3;const t=d-13;let h=Math.pow(t,1.25)*.55+noise(x,z);h*=Math.min(t/12,1);return softcap(h,140)-3},
+  bands:[[0.5,'#d8c391'],[22,'#6a9a43'],[62,'#3f6b2f'],[95,'#857a6c'],[999,'#f4f4f4']],
+  trees:{n:1800,kind:'cone',ok:(x,z,y)=>Math.abs(x-rxR(z))>18&&y>1&&y<58,avoid:[[rxR(180)+19,180,14]]},
+  introX:rxR(400),finaleX:rxR(-500),
+  stops:[
+   {id:'rafting',act:'12 KM - River Rafting',n:'01 · River rafting',t:'Raft the Ganga',d:'One raft, white water, and your whole squad screaming the same word.',at:V(rxR(352),0,352),cam:[-22,20,48],build:()=>B_rafts(rxR,352)},
+   {id:'bungee',act:'Splash Bungee (109M)',n:'02 · Bungee',t:'The Jump',d:'Three seconds of free fall. The story you will still be telling in ten years.',at:V(rxR(180)+6,22,180),cam:[-40,20,40],build:()=>B_bungee({x:rxR(180)+19,z:180})},
+   {id:'zipline',act:'Zipline over Ganga (800M)',n:'03 · Zipline',t:'Cross it flying',d:'Strap in, let go, and cross the Ganga the fast way.',at:V(rxR(20),24,20),cam:[6,8,54],build:()=>B_zipline({z:20,x1:rxR(20)-46,x2:rxR(20)+46})},
+   {id:'paramotoring',act:'Paramotoring- Mini kitty hawk flight',n:'04 · Paramotoring',t:'Above it all',d:'See the valley the way the birds do, with a motor on your back.',at:V(rxR(-160),88,-165),cam:[30,-20,86],build:()=>B_gliders({cx:rxR(-160),cz:-160,h:78,motor:true})},
+   {id:'aarti',act:'Front Row Seats at Ganga Aarti (Triveni ghat)',n:'05 · Ganga Aarti',t:'Lamps on the water',d:'When the day is done, the whole river glows. The calm after the chaos.',at:V(rxR(-330)-18,3,-334),cam:[36,10,44],build:()=>B_aarti(rxR,13,-330)}]},
+ tehri:{name:'Tehri',tag:'Lake & water sports',blurb:'A giant Himalayan lake: jet skis, flyboards and parasailing.',url:'https://www.bucketlistt.com/destination/tehri',
+  art:['#bfe3ff','#1f7fa8','#5d8a45'],water:true,WY:-1.3,waterColor:0x135d80,
+  H(x,z){const xc=15*S(z/90),w=115+30*S(z/70)+15*S(z/27);const d=Math.abs(x-xc)-w;if(d<0)return -9;let h=Math.pow(d,1.2)*.5+noise(x,z)*1.1;h*=Math.min(d/15,1);return softcap(h,150)-3},
+  bands:[[0,'#c9b07a'],[20,'#6f9a4a'],[60,'#4a7238'],[100,'#857a6c'],[999,'#f4f4f4']],
+  trees:{n:1500,kind:'cone',ok:(x,z,y)=>y>2&&y<70},
+  introX:0,finaleX:0,
+  extra(){const z=-560;box(320,26,10,0xb8b4ac,0,8,z);box(320,2,12,0x8f8a80,0,21.5,z);for(let i=-150;i<=150;i+=20)box(1,1.5,1,0xffffff,i,23,z-6)},
+  stops:[
+   {id:'jetski',act:'Jet Ski',n:'01 · Jet ski',t:'Own the lake',d:'Full throttle across a Himalayan lake, spray in your face.',at:V(-20,0,370),cam:[-10,18,52],build:()=>B_jetskis({cx:-20,cz:370})},
+   {id:'parasailing',act:'Parasailing',n:'02 · Parasailing',t:'Pulled into the sky',d:'A boat below, a parachute above, and the whole lake under your feet.',at:V(20,20,190),cam:[-30,10,70],build:()=>B_parasail({cx:20,cz:190})},
+   {id:'flyboard',act:'Flyboard (10 Minutes)',n:'03 · Flyboard',t:'Stand on water',d:'A jet of water lifts you up. Your squad will film every fall.',at:V(10,6,10),cam:[18,6,34],build:()=>B_flyboard({x:10,z:10})},
+   {id:'speedboat',act:'Speed Boat Ride (15 Minutes)',n:'04 · Speed boat',t:'Faster, faster',d:'Everyone in one boat, everyone holding on.',at:V(0,0,-190),cam:[-40,16,60],build:()=>B_speedboats({cx:0,cz:-190})},
+   {id:'paragliding',act:'Paragliding',n:'05 · Paragliding',t:'Glide over the lake',d:'Hills on every side, water below, and nothing but air in between.',at:V(-40,80,-380),cam:[40,-20,90],build:()=>B_gliders({cx:-40,cz:-380,h:70})}]},
+ mussoorie:{name:'Mussoorie',tag:'Mountains',blurb:'The Queen of the Hills: snow peaks, ridges and cliff-top thrills.',url:'https://www.bucketlistt.com/destination/mussoorie',
+  art:['#cfe6ff','#e9eef5','#3d6a33'],water:false,
+  H(x,z){const d=Math.abs(x-xvM(z));const h=10+Math.pow(d,1.28)*.42+(14*S(x*.035+z*.02)+8*S(z*.05-x*.03)+4*S(x*.12)*C(z*.1))*(.35+Math.min(d/40,1));return softcap(h,175)},
+  bands:[[14,'#7aa04f'],[45,'#4d7a3a'],[85,'#3d6a33'],[118,'#8a8172'],[999,'#f5f7fa']],
+  trees:{n:2000,kind:'cone',ok:(x,z,y)=>y>8&&y<95,avoid:[[xvM(190)+26,190,14],[xvM(0)-30,0,14]]},
+  introX:xvM(400),finaleX:xvM(-500),
+  extra(){B_houses({cx:-95,cz:-40,n:50,spread:50});B_houses({cx:90,cz:120,n:30,spread:40})},
+  stops:[
+   {id:'paragliding',act:'Paragliding (High Fly: 5–15 Minutes)',n:'01 · Paragliding',t:'Jump off a mountain',d:'Run, lift off, and float over the Himalayan valley.',at:V(xvM(380),70,370),cam:[-35,-5,80],build:()=>B_gliders({cx:xvM(380),cz:370,h:62})},
+   {id:'bungee',act:'Bungee Jump (60 meter)',n:'02 · Bungee',t:'Off the edge',d:'A cliff, a rope, and the valley waiting below.',at:V(xvM(190)+10,35,190),cam:[-38,14,42],build:()=>B_bungee({x:xvM(190)+26,z:190,legH:14})},
+   {id:'giantswing',act:'Giant Swing (105 Ft) – HighFly Adventure Park',n:'03 · Giant swing',t:'Swing over nothing',d:'Pulled back, let go, and swung out over the hills.',at:V(xvM(0)-24,40,0),cam:[34,10,46],build:()=>B_giantSwing({x:xvM(0)-30,z:0,h:28})},
+   {id:'zipline',act:'Zipline (600 M) – HighFly Adventure Park',n:'04 · Zipline',t:'Ridge to ridge',d:'Fly across the valley from one hill to the next.',at:V(xvM(-190),40,-190),cam:[8,10,60],build:()=>B_zipline({z:-190,x1:xvM(-190)-50,x2:xvM(-190)+50,u1:16,u2:8})},
+   {id:'skycycling',act:'Sky Cycling – Kanatal Outdoor Adventure',n:'05 · Sky cycling',t:'Pedal in the sky',d:'A bicycle on a wire, high above the trees. Do not look down.',at:V(xvM(-380),45,-380),cam:[-8,10,46],build:()=>B_skyCycle({z:-380,x1:xvM(-380)-40,x2:xvM(-380)+40,u:26})}]},
+ jaipur:{name:'Jaipur',tag:'Desert & forts',blurb:'Hot air balloons, leopards, forts and the Pink City.',url:'https://www.bucketlistt.com/destination/jaipur',
+  art:['#ffd39a','#e3a46b','#d98a74'],water:false,
+  H(x,z){let h=2+2.5*S(x*.03+z*.02)+1.5*S(z*.05)+1.2*S(x*.11+z*.07);h+=Math.exp(-(((x+130)/40)**2))*(45+12*S(z/40));h+=Math.exp(-(((x-175)/45)**2))*30;h+=Math.exp(-((x+60)**2+(z-190)**2)/1500)*14;return h},
+  bands:[[6,'#e3c58e'],[18,'#d2ab6c'],[34,'#a9825a'],[999,'#8a6f55']],
+  trees:{n:500,kind:'round',ok:(x,z,y)=>y<14&&!(Math.abs(x-30)<75&&Math.abs(z+190)<75)&&Math.random()<.6},
+  introX:0,finaleX:-20,
+  stops:[
+   {id:'balloon',act:'Hot Air Balloon - Indian Adult',n:'01 · Hot air balloon',t:'Sunrise from a basket',d:'Float over the desert as the sun comes up over the Aravallis.',at:V(0,40,370),cam:[-30,10,80],build:()=>B_balloons({cx:0,cz:360})},
+   {id:'leopard',act:'Indian guest - Jhalana Leopard Safari',n:'02 · Leopard safari',t:'Spot the leopard',d:'An open gypsy, rocky hills, and a leopard watching you first.',at:V(-60,10,190),cam:[30,16,44],build:()=>B_safari({x:-60,z:190})},
+   {id:'heritage',act:'Private Full-Day Jaipur Heritage Tour',n:'03 · Heritage tour',t:'Forts on the hills',d:'Walk the walls the kings built, high above the city.',at:V(-125,50,0),cam:[70,14,40],build:()=>B_fort({x:-125,z:0})},
+   {id:'tuktuk',act:'Jaipur Tuk-Tuk Ride - Full day',n:'04 · Tuk-tuk ride',t:'The Pink City',d:'Squeeze the squad into a tuk-tuk and do the whole city in a day.',at:V(30,4,-190),cam:[-20,30,60],build:()=>B_pinkCity({cx:30,cz:-190})},
+   {id:'elephant',act:'Short Ride - Hathi Gaon Elephant Ride',n:'05 · Hathi Gaon',t:'A slow, tall ride',d:'Climb up and see the village from an elephant’s back.',at:V(-30,6,-380),cam:[16,10,40],build:()=>B_elephant({x:-30,z:-380})}]},
+ mountabu:{name:'Mount Abu',tag:'Aravalli hills · skydiving',blurb:'Rajasthan’s hill station, and a tandem skydive over it.',url:'https://www.bucketlistt.com/destination/mount-abu',
+  art:['#a9d6ff','#8fb36a','#8d7b5f'],water:true,WY:-1.3,waterColor:0x1d5a66,
+  H(x,z){let h=20+10*S(x*.02+z*.015)+7*S(z*.04-x*.03)+3*S(x*.1)*C(z*.09)+Math.max(0,Math.abs(x)-120)*.5;
+    const a=Math.max(0,1-Math.max(Math.abs(x)/30,Math.abs(z-380)/110));const fa=Math.min(1,a*3);h=h*(1-fa)+15*fa;
+    const lz=Math.max(0,1-Math.hypot(x+20,z+380)/40);h=h*(1-lz)+16*lz;
+    const l=Math.hypot(x-70,z+400);if(l<48)h=Math.min(h,-8+l*.2);else if(l<70)h=Math.min(h,-3+(l-48)*1.1);return softcap(h,120)},
+  bands:[[0,'#c9b07a'],[18,'#a8b06a'],[28,'#7f9a4c'],[44,'#8d7b5f'],[999,'#7a6a58']],
+  trees:{n:1100,kind:'round',ok:(x,z,y)=>y>2&&!(Math.abs(x)<34&&Math.abs(z-380)<120)&&Math.hypot(x+20,z+380)>45},
+  introX:0,finaleX:20,
+  stops:[
+   {id:'takeoff',act:'Tandem Skydive + Handcam Video',n:'01 · Gear up',t:'Wheels up',d:'Harness on, instructor strapped to your back, plane rolling down the strip.',at:V(0,16,360),cam:[-34,14,60],build:()=>B_skydive({stage:'takeoff',cx:0,cz:380})},
+   {id:'climb',act:'Tandem Skydive',n:'02 · The climb',t:'The door opens',d:'The plane climbs, the door slides open, and the wind gets very loud.',at:V(0,150,190),cam:[-20,-10,110],build:()=>B_skydive({stage:'climb',cx:0,cz:190})},
+   {id:'freefall',act:'Tandem Skydive + Outside Cameraman',n:'03 · Free fall',t:'Free fall',d:'You jump. For a few seconds there is nothing but sky.',at:V(0,120,0),cam:[0,-6,70],build:()=>B_skydive({stage:'freefall',cx:0,cz:0})},
+   {id:'canopy',act:'Tandem Skydive',n:'04 · Canopy',t:'Parachute open',d:'A tug, a pop, and suddenly it is quiet. The Aravallis spread out below.',at:V(0,65,-190),cam:[30,-8,80],build:()=>B_skydive({stage:'canopy',cx:0,cz:-190})},
+   {id:'landing',act:'Tandem Skydive + Handcam Video',n:'05 · Landing',t:'Feet on the ground',d:'Land near the lake, grab your handcam video, and hug your squad.',at:V(-20,18,-380),cam:[26,16,44],build:()=>B_skydive({stage:'landing',cx:-20,cz:-380})}]},
+ corbett:{name:'Jim Corbett',tag:'Jungle & gorge',blurb:'Dense jungle, a river gorge, and some of the highest bungees you can book.',url:'https://www.bucketlistt.com/destination/jim-corbett',
+  art:['#b9e0c0','#2c5a24','#3a7f8a'],water:true,WY:-1.3,waterColor:0x16594c,river:rxC,RH:16,
+  H(x,z){const d=Math.abs(x-rxC(z));if(d<16)return -3;const t=d-16;let h=Math.pow(t,1.22)*.62+noise(x,z)*.9;h*=Math.min(t/8,1);return softcap(h,130)-3},
+  bands:[[0.5,'#bfae7e'],[20,'#3f7a2f'],[60,'#2c5a24'],[95,'#5f6b4a'],[999,'#857a6c']],
+  trees:{n:2600,kind:'mix',ok:(x,z,y)=>Math.abs(x-rxC(z))>20&&y>1&&y<85,avoid:[[rxC(380)+26,380,14],[rxC(190)-26,190,14],[rxC(0)+34,0,14],[rxC(-380)+26,-380,16]]},
+  introX:rxC(400),finaleX:rxC(-500),
+  stops:[
+   {id:'bungee147',act:'Bungy Jump - 147 m',n:'01 · Bungy jump',t:'The big one',d:'One of the tallest jumps you can book. Over the gorge, into the jungle air.',at:V(rxC(380)+8,30,380),cam:[-44,18,44],build:()=>B_bungee({x:rxC(380)+26,z:380,legH:40,deck:26})},
+   {id:'tandem',act:'Tandem Bungee/Couple Bungee 101 m',n:'02 · Tandem bungee',t:'Jump together',d:'Two people, one rope. Pick your bravest friend, or the one who keeps backing out.',at:V(rxC(190)-8,26,190),cam:[42,16,42],build:()=>B_bungee({x:rxC(190)-26,z:190,dir:1,legH:32,tandem:true,color:0xffc400})},
+   {id:'giantswing',act:'127M Giant swing (with video)',n:'03 · Giant swing',t:'Swing the gorge',d:'Dropped from the top, then swung right across the valley.',at:V(rxC(0)+30,32,0),cam:[-40,10,46],build:()=>B_giantSwing({x:rxC(0)+34,z:0,h:32})},
+   {id:'slidejump',act:'Slide & Jump - 105m',n:'04 · Slide & jump',t:'Slide, then drop',d:'Zip across the gorge, then the line lets go.',at:V(rxC(-190),26,-190),cam:[6,8,56],build:()=>B_zipline({z:-190,x1:rxC(-190)-50,x2:rxC(-190)+50,u1:22,u2:12,slide:true})},
+   {id:'rooftop',act:'Roof top Bungee- 104 m',n:'05 · Roof-top bungee',t:'Off the roof',d:'A building on the cliff edge, and a jump straight off its roof.',at:V(rxC(-380)+10,30,-380),cam:[-40,14,42],build:()=>B_bungee({x:rxC(-380)+26,z:-380,roof:true})}]}
+};
+
+/* ---------------- city picker ---------------- */
+const cityId=new URLSearchParams(location.search).get('city');
+const picker=document.getElementById('picker'),pclose=document.getElementById('pclose');
+const ART={rishikesh:['M0,170 L60,90 L110,150 L150,70 L200,160 L260,80 L320,170 L320,240 L0,240Z','<path d="M140,240 Q160,200 150,175 Q170,200 190,240Z" fill="#2f8f9d"/>'],
+  tehri:['M0,150 L50,90 L100,140 L140,100 L180,150 L240,80 L320,150 L320,240 L0,240Z','<rect x="0" y="172" width="320" height="68" fill="#1f7fa8"/><path d="M60,190 l14,0 l-4,4 l-10,0z" fill="#e8302a"/>'],
+  mussoorie:['M0,180 L50,110 L90,140 L150,40 L200,130 L250,70 L320,160 L320,240 L0,240Z','<path d="M150,40 L132,75 L168,75Z" fill="#fff"/><path d="M250,70 L238,92 L262,92Z" fill="#fff"/>'],
+  jaipur:['M0,190 Q80,170 160,185 T320,180 L320,240 L0,240Z','<rect x="40" y="150" width="70" height="30" fill="#c4774a"/><rect x="50" y="138" width="12" height="14" fill="#c4774a"/><rect x="88" y="138" width="12" height="14" fill="#c4774a"/><circle cx="240" cy="70" r="16" fill="#e8302a"/><rect x="236" y="86" width="8" height="6" fill="#7a5230"/>'],
+  mountabu:['M0,170 Q60,130 120,160 T240,140 T320,160 L320,240 L0,240Z','<path d="M200,60 l40,0 l-6,6 l-34,0z" fill="#fff"/><path d="M120,100 q14,-14 28,0" stroke="#ffc400" stroke-width="5" fill="none"/>'],
+  corbett:['M0,150 L40,110 L80,140 L130,95 L170,140 L230,100 L320,150 L320,240 L0,240Z','<path d="M150,240 Q170,190 160,150 Q180,190 200,240Z" fill="#3a7f8a"/><rect x="200" y="70" width="4" height="90" fill="#555"/>']};
+const PHOTOS={"rishikesh": [{"f": "rishikesh-0-3fbfd5.jpg", "cap": "River rafting on the Ganga", "ex": null, "by": "Daniel Echeverri", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Rafting_in_the_Ganga,_Rishikesh.jpg"}, {"f": "rishikesh-2-ded5d5.jpg", "cap": "Rafting the rapids", "ex": null, "by": "Cordavida", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Rishikesh_-_Rafting_%26_Fun_In_Ganga.JPG"}, {"f": "rishikesh-4-66f758.jpg", "cap": "Ganga Aarti, Triveni Ghat", "ex": null, "by": "Bhuvi Uniyal", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Ganga_Arti_At_Triveni_Ghat_In_Rishikesh.jpg"}], "tehri": [{"f": "tehri-4-fc5e8c.jpg", "cap": "Paragliding over Tehri Lake", "ex": null, "by": "Chandraveerrawat", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:In_air_tehri_lake_paragliding.jpg"}, {"f": "tehri-4-792f3e.jpg", "cap": "Paragliding above the lake", "ex": null, "by": "Chandraveerrawat", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Above_tehri_lake_360_view_of_paragliding.jpg"}, {"f": "tehri-0-eb50fb.jpg", "cap": "Tehri Lake: home of the water sports", "ex": null, "by": "PahadiBhulli", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Tehri_Lake.jpg"}], "mussoorie": [{"f": "mussoorie-sky.jpg", "cap": "Sky cycling", "ex": "Example photo: Andhra Pradesh, not Mussoorie", "by": "K.Venkataramana", "lic": "CC0", "url": "https://commons.wikimedia.org/wiki/File:Sky_cycling_at_NTR_adventure_part,_Seethampeta,_Parvathipuram_manyam_district.jpg"}, {"f": "mussoorie-zip.jpg", "cap": "Zipline over a river", "ex": "Example photo: Himachal, not Mussoorie", "by": "User:psubhashish", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Zip_line_on_Giri_river,_Himachal.jpg"}, {"f": "mussoorie-0-9bd794.jpg", "cap": "The Mussoorie hills", "ex": null, "by": "Shivam8897", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Queen_of_hills_Mussorie.jpg"}], "jaipur": [{"f": "jaipur-1-724e09.jpg", "cap": "Leopard safari, Jhalana", "ex": null, "by": "Rodrick rajive lal", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Leopards_of_Jhalana.jpg"}, {"f": "jaipur-4-4ce408.jpg", "cap": "Elephant ride at Amer Fort", "ex": null, "by": "Vyacheslav Argenberg", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Elephant_rides_along_the_outer_walls_of_Amer_Fort,_India.jpg"}, {"f": "jaipur-3-10287f.jpg", "cap": "Rickshaws in the Pink City", "ex": null, "by": "McKay Savage from London, UK", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:India_-_Jaipur2_-_031_-_traffic_in_Jaipurs_pink-clad_Old_Town_(2178575969).jpg"}], "mountabu": [{"f": "mountabu-0-af4b6e.jpg", "cap": "Tandem skydive", "ex": "Example photo: not taken at Mount Abu", "by": "SkydivePhoto", "lic": "CC0", "url": "https://commons.wikimedia.org/wiki/File:Skydive_Tandem_jump.jpg"}, {"f": "mountabu-2-fae902.jpg", "cap": "The jump from the plane", "ex": "Example photo: Poland, not Mount Abu", "by": "Unknown author", "lic": "Public domain", "url": "https://commons.wikimedia.org/wiki/File:Parachuting_at_the_Lublin-Radawiec_airfield,_2022_03.jpg"}, {"f": "mountabu-0-e572a6.jpg", "cap": "Mount Abu from above", "ex": null, "by": "Colobanche73", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:PANORAMIC_VIEW_OF_MOUNT_ABU,_RAJASTHAN.jpg"}], "corbett": [{"f": "corbett-0-2cc486.jpg", "cap": "Bungee jumping from a bridge", "ex": "Example photo: Norway, not Corbett", "by": "Lyngenfjord Bungee", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Bungee_Jumping_from_Gorsabrua_(Gorsa_Bridge).JPG"}, {"f": "corbett-safari.jpg", "cap": "Jungle safari, Jim Corbett", "ex": null, "by": "Dushyant Kaushik", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:The_jungle_safari_in_Jhirna_Zone,_Jim_Corbett_National_Park.jpg"}, {"f": "corbett-2-47abcf.jpg", "cap": "Kosi River, Corbett", "ex": null, "by": "Anamdas", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Kosi_River,_Jim_Corbett_National_Park,_Ramnagar,_Uttarakhand.jpeg"}]};
+document.getElementById('grid').innerHTML=Object.entries(CITIES).map(([id,c])=>`<a class="city ${id===cityId?'cur':''}" href="?city=${id}">${(PHOTOS[id]||[]).length?`<div class="slides">${PHOTOS[id].map((p,k)=>`<img src="photos/${p.f}" alt="${p.cap}" loading="lazy" class="${k===0?'on':''}" data-cap="${p.cap}" data-ex="${p.ex||''}" data-cr="📷 ${p.by} · ${p.lic}">`).join('')}</div><div class="pcap"><b>${PHOTOS[id][0].cap}</b>${PHOTOS[id][0].ex?`<i>${PHOTOS[id][0].ex}</i>`:''}</div><div class="thumbs">${PHOTOS[id].map((p,k)=>`<img src="photos/${p.f}" alt="" class="${k===0?'on':''}">`).join('')}</div><span class="pcred">📷 ${PHOTOS[id][0].by} · ${PHOTOS[id][0].lic}</span>`:''}<div class="art"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice"><rect width="320" height="240" fill="${c.art[0]}"/>
+  <circle cx="70" cy="55" r="22" fill="#fff4c8" opacity=".9"/><path d="${ART[id][0]}" fill="${c.art[2]}"/>${ART[id][1]}</svg></div><div class="shade"></div>
+  <span class="tag">${c.tag}</span><b>${c.name}</b><small>${c.blurb}</small><small style="color:#ffd36b">${c.stops.length} adventures to fly over</small><span class="go">${id===cityId?'You are here':'Fly in →'}</span></a>`).join('');
+(()=>{const cards=[...document.querySelectorAll('#grid .city')];let n=0;
+  const step=card=>{const im=[...card.querySelectorAll('.slides img')];if(im.length<2)return;const k=(im.findIndex(x=>x.classList.contains('on'))+1)%im.length;
+    im.forEach((x,j)=>x.classList.toggle('on',j===k));card.querySelectorAll('.thumbs img').forEach((x,j)=>x.classList.toggle('on',j===k));
+    const p=im[k];card.querySelector('.pcap').innerHTML=`<b>${p.dataset.cap}</b>${p.dataset.ex?`<i>${p.dataset.ex}</i>`:''}`;card.querySelector('.pcred').textContent=p.dataset.cr};
+  cards.forEach((card,ci)=>{card.querySelectorAll('.thumbs img').forEach((t,j)=>t.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+      const im=[...card.querySelectorAll('.slides img')];im.forEach(x=>x.classList.remove('on'));im[(j-1+im.length)%im.length].classList.add('on');step(card);card._hold=Date.now()}));});
+  setInterval(()=>{n++;cards.forEach((card,ci)=>{if((n+ci)%2===0&&!(card._hold&&Date.now()-card._hold<6000))step(card)})},1900);})();
+const openPicker=()=>{picker.classList.add('on');document.body.style.overflow='hidden';if(CITY)pclose.style.display='block'};
+const closePicker=()=>{picker.classList.remove('on');document.body.style.overflow='';pclose.style.display='none'};
+document.getElementById('cityBtn').onclick=openPicker;document.getElementById('logo').onclick=openPicker;pclose.onclick=closePicker;
+if(!cityId||!CITIES[cityId]){openPicker();document.getElementById('loader').remove();document.querySelectorAll('.ctrls,.rail,.hint').forEach(e=>e.style.display='none')}
+else queueMicrotask(()=>start(cityId));
+
+
+/* =====================================================================
+   ENGINE · HD
+   sky shader + sun shadows + reflective water + bloom + textured terrain
+   ===================================================================== */
+function hash(i,j){let h=(Math.imul(i,374761393)+Math.imul(j,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295}
+function vnoise(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);
+  const a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)*2-1}
+function fbm(x,z,o=4){let s=0,a=1,f=1,n=0;for(let k=0;k<o;k++){s+=a*vnoise(x*f,z*f);n+=a;a*=.5;f*=2.03}return s/n}
+function ridge(x,z){let s=0,a=.55,f=1;for(let k=0;k<5;k++){const n=1-Math.abs(vnoise(x*f,z*f));s+=a*n*n;a*=.5;f*=2.1}return s}
+const sm=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
+const box01=(dx,dz,w,d)=>1-sm(0,14,Math.max(Math.abs(dx)-w,Math.abs(dz)-d));
+const circ01=(dx,dz,r)=>1-sm(0,14,Math.hypot(dx,dz)-r);
+
+/* per-city look */
+const FX={
+ rishikesh:{far:175,detail:2.6,rock:'#7b756a',ground:0x4a5a3a,pine:.75},
+ tehri:{far:175,detail:2.6,rock:'#7b756a',ground:0x4a5a3a,pine:.85},
+ mussoorie:{far:240,detail:3.4,rock:'#77716a',ground:0x4a5a3a,pine:.9},
+ jaipur:{far:75,detail:1.6,rock:'#a07b55',ground:0x8a6a4a,pine:0,acacia:true,dry:true,
+   flat:(x,z)=>Math.max(box01(x-30,z+190,80,80),box01(x+125,z,48,38))},
+ mountabu:{far:95,detail:2.2,rock:'#857462',ground:0x5a5a3a,pine:.1,
+   flat:(x,z)=>Math.max(box01(x,z-380,38,118),circ01(x+20,z+380,46))},
+ corbett:{far:145,detail:2.8,rock:'#6e6a58',ground:0x3a4a2a,pine:.3}
+};
+
+/* procedural tileable textures (no downloads needed) */
+function tileHeight(N,n,kmax){const w=[];for(let i=0;i<n;i++){let kx=Math.round((Math.random()-.5)*2*kmax),ky=Math.round((Math.random()-.5)*2*kmax);if(!kx&&!ky)kx=1;w.push([kx,ky,Math.random()*6.283,1/Math.pow(Math.hypot(kx,ky),.8)])}
+  const h=new Float32Array(N*N);let lo=1e9,hi=-1e9;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0;for(const [kx,ky,ph,a] of w)v+=a*Math.sin((kx*i+ky*j)/N*6.2832+ph);h[j*N+i]=v;lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  for(let k=0;k<h.length;k++)h[k]=(h[k]-lo)/(hi-lo);return h}
+function normalTex(h,N,str){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const hx=h[j*N+(i+1)%N]-h[j*N+(i-1+N)%N],hy=h[((j+1)%N)*N+i]-h[((j-1+N)%N)*N+i];
+    let nx=-hx*str,ny=-hy*str,nz=1;const l=Math.hypot(nx,ny,nz),o=(j*N+i)*4;img.data[o]=(nx/l*.5+.5)*255;img.data[o+1]=(ny/l*.5+.5)*255;img.data[o+2]=(nz/l*.5+.5)*255;img.data[o+3]=255}
+  x.putImageData(img,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+function greyTex(h,N,lo,hi){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N);
+  for(let k=0;k<N*N;k++){const v=(lo+(hi-lo)*(h[k]*.7+Math.random()*.3))*255;img.data[k*4]=img.data[k*4+1]=img.data[k*4+2]=v;img.data[k*4+3]=255}
+  x.putImageData(img,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function puffTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,2,64,64,63);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.8)');g.addColorStop(.75,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+
+function start(id){
+CITY=CITIES[id];const fx=FX[id];
+document.getElementById('cityName').textContent=CITY.name;document.title=`Squad Pass · Fly over ${CITY.name}`;
+
+/* richer ground: fine detail everywhere + distant mountain ranges on the horizon */
+const baseH=CITY.H;
+CITY.H=(x,z)=>{let h=baseH(x,z);const m=sm(-1,7,h),fl=fx.flat?1-fx.flat(x,z):1;
+  if(m>0&&fl>0)h+=(fbm(x*.04,z*.04)*fx.detail+fbm(x*.16+31,z*.16,3)*fx.detail*.35)*m*fl;
+  const d=Math.hypot(Math.max(0,Math.abs(x)-265),Math.max(0,Math.abs(z)-690));
+  if(d>0)h+=sm(0,320,d)*fx.far*(.3+.95*ridge(x*.0055+3.1,z*.0055-2.3));
+  return h};
+ground=(x,z)=>Math.max(CITY.H(x,z),CITY.water?CITY.WY:-999);
+
+/* renderer */
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,powerPreference:'high-performance'})}catch(e){document.getElementById('err').style.display='flex';throw e}
+const mobile=innerWidth<700;let PR=Math.min(devicePixelRatio,mobile?1.5:2);
+renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0xcfe6f7,.00085);
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.5,3200);
+
+/* lights */
+const hemi=new THREE.HemisphereLight(0xcfe6ff,fx.ground,.75);scene.add(hemi);
+const envMats=[];let envK=0;
+new RGBELoader().load('tex/sky.hdr',h=>{const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(h).texture;h.dispose();pm.dispose();envK=1;
+  scene.traverse(o=>{if(o.material&&!o.material.isShaderMaterial&&!o.material.isSpriteMaterial){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if('envMapIntensity' in m&&!envMats.includes(m))envMats.push(m)})}})});
+const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.castShadow=true;scene.add(sun);scene.add(sun.target);
+sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);{const c=sun.shadow.camera;c.left=-170;c.right=170;c.top=170;c.bottom=-170;c.near=10;c.far=1400}
+sun.shadow.bias=-.0004;sun.shadow.normalBias=.8;
+
+/* sky dome: gradient + glowing sun disc */
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color()},sunI:{value:1}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,48,24),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:`varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+  fragmentShader:`uniform vec3 top,hor,sunCol,sunDir;uniform float sunI;varying vec3 vW;
+   void main(){vec3 d=normalize(vW-cameraPosition);float h=d.y;
+    vec3 c=mix(hor,top,pow(clamp(h,0.,1.),.42));c=mix(c,hor*.8,clamp(-h*5.,0.,1.));
+    float s=max(dot(d,normalize(sunDir)),0.);
+    c+=sunCol*(pow(s,5.)*.22+pow(s,48.)*.55)*sunI;c+=sunCol*smoothstep(.99935,.9997,s)*14.*sunI;
+    gl_FragColor=vec4(c,1.);}`}));
+sky.renderOrder=-2;sky.frustumCulled=false;scene.add(sky);
+const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:6000},(_,i)=>{const r=2300,k=Math.floor(i/3),th=hash(k,1)*6.283,ph=Math.acos(1-hash(k,2)*.55);return i%3===0?r*S(ph)*C(th):i%3===1?r*C(ph):r*S(ph)*S(th)}),3)),
+  new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));stars.renderOrder=-1;scene.add(stars);
+
+/* terrain */
+const TW=1400,TL=2000;let terrain;
+{const g=new THREE.PlaneGeometry(TW,TL,mobile?220:300,mobile?320:430);g.rotateX(-Math.PI/2);const pos=g.attributes.position;
+ for(let i=0;i<pos.count;i++)pos.setY(i,CITY.H(pos.getX(i),pos.getZ(i)));g.computeVertexNormals();const nrm=g.attributes.normal;
+ const bands=CITY.bands.map(([h,c])=>[h,new THREE.Color(c)]),rock=new THREE.Color(fx.rock),wet=new THREE.Color(fx.dry?'#b89060':'#8a7a55'),c=new THREE.Color(),col=new Float32Array(pos.count*3);
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),y=pos.getY(i),ny=nrm.getY(i);
+   let k=bands.findIndex(b=>y<b[0]);if(k<0)k=bands.length-1;c.copy(bands[k][1]);
+   if(k>0){const lo=bands[k-1][0],hi=bands[k][0];c.copy(bands[k-1][1]).lerp(bands[k][1],sm(lo,lo+Math.max(2.5,(hi-lo)*.3),y))}
+   c.lerp(rock,sm(.62,.42,ny)*.85);
+   if(CITY.water)c.lerp(wet,sm(CITY.WY+2.2,CITY.WY+.2,y)*.8);
+   const n=fbm(x*.018,z*.018,3),n2=vnoise(x*.11,z*.11);c.offsetHSL(n*.015,n*.04,n*.05+n2*.025);
+   col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ const hh=tileHeight(256,46,26),grain=greyTex(hh,256,.8,1),gn=normalTex(hh,256,3.2);
+ grain.repeat.set(TW/5,TL/5);gn.repeat.set(TW/5,TL/5);
+ const tNor=tex('aerial_grass_rock_nor',false);tNor.repeat.set(TW/14,TL/14);
+ const tm=new THREE.MeshStandardMaterial({vertexColors:true,normalMap:tNor,normalScale:new THREE.Vector2(1.6,1.6),roughness:.93,metalness:0});
+ tm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{tGrass:{value:tex('aerial_grass_rock_diff')},tRock:{value:tex('rock_face_diff')},tSand:{value:tex('aerial_beach_01_diff')},uWY:{value:CITY.water?CITY.WY:-999},uDry:{value:fx.dry?1:0}});
+  sh.vertexShader='varying vec3 vWP;varying vec3 vWN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
+  sh.fragmentShader='uniform sampler2D tGrass,tRock,tSand;uniform float uWY,uDry;varying vec3 vWP;varying vec3 vWN;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec3 G=texture2D(tGrass,vWP.xz*.0105).rgb*.55+texture2D(tGrass,vWP.xz*.0029+.37).rgb*.45;
+   vec3 bw=pow(abs(vWN),vec3(5.));bw/=bw.x+bw.y+bw.z;
+   vec3 R=texture2D(tRock,vWP.zy*.016).rgb*bw.x+texture2D(tRock,vWP.xz*.016).rgb*bw.y+texture2D(tRock,vWP.xy*.016).rgb*bw.z;
+   vec3 Sd=texture2D(tSand,vWP.xz*.02).rgb;
+   float steep=smoothstep(.86,.6,vWN.y);
+   float shore=smoothstep(uWY+3.,uWY+.3,vWP.y);
+   vec3 base=diffuseColor.rgb;
+   float gl=dot(G,vec3(.3,.59,.11)),rl=dot(R,vec3(.3,.59,.11)),sl=dot(Sd,vec3(.3,.59,.11));
+   vec3 cg=base*clamp(pow(gl/.30,1.35),.35,2.)*mix(vec3(1.),G/max(gl,.05),.35);
+   vec3 cr=mix(base,R*1.15,.55)*clamp(pow(rl/.33,1.4),.3,2.1);
+   vec3 cs=mix(base,Sd*1.1,.6)*clamp(sl/.45,.5,1.6);
+   vec3 col=mix(cg,cr,steep);col=mix(col,cs,max(shore*(1.-steep),uDry*.3));
+   float far=smoothstep(350.,1300.,distance(vWP,cameraPosition));
+   diffuseColor.rgb=mix(col,base*(.85+gl*.5),far*.6);`)};
+ terrain=new THREE.Mesh(g,tm);
+ terrain.castShadow=true;terrain.receiveShadow=true;scene.add(terrain)}
+
+/* water: real reflections */
+let water=null;const foam=[];
+if(CITY.water){const wh=tileHeight(256,40,9);const wn=normalTex(wh,256,7);
+  water=new Water(new THREE.PlaneGeometry(TW,TL),{textureWidth:mobile?256:512,textureHeight:mobile?256:512,waterNormals:wn,sunDirection:new THREE.Vector3(0,1,0),sunColor:0xffffff,waterColor:CITY.waterColor,distortionScale:CITY.river?3.4:2.4,fog:true,alpha:1});
+  water.rotation.x=-Math.PI/2;water.position.y=CITY.WY;water.material.uniforms.size.value=CITY.river?2.4:1.5;water.receiveShadow=true;scene.add(water);
+  if(CITY.river){const fm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false});
+    for(let i=0;i<0;i++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.35+Math.random()*.4,3+Math.random()*6),fm);s.rotation.x=-Math.PI/2;s.userData={z:700-Math.random()*1400,o:(Math.random()-.5)*2*(CITY.RH-1.5),sp:6+Math.random()*7};scene.add(s);foam.push(s)}}}
+
+/* trees: layered pines, leafy broadleaf, flat-top acacia (with wind sway) */
+const timeU={value:0};
+function vc(geo,hex){geo=geo.index?geo.toNonIndexed():geo;const c=new THREE.Color(hex),n=geo.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}geo.setAttribute('color',new THREE.BufferAttribute(a,3));return geo}
+const T=(geo,x,y,z,sx=1,sy=1,sz=1)=>{geo.scale(sx,sy,sz);geo.translate(x,y,z);return geo};
+const GEO={
+ _pineOld:mergeGeometries([vc(T(new THREE.CylinderGeometry(.22,.38,3,8),0,1.5,0),0x5b3d26),vc(T(new THREE.ConeGeometry(2.7,4.4,12),0,4.1,0),0x2a5628),vc(T(new THREE.ConeGeometry(2.15,3.8,12),0,6.1,0),0x2f6230),vc(T(new THREE.ConeGeometry(1.45,3.3,12),0,8,0),0x376e35),vc(T(new THREE.ConeGeometry(.7,2,10),0,9.6,0),0x3d7838)]),
+ leaf:mergeGeometries([vc(T(new THREE.CylinderGeometry(.28,.45,3.6,8),0,1.8,0),0x5b3d26),vc(T(new THREE.IcosahedronGeometry(2.4,2),0,4.8,0),0x3d7a32),vc(T(new THREE.IcosahedronGeometry(1.8,2),1.4,5.5,.6),0x4a8a3c),vc(T(new THREE.IcosahedronGeometry(1.7,2),-1.2,5.7,-.7),0x356e2c),vc(T(new THREE.IcosahedronGeometry(1.5,2),.2,6.6,-.2),0x4f9442)]),
+ acacia:mergeGeometries([vc(T(new THREE.CylinderGeometry(.2,.34,3.8,8),0,1.9,0),0x6b4a2b),vc(T(new THREE.SphereGeometry(2.9,20,10),0,4.2,0,1,.36,1),0x76883a),vc(T(new THREE.SphereGeometry(1.9,16,8),1.5,4.6,.5,1,.34,1),0x869843)])};
+{const L=[];L.push(vc(T(new THREE.CylinderGeometry(.16,.42,4.2,10,6),0,2.1,0),0x4e3522));
+ const lay=8;for(let k=0;k<lay;k++){const t=k/(lay-1),r=2.9*(1-t*.82),h=2.4-t*.9,y=2.6+t*7.6;const cg=rough(new THREE.ConeGeometry(r,h,18,3,true),.22+.12*(1-t),1.8,k*3.1);
+   cg.translate(0,y,0);const col=new THREE.Color(0x24502a).lerp(new THREE.Color(0x3f7a3a),t*.8);L.push(shade(vc(cg,col.getHex()),y-h/2,y+h/2,.42))}
+ L.push(vc(T(new THREE.ConeGeometry(.35,1.4,8),0,10.6,0),0x467f3d));GEO.pine=mergeGeometries(L.map(x=>{const q=x.index?x.toNonIndexed():x;q.deleteAttribute('uv');return q}))}
+{const L=[vc(T(new THREE.CylinderGeometry(.22,.48,4,10,4),0,2,0),0x553a25),vc(T(new THREE.CylinderGeometry(.08,.16,2.2,6),.7,4.2,.2,1,1,1).rotateZ(-.5),0x553a25),vc(T(new THREE.CylinderGeometry(.08,.16,2,6),-.6,4.1,-.3).rotateZ(.5),0x553a25)];
+ const blobs=[[0,5,0,2.5],[1.5,5.6,.7,1.9],[-1.4,5.8,-.8,1.8],[.3,6.9,-.2,1.7],[-.6,4.6,1.2,1.6],[.9,4.5,-1.1,1.5],[0,7.7,.3,1.1]];
+ blobs.forEach(([x,y,z,r],k)=>{const b=rough(new THREE.IcosahedronGeometry(r,3),r*.22,1.6,k*2.7);b.translate(x,y,z);const c=new THREE.Color(0x30662a).lerp(new THREE.Color(0x5a9a46),Math.random()*.7);L.push(shade(vc(b,c.getHex()),y-r,y+r,.5))});
+ GEO.leaf=mergeGeometries(L.map(x=>{const q=x.index?x.toNonIndexed():x;q.deleteAttribute('uv');return q}))}
+{const L=[vc(T(new THREE.CylinderGeometry(.16,.36,4,8,4),0,2,0),0x6b4a2b)];[[0,4.3,0,3,.34],[1.6,4.7,.6,2,.33],[-1.5,4.5,-.7,2.1,.3]].forEach(([x,y,z,r,f],k)=>{const b=rough(new THREE.SphereGeometry(r,24,12),.25,1.4,k*5.1);b.scale(1,f,1);b.translate(x,y,z);L.push(shade(vc(b,new THREE.Color(0x6a7c35).lerp(new THREE.Color(0x8a9a48),Math.random()).getHex()),y-r*f,y+r*f,.55))});
+ GEO.acacia=mergeGeometries(L.map(x=>{const q=x.index?x.toNonIndexed():x;q.deleteAttribute('uv');return q}))}
+const treeMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82});
+treeMat.onBeforeCompile=sh=>{sh.uniforms.uTime=timeU;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  vec4 ip=instanceMatrix[3];float sw=sin(uTime*1.3+ip.x*.07+ip.z*.05)*.035*max(position.y-1.5,0.);transformed.x+=sw;transformed.z+=sw*.6;
+  #endif`)};
+function scatter(geo,material,N,accept,scaleFn,tint){const inst=new THREE.InstancedMesh(geo,material,N);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),sc=new THREE.Vector3(),cc=new THREE.Color();let n=0,guard=0;
+  while(n<N&&guard++<N*16){const z=720-Math.random()*1440,x=(Math.random()-.5)*680,y=CITY.H(x,z);if(!accept(x,z,y))continue;
+    const s=scaleFn();e.set(s.rx||0,Math.random()*6.28,s.rz||0);q.setFromEuler(e);p.set(x,y-(s.sink||.4),z);sc.set(s.x,s.y,s.z);m.compose(p,q,sc);inst.setMatrixAt(n,m);tint(cc);inst.setColorAt(n,cc);n++}
+  inst.count=n;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);return inst}
+const slope=(x,z)=>{const a=CITY.H(x+1.5,z)-CITY.H(x-1.5,z),b=CITY.H(x,z+1.5)-CITY.H(x,z-1.5);return Math.hypot(a,b)/3};
+const treeOK=(x,z,y)=>{const t=CITY.trees;if(Math.abs(x)>320)return false;if(!t.ok(x,z,y))return false;if(CITY.water&&y<CITY.WY+.9)return false;if(t.avoid&&t.avoid.some(([ax,az,r])=>Math.hypot(x-ax,z-az)<r))return false;return slope(x,z)<1.3};
+const tint=(cc)=>{const k=.78+Math.random()*.38;cc.setRGB(k*(.92+Math.random()*.16),k,k*(.9+Math.random()*.12))};
+const TN=Math.round(CITY.trees.n*(mobile?.8:1.45));
+if(fx.acacia)scatter(GEO.acacia,treeMat,TN,treeOK,()=>{const s=.75+Math.random()*.8;return{x:s,y:s*(.85+Math.random()*.3),z:s}},tint);
+else{const np=Math.round(TN*fx.pine);if(np)scatter(GEO.pine,treeMat,np,treeOK,()=>{const s=.55+Math.random()*1;return{x:s*(.85+Math.random()*.3),y:s*(.8+Math.random()*.6),z:s*(.85+Math.random()*.3),rx:(Math.random()-.5)*.12,rz:(Math.random()-.5)*.12}},tint);
+  if(TN-np)scatter(GEO.leaf,treeMat,TN-np,treeOK,()=>{const s=.7+Math.random()*.75;return{x:s,y:s*(.85+Math.random()*.3),z:s}},tint)}
+/* bushes + rocks for ground detail */
+const bushGeo=rough(new THREE.IcosahedronGeometry(1,2),.22,2.2,1.3);bushGeo.translate(0,.5,0);
+scatter(bushGeo,new THREE.MeshStandardMaterial({roughness:.88}),mobile?3500:7000,(x,z,y)=>Math.abs(x)<320&&(!CITY.water||y>CITY.WY+.7)&&slope(x,z)<1&&y<(fx.dry?40:85)&&(!fx.flat||fx.flat(x,z)<.3),
+  ()=>{const s=.5+Math.random()*1.1;return{x:s*1.3,y:s*.8,z:s*1.2,sink:.3}},cc=>{if(fx.dry)cc.setHSL(.17+Math.random()*.05,.35,.28+Math.random()*.12);else cc.setHSL(.22+Math.random()*.1,.35+Math.random()*.2,.12+Math.random()*.1)});
+{const rn=tex('rock_face_nor',false);
+scatter(rough(new THREE.IcosahedronGeometry(1,3),.28,1.3,4.4),new THREE.MeshStandardMaterial({map:tex('rock_face_diff'),normalMap:rn,normalScale:new THREE.Vector2(1.4,1.4),roughness:.9}),mobile?260:520,(x,z,y)=>Math.abs(x)<330&&(!fx.flat||fx.flat(x,z)<.3)&&(slope(x,z)>.75||Math.random()<.08),
+  ()=>{const s=.6+Math.random()*2.6;return{x:s*(.8+Math.random()*.6),y:s*(.5+Math.random()*.4),z:s,rx:Math.random(),rz:Math.random(),sink:s*.25}},cc=>{const c=new THREE.Color(fx.rock);c.offsetHSL(0,-.05,.12+(Math.random()-.5)*.12);cc.copy(c)})}
+/* grass tufts: thousands of thin blades for close-up detail */
+{const bl=[];for(let k=0;k<7;k++){const b=new THREE.PlaneGeometry(.09,.7+Math.random()*.6,1,3);b.translate(0,.4,0);const pa=b.attributes.position;for(let i=0;i<pa.count;i++){const yy=pa.getY(i);pa.setX(i,pa.getX(i)*(1-yy/1.4));pa.setZ(i,yy*yy*.25)}
+  b.rotateY(k/7*Math.PI*2+Math.random());b.translate((Math.random()-.5)*.5,0,(Math.random()-.5)*.5);const cl=new Float32Array(pa.count*3);for(let i=0;i<pa.count;i++){const t=pa.getY(i)/1.2,c=new THREE.Color(0x2f4f1f).lerp(new THREE.Color(fx.dry?0xb7a35a:0x88a84a),t);cl[i*3]=c.r;cl[i*3+1]=c.g;cl[i*3+2]=c.b}
+  b.setAttribute('color',new THREE.BufferAttribute(cl,3));b.deleteAttribute('uv');bl.push(b)}
+ const gm=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.9});gm.onBeforeCompile=treeMat.onBeforeCompile;
+ const gi=scatter(mergeGeometries(bl),gm,mobile?9000:26000,(x,z,y)=>Math.abs(x)<300&&(!CITY.water||y>CITY.WY+.6)&&slope(x,z)<.8&&(!fx.flat||fx.flat(x,z)<.3),()=>{const s=.8+Math.random()*.9;return{x:s,y:s*(.7+Math.random()*.6),z:s,sink:.05}},cc=>{const k=.75+Math.random()*.4;cc.setRGB(k,k,k*.9)});gi.castShadow=false}
+
+/* soft clouds, valley mist, birds */
+const puff=puffTex();const cloudTop=new THREE.SpriteMaterial({map:puff,transparent:true,depthWrite:false,opacity:.92}),cloudBot=cloudTop.clone(),mistMat=new THREE.SpriteMaterial({map:puff,transparent:true,depthWrite:false,opacity:.09});
+const clouds=[];for(let i=0;i<30;i++){const g=new THREE.Group();const n=9+Math.floor(Math.random()*8),W=40+Math.random()*50;
+  for(let k=0;k<n;k++){const yy=(Math.random()-.4)*9;const sp=new THREE.Sprite(yy<0?cloudBot:cloudTop);sp.position.set((Math.random()-.5)*W,yy,(Math.random()-.5)*W*.5);const s=16+Math.random()*24;sp.scale.set(s*1.3,s*.75,1);g.add(sp)}
+  g.position.set((Math.random()-.5)*900,(id==='mountabu'?200:id==='mussoorie'?195:150)+Math.random()*70,700-Math.random()*1400);g.userData={sp:1.2+Math.random()*2.2};scene.add(g);clouds.push(g)}
+if(CITY.river||id==='mussoorie'||id==='tehri'){for(let i=0;i<26;i++){const z=650-Math.random()*1300;const x=CITY.river?CITY.river(z)+(Math.random()-.5)*30:(Math.random()-.5)*300;const sp=new THREE.Sprite(mistMat);const s=30+Math.random()*40;sp.scale.set(s*1.8,s*.35,1);sp.position.set(x,Math.max(CITY.H(x,z),CITY.WY||0)+5+Math.random()*7,z);scene.add(sp)}}
+const birds=[];{const bm=new THREE.MeshStandardMaterial({color:0x1d1d22,side:THREE.DoubleSide,roughness:.8});
+  const wingGeo=new THREE.BufferGeometry().setFromPoints([V(0,0,-.35),V(0,0,.35),V(1.6,0,0)]);wingGeo.computeVertexNormals();
+  const centers=[CITY.stops[0].at,CITY.stops[2].at,CITY.stops[4].at];
+  for(let i=0;i<18;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.6,4,8),bm);b.rotation.x=Math.PI/2;g.add(b);
+    const L=new THREE.Mesh(wingGeo,bm),Rw=new THREE.Mesh(wingGeo,bm);Rw.scale.x=-1;g.add(L);g.add(Rw);const c=centers[i%3];
+    g.userData={L,R:Rw,c,r:22+Math.random()*30,h:c.y+25+Math.random()*25,sp:(.25+Math.random()*.2)*(i%2?1:-1),ph:Math.random()*6.28};scene.add(g);birds.push(g)}}
+
+/* city extras + activities, then shadows on every solid object */
+if(CITY.extra)CITY.extra();
+CITY.stops.forEach(s=>s.build());
+scene.traverse(o=>{const m=o.isMesh&&(Array.isArray(o.material)?o.material[0]:o.material);if(m&&!o.isInstancedMesh&&o!==terrain&&m.isMeshStandardMaterial&&!m.transparent){o.castShadow=true;o.receiveShadow=true}});
+
+/* chapters + camera path */
+const st=CITY.stops;
+const CH=[{k:CITY.name,n:`${CITY.name} · from above`,t:'Your group chat already planned this trip.',d:`Everyone said "yes 🔥". Nobody booked. Scroll to fly over ${CITY.name}, one adventure at a time.`},
+  ...st.map(s=>({k:s.t,n:s.n,t:s.t,d:s.d,act:s.act,vid:`${id}-${s.id}`})),
+  {k:'Your move',n:'The final scene',t:'Now make it real.',d:`Cast your squad, pick the ${CITY.name} adventure together, beat the fear, and take your seat. Then book it on Bucketlistt.`,cta:true}];
+const KF=[{p:V(CITY.introX+10,105,560),t:V(st[0].at.x,8,st[0].at.z+20)},...st.map(s=>({p:s.at.clone().add(V(...s.cam)),t:s.at.clone()})),{p:V(CITY.finaleX+10,125,-390),t:V(CITY.finaleX,18,-560)}];
+KF.forEach(k=>{k.p.y=Math.max(k.p.y,ground(k.p.x,k.p.z)+8)});
+const N=CH.length;
+const pathP=new THREE.CatmullRomCurve3(KF.map(k=>k.p),false,'centripetal'),pathT=new THREE.CatmullRomCurve3(KF.map(k=>k.t),false,'centripetal');
+const PAL=[
+ {top:'#5a82c8',hor:'#ffd2ae',sun:'#ffd29c',si:2.4,hi:1.15,sp:V(-360,230,200)},
+ {top:'#3f7fd6',hor:'#d4e8f6',sun:'#fff2dc',si:2.6,hi:1.2,sp:V(-200,240,220)},
+ {top:'#3577cf',hor:'#d0e6f6',sun:'#ffffff',si:2.8,hi:1.25,sp:V(90,300,120)},
+ {top:'#3577cf',hor:'#d6e8f4',sun:'#fff6e6',si:2.8,hi:1.25,sp:V(200,260,0)},
+ {top:'#4d72b8',hor:'#ffd6a2',sun:'#ffc27a',si:2.5,hi:1.15,sp:V(320,220,-220)},
+ {top:'#34467f',hor:'#ff9468',sun:'#ff7636',si:1.8,hi:.9,sp:V(330,75,-520)},
+ {top:'#050a1d',hor:'#18224a',sun:'#8aa0ff',si:.45,hi:.35,sp:V(-120,260,-600)}];
+if(fx.dry){PAL[1].hor='#f1dcb6';PAL[2].hor='#f3dfba';PAL[3].hor='#f5dcb0'}
+PAL.forEach(p=>{p.topC=new THREE.Color(p.top);p.horC=new THREE.Color(p.hor);p.sunC=new THREE.Color(p.sun)});
+
+/* video screens (unchanged behaviour) */
+const screens=[];
+function placeholderTex(title){const c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');
+  const g=x.createRadialGradient(640,360,50,640,360,760);g.addColorStop(0,'#3a1414');g.addColorStop(1,'#111');x.fillStyle=g;x.fillRect(0,0,1280,720);
+  x.strokeStyle='#ffffff30';x.setLineDash([18,14]);x.lineWidth=6;x.strokeRect(40,40,1200,640);
+  x.fillStyle='#e8302a';x.beginPath();x.arc(640,290,80,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(615,245);x.lineTo(615,335);x.lineTo(690,290);x.closePath();x.fill();
+  x.font='900 58px -apple-system,Helvetica,Arial';x.textAlign='center';x.fillText(title,640,450);x.font='600 30px -apple-system,Helvetica,Arial';x.fillStyle='#ffd36b';x.fillText('POV VIDEO COMING SOON',640,505);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+/* YouTube videos for every POV slot. Each ID was checked with YouTube's oEmbed service (exists + embeddable).
+   note = shown when the video is not filmed at that exact Bucketlistt spot. */
+const YT={
+ 'rishikesh-rafting':{id:'F6Dx4kJAQno',by:'WorldCamp',t:'Rishikesh rafting ride (25 s)'},
+ 'rishikesh-bungee':{id:'zTwdsul3-5k',by:'Ganga Valley Adventure',t:'Splash Bungee, Shivpuri, 109 m'},
+ 'rishikesh-zipline':{id:'iEyy-hTFDYY',by:'Udayan Verma',t:'Flying Fox zipline, Rishikesh (57 s)'},
+ 'rishikesh-paramotoring':{id:'ej7GQf8vX2Y',by:'Oneindia Telugu',t:'Paramotor sky ride (1:42)',note:'Real paramotoring, but filmed in Undi, Andhra Pradesh: no working Rishikesh paramotor clip was found.'},
+ 'rishikesh-aarti':{id:'B-lfbXNTgFc',by:'Northeast Media Hub',t:'Ganga Aarti, Rishikesh (59 s)'},
+ 'tehri-jetski':{id:'jCkIpLMs8L8',by:'The Gamer Kiyansh',t:'Jet ski ride on Tehri Lake'},
+ 'tehri-parasailing':{id:'3--wR4KynOg',by:'Tehri Lake Parasailing',t:'Tehri Lake parasailing'},
+ 'tehri-flyboard':{id:'BU82qJ568rI',by:'Uttarakhand Tourism',t:'Water sports in Tehri',note:'Official Tehri water-sports clip (lists flyboarding); no flyboard-only video was found.'},
+ 'tehri-speedboat':{id:'GcDD0TOha5k',by:'Uttarakhand Tourism',t:'Jet Attack boat ride, Tehri Lake (26 s)'},
+ 'tehri-paragliding':{id:'jmcLB8qTLhY',by:'Uttarakhand Tourism',t:'Paragliding over Tehri'},
+ 'mussoorie-paragliding':{id:'1P6hslFCz00',by:'Pathikworld Tours',t:'Paragliding at Mussoorie'},
+ 'mussoorie-bungee':{id:'4nE4UMYM7xI',by:'Rubystone Hospitality',t:'Bungee jumping in Mussoorie'},
+ 'mussoorie-giantswing':{id:'EUpMubTAaq8',by:'Preehul',t:'Giant swing in Mussoorie'},
+ 'mussoorie-zipline':{id:'AJctR49X2gM',by:"Praky's World",t:'Zipline at Ikya Adventures, Mussoorie'},
+ 'mussoorie-skycycling':{id:'lkVhI3sBtgg',by:'Mussoorie Adventure Resort',t:'Sky cycling, Mussoorie',note:'Filmed at Mussoorie Adventure Resort, not Kanatal.'},
+ 'jaipur-balloon':{id:'C40kCnNaGuw',by:'Flying Adventure',t:'Sunrise balloon safari, Jaipur (43 s)'},
+ 'jaipur-leopard':{id:'2M6Op57TLOs',by:'WildFilmsIndia',t:'Leopard at the waterhole, Jhalana (41 s)'},
+ 'jaipur-heritage':{id:'rqj-4aYEiE0',by:'Ways n Wings',t:'Amer Fort, Jaipur (58 s)'},
+ 'jaipur-tuktuk':{id:'0RWB23baxAg',by:'Nomadic Samuel',t:'Rickshaw ride in Jaipur (1:43)'},
+ 'jaipur-elephant':{id:'Bvdfmo6Rh-8',by:'Punjab Kesari Rajasthan',t:'Hathi Gaon elephant village (1:34)'},
+ 'mountabu-takeoff':{id:'xj3ZFLXUz4A',by:'Khiska Banda',t:'Tandem skydive near Delhi (1:17)',note:'Filmed at Skyhigh India near Delhi: no Mount Abu skydive video was found.'},
+ 'mountabu-climb':{id:'OuCzhTudhXc',by:'Magiclock',t:'First tandem skydive in India (1:41)',note:'Filmed in India, not at Mount Abu: no Mount Abu skydive video was found.'},
+ 'mountabu-freefall':{id:'fXHwnr48HcA',by:'Skydive Spaceland Houston',t:'Tandem free fall (30 s)',note:'Filmed in the USA: no Mount Abu skydive video was found.'},
+ 'mountabu-canopy':{id:'p7oXw2qKurI',by:'Chris Finck',t:'Parachute opening (20 s)',note:'Filmed outside India: no Mount Abu skydive video was found.'},
+ 'mountabu-landing':{id:'yZ3d9udkLEc',by:'VSS MAX',t:'Parachute landing (36 s)',note:'Filmed outside India: no Mount Abu skydive video was found.'},
+ 'corbett-bungee147':{id:'EzbviuJ6WpM',by:'NLTV',t:'Jim Corbett: India\u2019s highest bungee'},
+ 'corbett-tandem':{id:'MSEEvWYxN-M',by:'Thrill Factory Rishikesh',t:'Couple bungee jump',note:'Filmed in Rishikesh: no Corbett tandem-bungee video was found.'},
+ 'corbett-giantswing':{id:'tkqwd8EFdB8',by:'Parth Trivedi',t:'83 m giant swing',note:'Filmed at Jumpin Heights, Rishikesh: no Corbett swing video was found.'},
+ 'corbett-slidejump':{id:'C4EyVUW4DgY',by:'Cocktail Jockey',t:'Zipline and jump over the Ganges',note:'Filmed in Rishikesh: no Corbett slide-and-jump video was found.'},
+ 'corbett-rooftop':{id:'gJrtT6mGhfA',by:'PTI News',t:'Jim Corbett\u2019s new bungee attraction (news)'}
+};
+const ytThumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+CH.forEach((c,k)=>{if(!c.vid)return;
+  const p=KF[k].p,t=KF[k].t,dir=t.clone().sub(p),len=dir.length();dir.normalize();const right=new THREE.Vector3().crossVectors(dir,V(0,1,0)).normalize();
+  const pos=p.clone().addScaledVector(dir,Math.min(len*.55,40)).addScaledVector(right,Math.min(len*.15,11)).add(V(0,Math.min(len*.06,4),0));
+  const g=new THREE.Group();const fr=new THREE.Mesh(new THREE.BoxGeometry(17.2,10.2,.3),new THREE.MeshBasicMaterial({color:0xf4f4f4}));fr.position.z=-.2;g.add(fr);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(16,9),new THREE.MeshBasicMaterial({map:placeholderTex(c.t)}));g.add(scr);
+  const tag=document.createElement('canvas');tag.width=512;tag.height=96;const tx=tag.getContext('2d');tx.fillStyle='#e8302a';tx.beginPath();tx.roundRect(0,0,512,96,48);tx.fill();
+  tx.fillStyle='#fff';tx.font='800 40px -apple-system,Helvetica,Arial';tx.textAlign='center';tx.fillText('▶  TAP TO WATCH',256,62);
+  const tt=new THREE.CanvasTexture(tag);tt.colorSpace=THREE.SRGBColorSpace;const tm=new THREE.Mesh(new THREE.PlaneGeometry(6,1.12),new THREE.MeshBasicMaterial({map:tt,transparent:true}));tm.position.set(0,-6,.05);g.add(tm);
+  g.position.copy(pos);g.lookAt(p);g.userData={k,base:pos.y};scene.add(g);
+  const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='metadata';
+  const s={k,group:g,video:v,has:false,vid:c.vid,title:c.t,yt:YT[c.vid]||null};
+  if(s.yt){const L=new THREE.TextureLoader();L.setCrossOrigin('anonymous');L.load(ytThumb(s.yt.id),tx=>{tx.colorSpace=THREE.SRGBColorSpace;const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const x=cv.getContext('2d');x.drawImage(tx.image,0,-90,1280,900);
+    x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,1280,720);x.fillStyle='#ff0033';x.beginPath();x.roundRect(560,300,160,112,28);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(622,326);x.lineTo(622,386);x.lineTo(672,356);x.fill();
+    x.font='800 44px -apple-system,Helvetica,Arial';x.textAlign='center';x.fillText(s.yt.t,640,520);x.font='600 28px -apple-system,Helvetica,Arial';x.fillStyle='#ddd';x.fillText('YouTube · '+s.yt.by,640,566);
+    const ct=new THREE.CanvasTexture(cv);ct.colorSpace=THREE.SRGBColorSpace;ct.anisotropy=8;scr.material.map=ct;scr.material.needsUpdate=true})}
+  if(!s.yt)v.addEventListener('loadeddata',()=>{s.has=true;const vt=new THREE.VideoTexture(v);vt.colorSpace=THREE.SRGBColorSpace;scr.material.map=vt;scr.material.needsUpdate=true});
+  if(!s.yt)v.src=VIDEO_DIR+c.vid+'.mp4';screens.push(s)});
+const vmodal=document.getElementById('vmodal'),vbox=document.getElementById('vbox');
+function openVideo(k){const s=screens.find(x=>x.k===k);if(!s)return;document.getElementById('vtitle').textContent=CH[k].n;
+  vbox.innerHTML=s.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${s.yt.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${s.yt.t.replace(/"/g,'')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:block"></iframe>`
+   +`<div class="ytcap">▶ ${s.yt.t} · by ${s.yt.by} on <a href="https://www.youtube.com/watch?v=${s.yt.id}" target="_blank" rel="noopener">YouTube</a>${s.yt.note?`<br><span>ⓘ ${s.yt.note}</span>`:''}</div>`
+   :s.has?`<video src="${VIDEO_DIR+s.vid}.mp4" controls autoplay playsinline></video>`:`<div class="ph"><div style="font-size:54px">🎬</div><b>${s.title}: POV video coming soon</b><small>add file → world/${VIDEO_DIR}${s.vid}.mp4</small></div>`;
+  vmodal.classList.add('on')}
+function closeVideo(){vmodal.classList.remove('on');vbox.innerHTML=''}
+document.getElementById('vclose').onclick=closeVideo;vmodal.addEventListener('click',e=>{if(e.target===vmodal)closeVideo()});addEventListener('keydown',e=>{if(e.key==='Escape'){closeVideo();if(CITY)closePicker()}});
+
+/* DOM */
+document.getElementById('scroller').style.height=((N-1)*130+100)+'vh';
+const bookUrl=`${CITY.url}?ref=${TEAM_TAG}`;
+const chapEls=CH.map((c,i)=>{const d=document.createElement('section');d.className='chap';
+  d.innerHTML=`<div class="num">${c.n}</div><h2>${c.t}</h2><p>${c.d}</p>${c.act?`<span class="act">On Bucketlistt: ${c.act}</span><br>`:''}${c.vid?`<button class="watch"><i>▶</i>Watch the POV</button>`:''}${c.cta?`<div class="cta"><a class="red" href="../#/create">🎬 Make our movie</a><a class="glass" href="${bookUrl}" target="_blank" rel="noopener">See ${CITY.name} on Bucketlistt →</a><button class="glass oc">📍 Another city</button></div>`:''}`;
+  document.getElementById('chaps').appendChild(d);const w=d.querySelector('.watch');if(w)w.onclick=()=>openVideo(i);const o=d.querySelector('.oc');if(o)o.onclick=openPicker;return d});
+const railBtns=CH.map((c,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${c.k}</span>`;b.onclick=()=>scrollTo({top:i/(N-1)*(document.documentElement.scrollHeight-innerHeight),behavior:'smooth'});document.getElementById('rail').appendChild(b);return b});
+
+/* post-processing: MSAA, bloom, filmic tone map, vignette + grade */
+const rt=new THREE.WebGLRenderTarget(innerWidth*PR,innerHeight*PR,{type:THREE.HalfFloatType,samples:mobile?2:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);
+composer.addPass(new RenderPass(scene,camera));
+if(!mobile){const ao=new GTAOPass(scene,camera,innerWidth,innerHeight);ao.updateGtaoMaterial({radius:2.2,distanceExponent:1.4,thickness:2,scale:1.1,samples:12});ao.blendIntensity=.85;composer.addPass(ao);window._ao=ao}
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.3,.55,.9);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0},uR:{value:new THREE.Vector2(innerWidth,innerHeight)}},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float uT;uniform vec2 uR;varying vec2 vUv;
+    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}
+    void main(){vec2 px=1./uR;vec4 c=texture2D(tDiffuse,vUv);
+    vec3 bl=(texture2D(tDiffuse,vUv+vec2(px.x,0)).rgb+texture2D(tDiffuse,vUv-vec2(px.x,0)).rgb+texture2D(tDiffuse,vUv+vec2(0,px.y)).rgb+texture2D(tDiffuse,vUv-vec2(0,px.y)).rgb)*.25;
+    c.rgb+= (c.rgb-bl)*.45;
+    vec2 d=vUv-.5;c.rgb*=1.-dot(d,d)*.5;
+    float l=dot(c.rgb,vec3(.299,.587,.114));c.rgb=mix(vec3(l),c.rgb,1.06);
+    c.rgb=mix(c.rgb,c.rgb*vec3(1.03,1.,.96),smoothstep(.4,1.,l));
+    c.rgb+=(h(vUv*uR)-.5)*.028;gl_FragColor=c;}`});composer.addPass(grade);
+function applyPR(){renderer.setPixelRatio(PR);composer.setPixelRatio(PR)}
+
+/* interaction */
+let target=0,cur=0,paused=false,night=false;const look={x:0,y:0},lookT={x:0,y:0};let drag=null;
+const readScroll=()=>{const max=document.documentElement.scrollHeight-innerHeight;target=max>0?Math.min(N-1,Math.max(0,scrollY/max*(N-1))):0};
+addEventListener('scroll',readScroll,{passive:true});
+const ui=e=>e.target.closest('a,button,#vmodal,#picker');
+addEventListener('pointerdown',e=>{if(ui(e))return;drag={x:e.clientX,y:e.clientY,lx:lookT.x,ly:lookT.y}});
+addEventListener('pointermove',e=>{if(!drag)return;lookT.x=drag.lx+(e.clientX-drag.x)*.08;lookT.y=drag.ly-(e.clientY-drag.y)*.06});
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+addEventListener('pointerup',e=>{const moved=drag?Math.hypot(e.clientX-drag.x,e.clientY-drag.y):99;drag=null;if(moved>6||ui(e))return;
+  ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
+  const hit=ray.intersectObjects(screens.map(s=>s.group),true)[0];if(hit){let o=hit.object;while(o&&o.userData.k===undefined)o=o.parent;if(o)openVideo(o.userData.k)}});
+document.getElementById('pauseBtn').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Play motion':'❚❚ Pause motion'};
+document.getElementById('nightBtn').onclick=e=>{night=!night;e.target.textContent=night?'☀ Day view':'☾ Night view'};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);grade.uniforms.uR.value.set(innerWidth,innerHeight)});
+
+/* animate */
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const tmpP=new THREE.Vector3(),tmpT=new THREE.Vector3(),top=new THREE.Color(),hor=new THREE.Color(),sunC=new THREE.Color(),sunDir=new THREE.Vector3(),UP=V(0,1,0),
+  nTop=new THREE.Color('#03061a'),nHor=new THREE.Color('#101a3a'),white=new THREE.Color(1,1,1),wDay=new THREE.Color(CITY.waterColor||0),wNight=new THREE.Color(0x0c1a2c);
+let time=0,last=performance.now(),nightMix=0,fc=0,ft=0;
+function frame(now){
+  const dt=Math.min((now-last)/1000,.05);last=now;if(!paused)time+=dt;timeU.value=time;
+  fc++;ft+=dt;if(ft>2.5){const fps=fc/ft;fc=0;ft=0;if(fps<38&&PR>1){PR=Math.max(1,PR-.25);applyPR()}}
+  cur+=(target-cur)*(1-Math.exp(-dt*2.6));if(Math.abs(target-cur)<1e-4)cur=target;
+  const lk=1-Math.exp(-dt*6);look.x+=(lookT.x-look.x)*lk;look.y+=(lookT.y-look.y)*lk;if(!drag){const d=Math.exp(-dt*.9);lookT.x*=d;lookT.y*=d}
+  if(!isFinite(cur))cur=0;const i=Math.max(0,Math.min(N-2,Math.floor(cur))),f=ease(Math.min(1,Math.max(0,cur-i)));const u=Math.min(1,Math.max(0,(i+f)/(N-1)));
+  pathP.getPoint(u,tmpP);pathT.getPoint(u,tmpT);
+  tmpP.y+=S(time*.5)*.45;tmpP.x+=S(time*.33)*.3;tmpP.y=Math.max(tmpP.y,ground(tmpP.x,tmpP.z)+5);
+  camera.position.copy(tmpP);
+  const dir=tmpT.clone().sub(tmpP);dir.applyAxisAngle(UP,look.x*Math.PI/180);dir.y+=Math.tan(look.y*Math.PI/180)*dir.length();camera.lookAt(tmpP.clone().add(dir));
+  sky.position.copy(camera.position);stars.position.copy(camera.position);
+  /* time of day */
+  const pp=cur/(N-1)*(PAL.length-1),pi=Math.min(PAL.length-2,Math.floor(pp)),pf=Math.min(1,pp-pi),a=PAL[pi],b=PAL[pi+1];
+  nightMix+=((night?1:0)-nightMix)*(1-Math.exp(-dt*2.5));
+  top.copy(a.topC).lerp(b.topC,pf).lerp(nTop,nightMix);hor.copy(a.horC).lerp(b.horC,pf).lerp(nHor,nightMix);sunC.copy(a.sunC).lerp(b.sunC,pf);
+  sunDir.copy(a.sp).lerp(b.sp,pf).normalize();
+  skyU.top.value.copy(top);skyU.hor.value.copy(hor);skyU.sunDir.value.copy(sunDir);skyU.sunCol.value.copy(sunC);skyU.sunI.value=(1-nightMix)*(pi>=5?1-pf*(pi===5?1:0):1);
+  scene.fog.color.copy(hor);
+  sun.color.copy(sunC);sun.intensity=THREE.MathUtils.lerp(a.si,b.si,pf)*(1-.85*nightMix);
+  sun.target.position.copy(tmpT);sun.position.copy(tmpT).addScaledVector(sunDir,600);
+  hemi.intensity=THREE.MathUtils.lerp(a.hi,b.hi,pf)*(1-.55*nightMix)*(envK?.55:1);
+  {const ek=envK*.55*(1-.9*Math.max(nightMix,Math.max(0,cur-(N-2.4))/1.4));for(const m of envMats)m.envMapIntensity=ek}hemi.color.copy(top).lerp(white,.55);
+  const dark=Math.max(nightMix,Math.max(0,cur-(N-2.4))/1.4);stars.material.opacity=Math.min(1,dark*1.2);
+  lampLights.forEach(l=>l.intensity=Math.min(1,dark+.15)*5*(.85+.15*S(time*9+l.position.z)));
+  if(water){const wu=water.material.uniforms;wu.time.value=time*.6;wu.sunDirection.value.copy(sunDir);wu.sunColor.value.copy(sunC).multiplyScalar(.45*(1-.8*dark));wu.waterColor.value.copy(wDay).lerp(wNight,Math.min(1,dark*.85))}
+  cloudTop.color.copy(white).lerp(sunC,.3).multiplyScalar(1-.8*dark);cloudBot.color.copy(cloudTop.color).multiplyScalar(.74).lerp(top,.12);mistMat.color.copy(cloudTop.color);
+  if(CITY.river)foam.forEach(s=>{const q=s.userData;q.z+=q.sp*dt;if(q.z>700)q.z-=1400;s.position.set(CITY.river(q.z)+q.o,CITY.WY+.08,q.z)});
+  U.forEach(fn=>fn(dt,time));
+  birds.forEach(g=>{const u=g.userData,an=time*u.sp+u.ph;g.position.set(u.c.x+C(an)*u.r,u.h+S(an*2)*2,u.c.z+S(an)*u.r);g.rotation.y=-an+(u.sp>0?Math.PI:0);const fl=S(time*9+u.ph)*.65;u.L.rotation.z=fl;u.R.rotation.z=-fl});
+  screens.forEach(s=>{const near=Math.abs(cur-s.k)<.7;s.group.position.y=s.group.userData.base+S(time*.9+s.k)*.5;
+    s.group.scale.setScalar(THREE.MathUtils.lerp(s.group.scale.x,near?1:.6,1-Math.exp(-dt*4)));
+    if(s.has){if(near&&s.video.paused&&!paused)s.video.play().catch(()=>{});else if((!near||paused)&&!s.video.paused)s.video.pause()}});
+  clouds.forEach(c=>{c.position.x+=c.userData.sp*dt;if(c.position.x>460)c.position.x=-460});
+  chapEls.forEach((el,k)=>{const o=Math.max(0,1-Math.abs(cur-k)*2.4);el.style.opacity=o;el.style.transform=`translateY(${(1-o)*18}px)`;el.style.pointerEvents=o>.6?'auto':'none'});
+  railBtns.forEach((b,k)=>b.classList.toggle('on',Math.round(cur)===k));
+  document.getElementById('hint').style.opacity=cur<.3?1:0;
+  grade.uniforms.uT.value=time%10;composer.render(dt);requestAnimationFrame(frame)}
+
+let p=0;const lt=setInterval(()=>{p=Math.min(100,p+7+Math.random()*9);document.getElementById('lbar').style.width=p+'%';document.getElementById('lpct').textContent='LOADING '+Math.floor(p)+'%';
+  if(p>=100){clearInterval(lt);const L=document.getElementById('loader');L.style.opacity=0;setTimeout(()=>L.remove(),800)}},60);
+readScroll();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

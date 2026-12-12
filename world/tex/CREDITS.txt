@@ -1,0 +1,2 @@
+Textures and sky HDRI from Poly Haven (polyhaven.com), licensed CC0 (public domain, no credit required):
+aerial_grass_rock, rock_face, aerial_beach_01, bark_brown_02, kloofendal_48d_partly_cloudy_puresky.
