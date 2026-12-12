@@ -344,6 +344,11 @@ body:has(#app.home){background:#fff8ec}
 .h-pics{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 14px;padding:6px 4px}
 @media(min-width:720px){.h-pics{grid-template-columns:repeat(3,1fr);gap:28px 24px}}
 .h-pol span{display:block;line-height:1.3}
+.h-pol>a:first-of-type{display:block}
+.h-pol{display:flex;flex-direction:column}.h-pol .h-exp{margin-top:auto}.h-pol span{margin-bottom:9px}
+.h-exp{display:block;margin-top:9px;text-align:center;background:var(--sun);color:#1e2a3a;border:2px solid #1e2a3a;border-radius:10px;padding:7px 8px;font:800 14px -apple-system,Helvetica,Arial;text-decoration:none;box-shadow:2px 2px 0 #1e2a3a;transition:transform .12s,box-shadow .12s}
+.h-exp:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #1e2a3a}.h-exp:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #1e2a3a}
+.h-bl{display:block;text-align:center;font-size:12px;color:var(--teal);margin-top:6px;text-decoration:underline;text-underline-offset:2px}
 .h-pol{position:relative;background:#fff;padding:8px 8px 10px;border:1px solid #e7e1d6;box-shadow:0 6px 14px #1e2a3a1f;transform:rotate(var(--r));text-decoration:none;color:#1e2a3a;transition:transform .2s}
 .h-pol:hover{transform:rotate(0) scale(1.03)}
 .h-pol img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#eee}
@@ -595,9 +600,9 @@ function Loading(code){SYNC.open(code);
 /* ---------------- screens ---------------- */
 function Landing(){
   DB.event('open',null);
-  const P=[['rishikesh','Rishikesh','rafting the Ganga','world/photos/rishikesh-0-3fbfd5.jpg'],['tehri','Tehri','paragliding over the lake','world/photos/tehri-4-fc5e8c.jpg'],
-    ['jaipur','Jaipur','leopard safari, Jhalana','world/photos/jaipur-1-724e09.jpg'],['corbett','Jim Corbett','jungle safari','world/photos/corbett-safari.jpg'],
-    ['mussoorie','Mussoorie','the hills','world/photos/mussoorie-0-9bd794.jpg'],['mountabu','Mount Abu','Nakki Lake town','world/photos/mountabu-0-e572a6.jpg']];
+  const P=[['rishikesh','Rishikesh','rafting the Ganga','world/photos/rishikesh-0-3fbfd5.jpg','rishikesh'],['tehri','Tehri','paragliding over the lake','world/photos/tehri-4-fc5e8c.jpg','tehri'],
+    ['jaipur','Jaipur','leopard safari, Jhalana','world/photos/jaipur-1-724e09.jpg','jaipur'],['corbett','Jim Corbett','jungle safari','world/photos/corbett-safari.jpg','jim-corbett'],
+    ['mussoorie','Mussoorie','the hills','world/photos/mussoorie-0-9bd794.jpg','mussoorie'],['mountabu','Mount Abu','Nakki Lake town','world/photos/mountabu-0-e572a6.jpg','mount-abu']];
   const tilt=[-2.2,1.6,-1.2,2,-1.8,1.1];
   view(`<section class="h-hero">
     <p class="h-note">for friends who never finish planning ✌️</p>
@@ -616,8 +621,9 @@ function Landing(){
   </section>
   <section class="h-sec">
     <h2>Where you can go <span class="h-hand">handpicked from Bucketlistt</span></h2>
-    <div class="h-pics">${P.map(([id,n,c,img],i)=>`<a class="h-pol" href="world/?city=${id}" style="--r:${tilt[i]}deg"><i class="h-tape"></i><img src="${img}" alt="${n}: ${c}" loading="lazy"><b>${n}</b><span>${c}</span></a>`).join('')}</div>
-    <p class="h-small">Photos: Wikimedia Commons. Tap a city to fly over it in 3D.</p>
+    <div class="h-pics">${P.map(([id,n,c,img,slug],i)=>`<div class="h-pol" style="--r:${tilt[i]}deg"><i class="h-tape"></i><a href="world/?city=${id}"><img src="${img}" alt="${n}: ${c}" loading="lazy"></a><b>${n}</b><span>${c}</span>
+      <a class="h-exp" href="world/?city=${id}">Explore →</a><a class="h-bl" href="https://www.bucketlistt.com/destination/${slug}" target="_blank" rel="noopener">on Bucketlistt ↗</a></div>`).join('')}</div>
+    <p class="h-small">Photos: Wikimedia Commons. Explore flies you over the city in 3D.</p>
   </section>
   <section class="h-sec h-also">
     <h2>Little extras</h2>
