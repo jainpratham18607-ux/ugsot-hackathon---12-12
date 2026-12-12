@@ -1,0 +1,25 @@
+MEMORY TEMPLATE PHOTOS (Wikimedia Commons, free licences)
+
+rk-jhula.jpg  Rishikesh, Lakshman Jhula.jpg  by McKay Savage from London, UK  CC BY 2.0  https://commons.wikimedia.org/wiki/File:Rishikesh,_Lakshman_Jhula.jpg
+rk-beatles.jpg  I am the Eggman, Beatles Ashram, Rishikesh, India.jpg  by Chris Dyer Peru  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:I_am_the_Eggman,_Beatles_Ashram,_Rishikesh,_India.jpg
+th-huts.jpg  TEHRI LAKE.jpg  by Rahul upreti  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:TEHRI_LAKE.jpg
+th-dam.jpg  Tehri Dam India.jpg  by Dr Vikramjit Kakati  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Tehri_Dam_India.jpg
+ms-kempty.jpg  Kempty Falls at Lakhwad, Kempty 05.jpg  by Pinakpani  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Kempty_Falls_at_Lakhwad,_Kempty_05.jpg
+ms-chardukan.jpg  Lynn at Char Dukan (5283911997).jpg  by Paul Hamilton  CC BY-SA 2.0  https://commons.wikimedia.org/wiki/File:Lynn_at_Char_Dukan_(5283911997).jpg
+ms-gunhill.jpg  Gun hill, Mussoorie 09.JPG  by Harshanh  CC BY-SA 3.0  https://commons.wikimedia.org/wiki/File:Gun_hill,_Mussoorie_09.JPG
+ms-camel.jpg  Mountains (Camel back road, Mussoorie, Dehradun, Uttarakhand, India) 2013.jpg  by Poojamangrolia  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Mountains_(Camel_back_road,_Mussoorie,_Dehradun,_Uttarakhand,_India)_2013.jpg
+jp-patrika.jpg  SW Patrika Gate.jpg  by Gautamswati  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:SW_Patrika_Gate.jpg
+jp-hawa.jpg  Hawa Mahal 2011.jpg  by Marcin Białek  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Hawa_Mahal_2011.jpg
+jp-nahargarh.jpg  Nahargarh Fort, Jaipur, 20191218 1529 9314.jpg  by Jakub Hałun  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Nahargarh_Fort,_Jaipur,_20191218_1529_9314.jpg
+jp-amer.jpg  20191219 Fort Amber, Amer, Jaipur 0955 9481.jpg  by Jakub Hałun  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:20191219_Fort_Amber,_Amer,_Jaipur_0955_9481.jpg
+ma-nakki.jpg  Mount Abu's Nakki Lake during Sunset.jpg  by Harshil s mehta  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Mount_Abu%27s_Nakki_Lake_during_Sunset.jpg
+ma-toad.jpg  Toad rock (Mount Abu).jpg  by Kondephy  CC BY-SA 3.0  https://commons.wikimedia.org/wiki/File:Toad_rock_(Mount_Abu).jpg
+ma-guru.jpg  Guru Shikhar 2015.jpg  by ShubhamPaul&9  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Guru_Shikhar_2015.jpg
+ma-dilwara.jpg  Partially restored ceiling of a Dev Kulika at the Luna Vasahi Temple, Dilwara, Mt Abu.jpg  by Brihaspati  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Partially_restored_ceiling_of_a_Dev_Kulika_at_the_Luna_Vasahi_Temple,_Dilwara,_Mt_Abu.jpg
+jc-pug.jpg  Bengal tiger pugmark impression at Pilibhit reserve area.jpg  by Pixel009  CC0  https://commons.wikimedia.org/wiki/File:Bengal_tiger_(Panthera_tigris_tigris)%27s_pugmark_impression_at_Pilibhit_reserve_area,_often_use_to_track_tiger%27s_presence.jpg
+jc-garjia.jpg  Garjia Temple in Jim Corbett National Park Uttrakhand - Corbett The Baagh.jpg  by Corbettthebaagh  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Garjia_Temple_in_Jim_Corbett_National_Park_Uttrakhand_-_Corbett_The_Baagh.jpg
+jc-bird.jpg  023 Indian peafowl in Jim Corbett National Park Photo by Giles Laurent.jpg  by Giles Laurent  CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:023_Indian_peafowl_in_Jim_Corbett_National_Park_Photo_by_Giles_Laurent.jpg
+
+OTHER PHOTOS USED IN THE MEMORY TEMPLATES
+Activity photos (rafting, bungee, jet ski, parasailing, paragliding, balloon, skydive, banana ride): Bucketlistt's own activity listings (world/blphotos/).
+Ganga Aarti, Rishikesh splash, Tehri sunrise, Lal Tibba, Jaipur tuk-tuk, Mount Abu, Corbett safari & Kosi: Wikimedia Commons, see world/photos/CREDITS.txt.
