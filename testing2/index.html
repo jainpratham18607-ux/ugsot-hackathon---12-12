@@ -1664,15 +1664,53 @@ Object.assign(SCENE,{
 });
 async function drawAlbum(cv,scene,s,confirmed){
   const W=720,H=720;cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  const P=[...s.cast.map(c=>({name:c.name,color:c.color,photo:c.photo,state:c.out?'out':c.signed?'in':'pending'})),
-    ...Array.from({length:Math.max(0,s.size-s.cast.length)},()=>({name:'?',color:'#999',state:'empty'}))];
-  const imgs=await Promise.all(P.map(p=>loadImg(p.photo)));P.forEach((p,i)=>p.img=imgs[i]);
-  (SCENE[scene.sc]||SCENE[scene.kind]||SCENE.mystery)(x,W,H,P);
-  // film date stamp + status tag
-  x.font='700 30px "Courier New",monospace';x.textAlign='right';x.textBaseline='alphabetic';x.shadowColor='#ff6a00';x.shadowBlur=10;x.fillStyle='#ffab4a';
-  x.fillText("'"+String(s.date).toUpperCase(),W-24,H-24);x.shadowBlur=0;
-  x.textAlign='left';x.font='900 18px -apple-system,Helvetica,Arial';const tag=confirmed?'✔ CONFIRMED':'PREVIEW · NOT BOOKED YET';const tw=x.measureText(tag).width+20;
-  x.fillStyle=confirmed?'#1f9d55':'rgba(0,0,0,.55)';x.beginPath();x.roundRect(18,18,tw,32,8);x.fill();x.fillStyle='#fff';x.fillText(tag,28,40);
+  const P=[...s.cast.map(c=>({name:c.name,color:c.color,photo:c.photo,avatar:c.avatar,state:c.out?'out':c.signed?'in':'pending'})),
+    ...Array.from({length:Math.max(0,s.size-s.cast.length)},()=>({name:'Open seat',color:'#999',state:'empty'}))];
+  const city=CITY_META&&CITY_META[s.cityId]||{},mys=scene.kind==='mystery';
+  const src=mys?city.img:(scene.img||actImg(scene)||city.img);
+  const [bg,...imgs]=await Promise.all([loadImg(src),...P.map(p=>loadImg(p.photo))]);P.forEach((p,i)=>p.img=imgs[i]);
+  if(!bg){(SCENE[scene.sc]||SCENE[scene.kind]||SCENE.mystery)(x,W,H,P);}
+  else{
+    // real photo, cover-fit, light film grade
+    const k=Math.max(W/bg.width,H/bg.height),bw=bg.width*k,bh=bg.height*k;
+    x.filter=mys?'blur(16px) saturate(1.1)':'saturate(1.12) contrast(1.06) brightness(1.02)';x.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh);x.filter='none';
+    x.globalCompositeOperation='soft-light';x.fillStyle='rgba(255,150,70,.22)';x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';
+    const v=x.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=v;x.fillRect(0,0,W,H);
+    x.fillStyle=grad(x,0,150,'rgba(0,0,0,.55)','rgba(0,0,0,0)');x.fillRect(0,0,W,150);
+    x.fillStyle=grad(x,H-330,H,'rgba(0,0,0,0)','rgba(0,0,0,.88)');x.fillRect(0,H-330,W,330);
+    // grain
+    const g=x.getImageData(0,0,W,H),d=g.data;for(let q=0;q<d.length;q+=4){const n=(Math.random()-.5)*14;d[q]+=n;d[q+1]+=n;d[q+2]+=n}x.putImageData(g,0,0);
+    if(mys){x.fillStyle='rgba(255,255,255,.92)';x.font='900 120px -apple-system,Helvetica,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('?',W/2,H/2-60)}
+  }
+  // title + where/when
+  x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;
+  x.font='800 36px -apple-system,Helvetica,Arial';let t=scene.name;while(x.measureText(t).width>W-56&&t.length>4)t=t.slice(0,-2);if(t!==scene.name)t=t.trim()+'…';x.fillText(t,28,H-238);
+  x.font='600 20px -apple-system,Helvetica,Arial';x.fillStyle='rgba(255,255,255,.88)';x.fillText(`📍 ${scene.city&&scene.city!=='???'?scene.city:(s.cityName||'Somewhere new')}  ·  ${s.date||''}`,28,H-204);x.shadowBlur=0;
+  // the squad, in the frame
+  const n=P.length,r=Math.max(22,Math.min(44,(W-56)/n/2-7)),gap=(W-56)/n,cy=H-128;
+  P.forEach((p,i)=>{const cx=28+gap*i+gap/2,st=p.state;x.save();
+    x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();
+    if(st==='empty'){x.fillStyle='rgba(255,255,255,.12)';x.fill();x.setLineDash([6,5]);x.lineWidth=2.5;x.strokeStyle='rgba(255,255,255,.8)';x.stroke();x.setLineDash([]);
+      x.fillStyle='#fff';x.font=`800 ${Math.round(r*.9)}px -apple-system,Helvetica,Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText('?',cx,cy+2);x.restore();}
+    else{x.save();x.clip();if(st!=='in')x.filter='grayscale(1)';x.globalAlpha=st==='out'?.35:st==='pending'?.6:1;
+      if(p.img){const kk=Math.max(2*r/p.img.width,2*r/p.img.height);x.drawImage(p.img,cx-p.img.width*kk/2,cy-p.img.height*kk/2,p.img.width*kk,p.img.height*kk)}
+      else{x.fillStyle=p.color||'#e8302a';x.fillRect(cx-r,cy-r,2*r,2*r);x.font=`${Math.round(r*1.15)}px -apple-system,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(p.avatar||'🙂',cx,cy+r*.08)}
+      x.restore();x.filter='none';x.globalAlpha=1;
+      x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=st==='in'?4:2.5;x.strokeStyle=st==='in'?'#2ecc71':st==='out'?'#e74c3c':'rgba(255,255,255,.75)';if(st==='pending')x.setLineDash([6,5]);x.stroke();x.setLineDash([]);
+      if(st==='out'){x.strokeStyle='#e74c3c';x.lineWidth=3;x.beginPath();x.moveTo(cx-r*.7,cy+r*.7);x.lineTo(cx+r*.7,cy-r*.7);x.stroke()}
+      const br=Math.max(10,r*.36),bx=cx+r*.72,by=cy-r*.72;x.beginPath();x.arc(bx,by,br,0,7);x.fillStyle=st==='in'?'#2ecc71':st==='out'?'#e74c3c':'#141414';x.fill();
+      x.fillStyle='#fff';x.font=`800 ${Math.round(br*1.1)}px -apple-system,Helvetica,Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText(st==='in'?'✓':st==='out'?'✂':'🔒',bx,by+1);x.restore();}
+    let nm=st==='empty'?'Open seat':p.name;x.font=`700 ${r<30?13:16}px -apple-system,Helvetica,Arial`;x.textAlign='center';x.textBaseline='alphabetic';
+    while(x.measureText(nm).width>gap-6&&nm.length>3)nm=nm.slice(0,-1);x.fillStyle=st==='in'?'#fff':'rgba(255,255,255,.62)';x.fillText(nm,cx,cy+r+22);
+  });
+  // FOMO line
+  const inN=P.filter(p=>p.state==='in').length,pend=P.filter(p=>p.state==='pending').map(p=>p.name),open=P.filter(p=>p.state==='empty').length;
+  const line=confirmed?'✔ The whole squad is in this one':inN?`${inN} locked in${pend.length?` · ${pend.slice(0,2).join(', ')}${pend.length>2?' +'+(pend.length-2):''} still fading`:''}${open?` · ${open} seat${open>1?'s':''} open`:''}`:`Nobody's locked in yet · first one in sets the vibe`;
+  x.font='700 18px -apple-system,Helvetica,Arial';x.textAlign='left';x.fillStyle=confirmed?'#2ecc71':'#ffcf5c';x.fillText(line,28,H-26);
+  // status tag + film date
+  x.font='900 17px -apple-system,Helvetica,Arial';const tag=confirmed?'✔ CONFIRMED':'PREVIEW · NOT BOOKED YET';const tw=x.measureText(tag).width+22;
+  x.fillStyle=confirmed?'#1f9d55':'rgba(0,0,0,.55)';x.beginPath();x.roundRect(20,20,tw,32,8);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(tag,31,37);
+  x.font='700 24px "Courier New",monospace';x.textAlign='right';x.shadowColor='#ff6a00';x.shadowBlur=10;x.fillStyle='#ffab4a';x.fillText("'"+String(s.date||'').split('→')[0].trim().toUpperCase(),W-22,37);x.shadowBlur=0;
 }
 
 
