@@ -25,7 +25,8 @@ Opening `index.html` directly also works for the main site; the 3D world needs a
 | `NOTES.txt` | Detailed build notes |
 
 ## Honest notes
-- Demo build: data lives in the browser (localStorage), and no money is taken. Booking opens the real Bucketlistt page.
+- Friends join from their own phones: each movie syncs live through ntfy.sh (free, no account). ntfy keeps messages about 12 hours, and the app re-saves the movie whenever a squad member opens it. Anyone with the invite link can read that movie's data, so don't put anything secret in it.
+- No money is taken. Booking opens the real Bucketlistt page.
 - Prices are samples. `TEAM_TAG` in `index.html` is a placeholder referral tag.
 - Videos and photos not filmed at a city are labelled on screen as examples.
 

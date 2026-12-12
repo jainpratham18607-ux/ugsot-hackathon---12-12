@@ -427,8 +427,8 @@ const DB = {
 };
 
 /* ---------------- identity (no sign-up) ---------------- */
-const myToken = code => sessionStorage.getItem('sp_tok_'+code);
-const setToken = (code,t) => sessionStorage.setItem('sp_tok_'+code,t);
+const myToken = code => sessionStorage.getItem('sp_tok_'+code)||localStorage.getItem('sp_tok_'+code);
+const setToken = (code,t) => {sessionStorage.setItem('sp_tok_'+code,t);localStorage.setItem('sp_tok_'+code,t)};
 const me = code => { const m=DB.movie(code); return m && m.members.find(x=>x.token===myToken(code)) };
 
 /* ---------------- helpers ---------------- */
@@ -438,7 +438,7 @@ const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 const linkFor=code=>location.href.split('#')[0]+'#/m/'+code;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
 function go(h){ location.hash=h }
-function view(html,who){ clearInterval(window.__lt);window.__boRefresh=null;app.className='';window.scrollTo(0,0); app.innerHTML=`<div class="demo">Demo build · data saved in this browser only · prices are samples · <a href="#/stats">/stats</a></div>
+function view(html,who){ clearInterval(window.__lt);window.__boRefresh=null;app.className='';window.scrollTo(0,0); app.innerHTML=`<div class="demo">Demo build · your squad syncs live · prices are samples · <a href="#/stats">/stats</a></div>
   <div class="top"><div class="logo">🎬 Squad <span>Pass</span></div>${(()=>{const cd=(location.hash.match(/#\/m\/([A-Z0-9]+)/)||[])[1];const mm=cd&&DB.movie(cd)&&me(cd);
     if(mm){const c=DB.summary(cd).cast.find(x=>x.token===mm.token);return `<a class="me-chip" href="#/m/${cd}/me" title="My space">${avHTML(c,26)}${mm.name}${mm.director?' 🎬':''}</a>`}
     return who?`<div class="who">${who}</div>`:''})()}</div><div class="v">${html}</div>` }
@@ -446,7 +446,7 @@ const progress=(n,t=4)=>`<div class="progress">${Array.from({length:t},(_,k)=>k+
 const isMys=code=>(DB.movie(code)||{}).mode==='mystery';
 const scenesFor=code=>isMys(code)?[Commit,Contract]:[Audition,Budget,Stunt,Contract];
 function toSelfie(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');const q=Math.min(im.width,im.height);x.drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,180,180);res(c.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(file)})}
-function selfieField(){return `<div class="field"><label>Your face in the photos (optional)</label><div class="selfie"><div class="pv" id="pv">🙂</div><label class="up" for="sf">📷 Add a selfie</label><input type="file" id="sf" accept="image/*" capture="user" hidden><span class="tiny" style="margin:0">Stays in this browser.<br>Skip it to use an avatar.</span></div></div>`}
+function selfieField(){return `<div class="field"><label>Your face in the photos (optional)</label><div class="selfie"><div class="pv" id="pv">🙂</div><label class="up" for="sf">📷 Add a selfie</label><input type="file" id="sf" accept="image/*" capture="user" hidden><span class="tiny" style="margin:0">Only your squad sees it.<br>Skip it to use an avatar.</span></div></div>`}
 function wireSelfie(cb){$('#sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await toSelfie(f);$('#pv').style.backgroundImage=`url(${d})`;$('#pv').textContent='';cb(d)}}
 function walletOf(s,tok){const st=t=>s.cast.find(c=>c.token===t)||{};let w=100;
   s.bets.forEach(b=>{const tg=st(b.on);if(b.from===tok){w-=b.amt;if(tg.out)w+=b.amt*2}if(b.on===tok){if(tg.signed)w+=b.amt;else if(tg.out)w-=b.amt}});return w}
@@ -471,7 +471,7 @@ function route(){
   if(p[0]==='create') return Create();
   if(p[0]==='stats') return Stats();
   if(p[0]==='m'&&p[1]){
-    const code=p[1]; if(!DB.movie(code)) return NotFound();
+    const code=p[1]; if(!SYNC.ready[code]){ if(!DB.movie(code)) return Loading(code); SYNC.open(code) } if(!DB.movie(code)) return NotFound();
     const m=me(code);
     if(p[2]==='share') return Share(code);
     if(p[2]==='poster') return Poster(code);
@@ -495,6 +495,58 @@ function route(){
 window.addEventListener('hashchange',route);
 /* live updates across tabs = our "realtime" */
 window.addEventListener('storage',e=>{ if(e.key==='sp_db'&&window.__boRefresh){window.__boRefresh();return} if(e.key==='sp_db'){ const h=location.hash; if(/\/(cast|share|album|bets|reveal|poster)$/.test(h)) route(); } });
+
+/* ---------------- shared online copy (so friends on other phones see the same movie) ----------------
+   Every change is sent as a small message to a ntfy.sh topic for that movie; every phone replays the
+   topic's history on open and listens live. Free, no account. ntfy keeps messages ~12 h, so any member
+   who opens the movie re-sends a full copy when the last one is older than 5 h. */
+const SYNC={base:'https://ntfy.sh/',ready:{},es:{},loading:{},q:[],applying:false,lastFull:{},
+  topic:c=>'squadpass-fil-v1-'+String(c).toLowerCase(),
+  strip(x){const y={...x};delete y.photo;return y},
+  movieFields(m){const y={...m};delete y.members;delete y.bets;return y},
+  send(code,op){op.code=code;op.at=Date.now();const body=JSON.stringify(op);
+    const tryIt=()=>fetch(SYNC.base+SYNC.topic(code),{method:'POST',body}).then(r=>{if(!r.ok)throw 0}).catch(()=>{SYNC.q.push(tryIt)});tryIt()},
+  async photo(code,token,src){if(!src)return;try{const im=await loadImg(src);if(!im)return;const c=document.createElement('canvas');c.width=c.height=48;c.getContext('2d').drawImage(im,0,0,48,48);
+    SYNC.send(code,{op:'photo',token,img:c.toDataURL('image/jpeg',.6)})}catch{}},
+  diff(code,a,b){ if(!b)return; a=a||{members:[],bets:[]};
+    if(JSON.stringify(SYNC.movieFields(a))!==JSON.stringify(SYNC.movieFields(b)))SYNC.send(code,{op:'movie',m:SYNC.movieFields(b)});
+    for(const x of b.members){const o=(a.members||[]).find(y=>y.token===x.token);
+      if(!o||JSON.stringify(SYNC.strip(o))!==JSON.stringify(SYNC.strip(x)))SYNC.send(code,{op:'member',x:SYNC.strip(x)});
+      if(x.photo&&(!o||o.photo!==x.photo)){if(x.photo.length>3000)SYNC.photo(code,x.token,x.photo);else SYNC.send(code,{op:'photo',token:x.token,img:x.photo})}}
+    if(JSON.stringify(a.bets||[])!==JSON.stringify(b.bets||[]))SYNC.send(code,{op:'bets',bets:b.bets||[]})},
+  full(code){const m=DB.movie(code);if(!m)return;SYNC.send(code,{op:'movie',m:SYNC.movieFields(m),full:1});
+    m.members.forEach(x=>{SYNC.send(code,{op:'member',x:SYNC.strip(x)});if(x.photo)SYNC.photo(code,x.token,x.photo)});
+    if((m.bets||[]).length)SYNC.send(code,{op:'bets',bets:m.bets});SYNC.lastFull[code]=Date.now()},
+  apply(op){const code=op.code;if(!code)return false;const d=DB.load();let m=d.movies[code];const before=JSON.stringify(m||null);
+    if(!m){if(op.op!=='movie'&&op.op!=='member')return false;m=d.movies[code]={code,members:[],bets:[],dates:[],mode:'pick',status:'casting'}}
+    if(op.op==='movie'){Object.assign(m,op.m,{code});if(op.full)SYNC.lastFull[code]=Math.max(SYNC.lastFull[code]||0,op.at||0)}
+    else if(op.op==='member'){const i=m.members.findIndex(y=>y.token===op.x.token);
+      if(i<0)m.members.push({...op.x});else m.members[i]={...op.x,photo:m.members[i].photo}}
+    else if(op.op==='photo'){const x=m.members.find(y=>y.token===op.token);if(x&&!(x.token===myToken(code)&&x.photo))x.photo=op.img}
+    else if(op.op==='bets'){const k=b=>b.from+'|'+b.on+'|'+b.at,seen=new Set((m.bets||[]).map(k));m.bets=(m.bets||[]).concat((op.bets||[]).filter(b=>!seen.has(k(b))))}
+    if(m.size&&m.members.length===m.size&&m.members.every(x=>x.signed))m.status='complete';
+    if(JSON.stringify(m)===before)return false;SYNC.applying=true;try{DB.save(d)}finally{SYNC.applying=false}return true},
+  async load(code){if(SYNC.loading[code])return SYNC.loading[code];
+    return SYNC.loading[code]=(async()=>{let last='all';
+      try{const t=await fetch(SYNC.base+SYNC.topic(code)+'/json?poll=1&since=all').then(r=>r.text());
+        for(const l of t.split('\n')){if(!l.trim())continue;try{const e=JSON.parse(l);if(e.event!=='message')continue;last=e.id;SYNC.apply(JSON.parse(e.message))}catch{}}
+        SYNC.ok=true}catch{SYNC.ok=false}
+      SYNC.ready[code]=true;SYNC.listen(code,last);
+      if(DB.movie(code)&&me(code)&&Date.now()-(SYNC.lastFull[code]||0)>5*3600e3)SYNC.full(code);
+      return true})()},
+  open(code){if(!SYNC.ready[code]&&!SYNC.loading[code])SYNC.load(code).then(()=>route())},
+  listen(code,since){if(SYNC.es[code]||!window.EventSource)return;
+    const es=SYNC.es[code]=new EventSource(SYNC.base+SYNC.topic(code)+'/sse'+(since&&since!=='all'?'?since='+since:''));
+    es.onmessage=ev=>{try{const e=JSON.parse(ev.data);if(e.event&&e.event!=='message')return;if(SYNC.apply(JSON.parse(e.message)))SYNC.changed()}catch{}}},
+  changed(){if(window.__boRefresh){window.__boRefresh();return}const h=location.hash;
+    if(/\/(cast|share|album|bets|reveal|poster|me)$/.test(h)||/#\/m\/[A-Z0-9]+$/.test(h))route()}
+};
+setInterval(()=>{const q=SYNC.q.splice(0);q.forEach(f=>f())},5000);
+{const _save=DB.save;DB.save=function(d){const prev=SYNC.applying?null:DB.load();_save(d);if(SYNC.applying)return;
+  for(const c in d.movies){const a=prev.movies[c],b=d.movies[c];if(JSON.stringify(a)!==JSON.stringify(b))SYNC.diff(c,a,b)}}}
+function Loading(code){SYNC.open(code);
+  view(`<div style="text-align:center;padding:70px 10px"><div style="font-size:46px;animation:spin 1.2s linear infinite;display:inline-block">🎬</div>
+  <h2 style="margin-top:14px">Finding movie ${code}…</h2><p class="muted">Pulling the latest cast from your squad.</p></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>`)}
 
 /* ---------------- screens ---------------- */
 function Landing(){
