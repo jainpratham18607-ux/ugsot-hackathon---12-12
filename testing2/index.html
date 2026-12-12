@@ -609,7 +609,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 function go(h){ location.hash=h }
 function view(html,who){ clearInterval(window.__lt);window.__boRefresh=null;window.__live=null;window.__dirty=false;{const sp=document.getElementById('sync-pill');if(sp)sp.remove()}app.className='';window.scrollTo(0,0); app.innerHTML=`<div class="demo">Demo build · your squad syncs live · prices are samples · <a href="#/stats">/stats</a></div>
   <div class="top"><div class="logo">🎬 Squad <span>Pass</span> <small style="font-size:10px;background:#ffc23c;color:#1e2a3a;padding:2px 6px;border-radius:6px;vertical-align:middle;letter-spacing:.5px">TESTING 2</small></div>${(()=>{const cd=(location.hash.match(/#\/m\/([A-Z0-9]+)/)||[])[1];const mm=cd&&DB.movie(cd)&&me(cd);
-    if(mm){const c=DB.summary(cd).cast.find(x=>x.token===mm.token);return `<a class="me-chip" href="#/m/${cd}/me" title="My space">${avHTML(c,26)}${mm.name}${mm.director?' 🎬':''}</a>`}
+    if(mm){const c=DB.summary(cd).cast.find(x=>x.token===mm.token);return `<span style="display:flex;gap:6px;align-items:center"><a class="me-chip" href="#/m/${cd}/wallet" title="My savings wallet" style="padding:4px 10px;white-space:nowrap;flex:none">💰 ${c&&c.jarPct!=null?c.jarPct+'%':'Wallet'}</a><a class="me-chip" href="#/m/${cd}/me" title="My space">${avHTML(c,26)}${mm.name}${mm.director?' 🎬':''}</a></span>`}
     return who?`<div class="who">${who}</div>`:''})()}</div><div class="v">${html}</div>` }
 const progress=(n,t=4)=>`<div class="progress">${Array.from({length:t},(_,k)=>k+1).map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
 const isMys=code=>(DB.movie(code)||{}).mode==='mystery';
@@ -1197,9 +1197,16 @@ function Stunt(code){
       setTimeout(()=>{$('#cd').textContent=(score>60?'🐔 ':'😎 ')+score;$('#ok').disabled=false;$('#j').textContent='Jump again';$('#j').onclick=jump},2100)},700);
   };
   $('#j').onclick=jump;
-  $('#pa').onclick=()=>{const s=DB.summary(code);
-    openModal(`<div class="pcard"><h3>Hi Mummy/Papa 👋 here's the plan</h3><b>What:</b> ${s.pick.name}, ${s.pick.city}<br><b>When:</b> ${s.date}<br><b>With:</b> ${s.cast.map(c=>c.name).join(', ')}<br><b>Safety gear:</b> ${F.eq}<br><b>Supervision:</b> ${F.sup}<br><b>Rules:</b> ${F.elig}. ${F.no}.<br><b>Booked through:</b> Bucketlistt<br><b>My cost:</b> ${rupee(s.perHead)} (sample)<br><b>Full details:</b> <a href="${lk()}" target="_blank">listing on Bucketlistt</a><br><small style="color:#888">It's an adventure sport, so there is some risk. The listing has the full rules.</small></div>
-    <button class="btn wa" onclick="DB.event('parents','${code}');waShare('Hi! My trip plan: ${s.pick.name}, ${s.pick.city}, ${s.date}, with ${s.cast.map(c=>c.name).join(', ')}. Gear: ${F.eq}. ${F.sup}. Full safety details: ${lk()}')">Send to family WhatsApp</button><button class="btn ghost" onclick="closeModal()">Close</button>`)};
+  $('#pa').onclick=()=>{const s=DB.summary(code),p=s.pick,mm=me(code)||{},city=s.cityName||p.city||'';
+    const who=s.cast.filter(c=>!c.out).map(c=>c.name),tag=priceTag(p),dep=mm.dep&&mm.dep.status==='held'?mm.dep.amt:0;
+    const rows=[['What',`${p.name}${city?', '+city:''}`],['When',`${s.date||'to be decided'}${s.nights!=null?` (${s.nights?s.nights+' night'+(s.nights>1?'s':''):'day trip'})`:''}`],['With',who.join(', ')],
+      F.eq&&['Safety gear',F.eq],F.sup&&['Supervision',F.sup],(F.elig||F.no)&&['Rules',[F.elig,F.no].filter(Boolean).join('. ')],
+      ['Activity price',`${rupee(p.price)} per person (${tag})`],dep&&['Seat deposit',`${rupee(dep)}, refundable 7+ days before`],['Booked on','Bucketlistt']].filter(Boolean);
+    const noSafe=!F.eq&&!F.sup;
+    openModal(`<div class="pcard"><h3>Hi Mummy/Papa 👋 here's the plan</h3>${rows.map(r=>`<b>${r[0]}:</b> ${esc(r[1])}<br>`).join('')}<b>Full details:</b> <a href="${lk()}" target="_blank" rel="noopener">listing on Bucketlistt</a><br>
+      <small style="color:#888">${noSafe?'Safety gear, supervision and age rules are on the Bucketlistt listing. ':''}${p.lvl>=2||F.eq?"It's an adventure activity, so there is some risk. ":''}The listing has the full rules.</small></div>
+      <button class="btn wa" id="paWa">Send to family WhatsApp</button><button class="btn ghost" onclick="closeModal()">Close</button>`);
+    $('#paWa').onclick=()=>{DB.event('parents',code);waShare(`Hi! My trip plan 👇\n`+rows.map(r=>`${r[0]}: ${r[1]}`).join('\n')+`\nFull details and safety rules: ${lk()}`)}};
   $('#ok').onclick=()=>{DB.update(code,myToken(code),m=>{m.scream=score;m.scene=Math.max(m.scene,3)});go(`/m/${code}/scene/4`)};
 }
 
