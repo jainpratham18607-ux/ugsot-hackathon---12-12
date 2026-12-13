@@ -1,6 +1,6 @@
 /* Squad Pass app: offline cache. Pages: network first (fresh), fall back to cache. Photos/scripts: cache first.
    Never touches live sync (ntfy.sh), email, or the /testing folders. */
-const V='sp-app-v1',CORE=['./','index.html','manifest.webmanifest','world/bl-prices.js','world/bl-photos.js','app/icon-192.png','app/icon-512.png','app/apple-touch-icon.png'];
+const V='sp-app-v2',CORE=['./','index.html','manifest.webmanifest','world/bl-prices.js','world/bl-photos.js','app/icon-192.png','app/icon-512.png','app/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const skip=u=>/ntfy\.sh|emailjs|wa\.me|bucketlistt\.com/.test(u.host)||/\/testing2?\//.test(u.pathname);
